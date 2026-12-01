@@ -1,9 +1,15 @@
 name = "zhangbowen2006/mooncdf"
+
 version = "0.1.0"
+
 license = "Apache-2.0"
+
 readme = "README.md"
+
 description = "MoonBit NetCDF Classic data access, slicing, and interoperable writing"
+
 keywords = [ "netcdf", "scientific-data", "cdf5", "array", "wasm" ]
+
 preferred_target = "wasm-gc"
 
 import {

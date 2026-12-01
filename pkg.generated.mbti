@@ -8,17 +8,25 @@ import {
 // Values
 pub fn attribute_text(Attribute) -> String raise CdfError
 
+pub fn calendar_from_name(String) -> Calendar raise CdfError
+
 pub fn concatenate(Array[Dataset]) -> Bytes raise CdfError
 
 pub fn decode_physical(DataBlock, Array[Attribute]) -> PhysicalData raise CdfError
 
+pub fn decode_time(Double, TimeUnits) -> CivilTime raise CdfError
+
 pub fn default_limits() -> Limits
+
+pub fn encode_time(CivilTime, TimeUnits) -> Double raise CdfError
 
 pub fn numeric_value(Value) -> Double raise CdfError
 
 pub fn open_bytes(Bytes, limits? : Limits) -> Dataset raise CdfError
 
 pub fn pack_physical(Array[Double?], DataType, Array[Attribute]) -> Array[Value] raise CdfError
+
+pub fn parse_time_units(String, calendar? : Calendar) -> TimeUnits raise CdfError
 
 pub fn summarize(Array[Double?]) -> NumericSummary raise CdfError
 
@@ -51,6 +59,30 @@ pub(all) struct AxisSelection {
   count : Int64
   stride : Int64
 }
+
+pub(all) enum Calendar {
+  Standard
+  ProlepticGregorian
+  Julian
+  NoLeap
+  AllLeap
+  Days360
+} derive(Eq)
+pub fn Calendar::equal(Self, Self) -> Bool
+pub fn Calendar::not_equal(Self, Self) -> Bool
+
+pub(all) struct CivilTime {
+  year : Int32
+  month : Int32
+  day : Int32
+  hour : Int32
+  minute : Int32
+  second : Int32
+  microsecond : Int32
+} derive(Eq)
+pub fn CivilTime::equal(Self, Self) -> Bool
+pub fn CivilTime::format(Self) -> String
+pub fn CivilTime::not_equal(Self, Self) -> Bool
 
 pub struct DataBlock {
   data_type : DataType
@@ -94,6 +126,7 @@ pub fn Dataset::physical_section(Self, String, Array[Int64], Array[Int64], strid
 pub fn Dataset::replace_section(Self, String, Array[Int64], Array[Int64], Array[Value], stride? : Array[Int64]) -> Bytes raise CdfError
 pub fn Dataset::section(Self, String, Array[Int64], Array[Int64], stride? : Array[Int64]) -> DataBlock raise CdfError
 pub fn Dataset::subset(Self, Array[AxisSelection]) -> Bytes raise CdfError
+pub fn Dataset::times(Self, String) -> Array[CivilTime?] raise CdfError
 pub fn Dataset::values(Self, String) -> Array[Value] raise CdfError
 pub fn Dataset::variable(Self, String) -> VariableInfo raise CdfError
 pub fn Dataset::variables(Self) -> Array[VariableInfo]
@@ -156,6 +189,13 @@ pub struct PhysicalData {
 pub(all) struct RecordBatch {
   variable : String
   values : Array[Value]
+}
+
+pub struct TimeUnits {
+  calendar : Calendar
+  source : String
+  microseconds_per_unit : Int64
+  origin_microseconds : Int64
 }
 
 pub(all) enum Value {

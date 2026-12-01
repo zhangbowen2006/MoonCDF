@@ -55,6 +55,13 @@ test "public packing rejects fill collisions at Float32 storage precision" {
   assert_true(try {ignore(@cdf.pack_physical([Some(0.1)],@cdf.Float32,attrs));false} catch {_ => true})
   assert_eq(@cdf.pack_physical([None],@cdf.Float32,attrs).length(),1)
 }
+test "public moments retain extreme magnitudes and empty array reductions" {
+  let summary = @cdf.summarize([Some(1.0e-200),Some(-1.0e-200)])
+  assert_true(summary.population_stddev is Some(sd) && (sd / 1.0e-200 - 1.0).abs() < 1.0e-14)
+  let reduced = @cdf.reduce_physical([2000000L,0L],[],[0],@cdf.Mean)
+  assert_eq(reduced.shape,[0L])
+  assert_eq(reduced.values,[])
+}
 ''',encoding='utf-8')
 targets=['js','wasm','wasm-gc']+(['native'] if sys.platform=='linux' else [])
 checks=[]
@@ -62,8 +69,8 @@ for target in targets:
     result=subprocess.run(['moon','test','--target',target,'--deny-warn','-p','mooncdf_release/consumer'],cwd=consumer,
                           check=True,capture_output=True,text=True,encoding='utf-8')
     print(result.stdout,end='')
-    assert 'Total tests: 4, passed: 4, failed: 0' in result.stdout+result.stderr
-    checks.append({'target':target,'passed':4,'failed':0})
+    assert 'Total tests: 5, passed: 5, failed: 0' in result.stdout+result.stderr
+    checks.append({'target':target,'passed':5,'failed':0})
 report={'version':version,'local_archive':archive.name,'source':'unpublished local archive',
         'files':len(names),'checks':checks,'private_and_cache_directories_absent':True}
 (parent/'report.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')

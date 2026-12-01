@@ -2,7 +2,7 @@
 
 MoonBit 实现的 NetCDF Classic 科学数组文件库，提供 CDF-1、CDF-2、CDF-5 读写、区域切片、记录追加和 CF 数值解释。面向在 MoonBit、Node 或浏览器中处理气象网格、测站记录与科研数组的开发者。
 
-当前为 **0.1.1 本地版本，未推送 GitHub、未发布 Mooncakes、未提交报名**。命名空间 `zhangbowen2006/mooncdf` 不能当作已存在的远程包或仓库。
+当前为 **0.1.2 本地版本，未推送 GitHub、未发布 Mooncakes、未提交报名**。命名空间 `zhangbowen2006/mooncdf` 不能当作已存在的远程包或仓库。
 
 ## 运行
 
@@ -80,4 +80,6 @@ Apache-2.0。依据 [NetCDF 规范](https://docs.unidata.ucar.edu/nug/current/fi
 
 [NOTICE](NOTICE) · [依赖许可](docs/licenses/DEPENDENCIES.txt) · [来源与旧项目关系](docs/PROVENANCE.md) · [赛事状态](docs/CONTEST-STATUS.md)
 
-0.1.1 维护说明：物理缺失值须显式使用 `null`；SDK 拒绝 NaN/Infinity 数字、数组空洞和 undefined 元素。原始非有限浮点按接口用字符串 `"NaN"`、`"Infinity"`、`"-Infinity"` 表示。Float32 属性先归一为磁盘精度。运行中可取消任务，旧任务的迟到结果不会覆盖当前文件。详见 [维护记录](CHANGELOG.md)。
+0.1.2 维护说明：物理缺失值须显式使用 `null`；SDK 拒绝 NaN/Infinity 数字、数组空洞和 undefined 元素。原始非有限浮点按接口用字符串 `"NaN"`、`"Infinity"`、`"-Infinity"` 表示。Float32 属性先归一为磁盘精度。运行中可取消任务，旧任务的迟到结果不会覆盖当前文件。详见 [维护记录](CHANGELOG.md)。
+
+本轮维护还补充中心化缩放标准差、空数组形状处理和 CSV 往返容量检查。CSV 总单元格上限为 1,000,000（含表头），与 100,000 数据行及 16 MiB UTF-8 字节上限同时适用。数值结果仍受 Float64 舍入限制。

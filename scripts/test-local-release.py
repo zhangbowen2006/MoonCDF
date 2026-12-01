@@ -38,6 +38,11 @@ for(const backend of ['js','wasm-gc']) {
   assert.deepEqual(engine.read(original,'temperature',{start:[0,1,1],count:[1,2,2],physical:true}).values,[null,46,49,50]);
   assert.throws(()=>engine.replace(original,'temperature',[NaN],{start:[0,0,0],count:[1,1,1],physical:true}),error=>error.code==='INVALID');
   assert.equal(engine.read(original,'temperature').values[0],'400');
+  for(const scale of [1e-200,1e200]) {
+    const bytes=engine.encode({format:'CDF-2',dimensions:[{name:'x',length:2}],variables:[{name:'v',dtype:'f8',dimensions:['x'],values:[scale,-scale]}]});
+    assert.ok(Math.abs(engine.stats(bytes,'v').summary.population_stddev/scale-1)<1e-14);
+    assert.ok(Math.abs(engine.scan(bytes,'v',1).population_stddev/scale-1)<1e-14);
+  }
   console.log(backend+': extracted SDK and missing-value regression passed');
 }
 '''
@@ -46,6 +51,6 @@ report = {'version': manifest['version'], 'archive': archive.name,
           'archive_sha256': manifest['archive_sha256'],
           'source_commit': manifest['source_commit'], 'integrity_verified': True,
           'checked_files': len(embedded['files']), 'executed_backends': ['js', 'wasm-gc'],
-          'nonfinite_input_regression_verified': True, 'published': False}
+          'nonfinite_input_regression_verified': True, 'extreme_moments_verified': True, 'published': False}
 (distribution / 'verification.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
 print(json.dumps(report))

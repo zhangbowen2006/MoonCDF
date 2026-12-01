@@ -1,0 +1,12 @@
+_build/
+target/
+.mooncakes/
+generated/
+node_modules/
+.git/
+.github/
+__pycache__/
+*.pyc
+tests/
+web/
+docs/PROPOSAL-OUTLINE.md

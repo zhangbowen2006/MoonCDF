@@ -1,0 +1,14 @@
+MoonCDF
+Copyright 2026 MoonCDF contributors
+
+MoonCDF implements the publicly documented NetCDF Classic file formats.
+The format and algorithms are established work. The implementation is
+independently written in MoonBit with AI assistance.
+
+Specification references
+https://docs.unidata.ucar.edu/nug/current/file_format_specifications.html
+https://parallel-netcdf.github.io/doc/c-reference/pnetcdf-c/CDF_002d5-file-format-specification.html
+
+Unicode NFC normalization is provided by moonbit-community/normalization.
+NetCDF-C/netCDF4-python and SciPy are independent development references.
+Their implementation code is not embedded in the runtime.

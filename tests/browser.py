@@ -5,6 +5,9 @@ import json
 import os
 import re
 import sys
+import time
+import urllib.error
+import urllib.request
 from playwright.sync_api import sync_playwright, expect
 import netCDF4
 import numpy as np
@@ -13,6 +16,17 @@ ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'generated/browser'
 OUT.mkdir(parents=True,exist_ok=True)
 url=os.environ.get('MOONCDF_TEST_URL','http://127.0.0.1:8787')
+deadline=time.monotonic()+30
+while True:
+    try:
+        with urllib.request.urlopen(url, timeout=1) as response:
+            if response.status==200:
+                break
+    except (urllib.error.URLError, TimeoutError):
+        pass
+    if time.monotonic()>=deadline:
+        raise RuntimeError(f'browser test server did not become ready: {url}')
+    time.sleep(0.2)
 with sync_playwright() as p:
     chrome=Path('C:/Program Files/Google/Chrome/Application/chrome.exe')
     browser=p.chromium.launch(executable_path=str(chrome) if chrome.exists() else None,headless=True)

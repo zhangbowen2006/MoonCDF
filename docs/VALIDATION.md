@@ -5,7 +5,7 @@
 | 检查 | 命令 | 结果 |
 |---|---|---|
 | 严格静态检查 | `moon check --target all --deny-warn` | 通过 |
-| MoonBit 单元与参考 fixture | `moon test --target js/wasm/wasm-gc --deny-warn`，分别执行 | 每个目标 82 项，无失败 |
+| MoonBit 单元与参考 fixture | `moon test --target js/wasm/wasm-gc --deny-warn`，分别执行 | 每个目标 83 项，无失败 |
 | 原生 MoonBit 示例 | `moon run cmd/demo` | CDF-2 180 字节，valid=2、missing=1、物理均值 7.5 |
 | SDK 与 CLI | `node --test tests/*.test.mjs` | 20 项通过，包含两个后端、精确整数、文本/标志、CSV 回灌、投影、分块统计、直方图和禁止覆盖 |
 | 三场景 | `node examples/scenarios.mjs js`、`wasm-gc` | 两后端均通过 README 中三场景断言并写出实际文件 |
@@ -56,8 +56,10 @@ node scripts/build.mjs
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-local.ps1 -Browser -PublicSample
 ```
 
-脚本逐命令记录实际输出并在失败时停止。结果 JSON 位于 generated/external、public-sample、browser、package-consumer；日志位于 generated/verification。CI 已配置 Linux 检查全部目标，但本项目尚未推送，不能把配置当作已经运行成功。
+脚本逐命令记录实际输出并在失败时停止。结果 JSON 位于 generated/external、public-sample、browser、package-consumer；日志位于 generated/verification。CI 已配置 Linux 检查全部目标；截至首次推送前尚无远程执行结果，不能把配置当作已经运行成功。
 
 本轮回归：SDK 的 NaN、Infinity、数组空洞及 undefined 不再隐式变成缺失值；Float32 元数据按存储精度校验；空字符数组不能绕过数值扫描类型检查。浏览器通过控制 File.arrayBuffer 完成时机，验证取消后迟到读取不能替换恢复的数据。对应问题已先复现，再修复验证。
 
 0.1.2 新增八组数值对照：极小/极大幅值、Double 极值、大偏置小离散度、常量、缺失、零和非对称样本。以 Decimal.from_float 构造实际 Float64 输入，800 位精度计算总体标准差，同时检查整数组、按轴聚合和多个分块大小。相对误差阈值为 5e-14；这些检查不等于对所有浮点输入的精度保证。另先复现再修复零轴形状及两个 CSV 容量边界问题。
+
+最终只读双代理审查后，修复空数组恒等归约对不可达权重的多余容量检查；回归覆盖六种操作、两种 keep_dimensions 和不同零轴位置。浏览器测试先等待 HTTP 服务就绪，避免 CI 启动竞争；修补后三目标各 83 项及浏览器 15 项已重新通过。

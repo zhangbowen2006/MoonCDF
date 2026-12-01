@@ -2,7 +2,7 @@
 
 MoonBit 实现的 NetCDF Classic 科学数组文件库，提供 CDF-1、CDF-2、CDF-5 读写、区域切片、记录追加和 CF 数值解释。面向在 MoonBit、Node 或浏览器中处理气象网格、测站记录与科研数组的开发者。
 
-当前为 **0.1.2 本地版本，未推送 GitHub、未发布 Mooncakes、未提交报名**。命名空间 `zhangbowen2006/mooncdf` 不能当作已存在的远程包或仓库。
+当前版本 **0.1.2**。源码仓库：[zhangbowen2006/MoonCDF](https://github.com/zhangbowen2006/MoonCDF)。**尚未发布 Mooncakes、尚未提交报名**；命名空间 `zhangbowen2006/mooncdf` 不能当作已发布的远程包。
 
 ## 运行
 

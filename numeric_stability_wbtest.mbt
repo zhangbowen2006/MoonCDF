@@ -109,3 +109,28 @@ test "zero-sized transpose does not require unreachable address strides" {
   assert_eq(result.values, [])
   assert_eq(result.shape, [9223372036854775807L, 9223372036854775807L, 0L])
 }
+
+///|
+test "empty identity reductions do not calculate unreachable group weights" {
+  for
+    shape in [
+      [0L, 2000000L],
+      [2000000L, 0L],
+      [0L, 9223372036854775807L, 9223372036854775807L],
+    ] {
+    for operation in [Mean, Minimum, Maximum, Sum, Count, PopulationStddev] {
+      for keep in [false, true] {
+        let result = reduce_physical(
+          shape,
+          [],
+          [],
+          operation,
+          keep_dimensions=keep,
+        )
+        assert_eq(result.shape, shape)
+        assert_eq(result.values, [])
+        assert_eq(result.counts, [])
+      }
+    }
+  }
+}

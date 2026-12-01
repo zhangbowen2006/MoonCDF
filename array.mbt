@@ -51,6 +51,9 @@ pub fn reduce_physical(
     }
   }
   let size = shape_count(output_shape, 1000000L).to_int()
+  if size == 0 {
+    return { shape: output_shape, values: [], counts: [], }
+  }
   let counts = Array::make(size, 0)
   let sums = Array::make(size, 0.0)
   let corrections = Array::make(size, 0.0)

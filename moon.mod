@@ -4,6 +4,8 @@ version = "0.1.2"
 
 license = "Apache-2.0"
 
+repository = "https://github.com/zhangbowen2006/MoonCDF"
+
 readme = "README.md"
 
 description = "MoonBit NetCDF Classic data access, slicing, and interoperable writing"

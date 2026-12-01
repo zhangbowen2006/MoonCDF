@@ -1,0 +1,31 @@
+param([switch]$Browser, [switch]$PublicSample)
+$ErrorActionPreference = 'Stop'
+$projectRoot = Split-Path -Parent $PSScriptRoot
+Push-Location $projectRoot
+try {
+    New-Item -ItemType Directory -Path generated/verification -Force | Out-Null
+    $verificationLog = Join-Path $projectRoot ('generated/verification/' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.log')
+    function Invoke-MoonCDFCheck([string]$executable, [string[]]$commandArgs) {
+        ('COMMAND ' + $executable + ' ' + ($commandArgs -join ' ')) | Tee-Object -FilePath $verificationLog -Append
+        & $executable @commandArgs 2>&1 | Tee-Object -FilePath $verificationLog -Append
+        if ($LASTEXITCODE -ne 0) { throw ('Failed: ' + $executable + ' ' + ($commandArgs -join ' ')) }
+    }
+    $pythonExecutable = if (Test-Path generated/venv/Scripts/python.exe) { Join-Path $projectRoot 'generated/venv/Scripts/python.exe' } else { 'python' }
+    Invoke-MoonCDFCheck 'moon' @('fmt','--check')
+    Invoke-MoonCDFCheck 'moon' @('check','--target','all','--deny-warn')
+    foreach ($target in @('js','wasm','wasm-gc')) {
+        Invoke-MoonCDFCheck 'moon' @('test','--target',$target,'--deny-warn')
+    }
+    Invoke-MoonCDFCheck 'moon' @('run','cmd/demo')
+    Invoke-MoonCDFCheck 'node' @('scripts/build.mjs')
+    Invoke-MoonCDFCheck 'node' @('--test','tests/cli.test.mjs','tests/sdk.test.mjs')
+    Invoke-MoonCDFCheck 'node' @('examples/scenarios.mjs','js')
+    Invoke-MoonCDFCheck 'node' @('examples/scenarios.mjs','wasm-gc')
+    Invoke-MoonCDFCheck $pythonExecutable @('scripts/verify-external.py')
+    if ($PublicSample) { Invoke-MoonCDFCheck $pythonExecutable @('scripts/verify-public-sample.py') }
+    if ($Browser) { Invoke-MoonCDFCheck $pythonExecutable @('tests/browser.py') }
+    Invoke-MoonCDFCheck 'moon' @('package')
+    Invoke-MoonCDFCheck $pythonExecutable @('scripts/test-package.py')
+    Invoke-MoonCDFCheck $pythonExecutable @('scripts/source-metrics.py')
+    Write-Output ('Complete: ' + $verificationLog)
+} finally { Pop-Location }

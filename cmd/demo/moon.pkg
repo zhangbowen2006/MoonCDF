@@ -1,0 +1,5 @@
+import {
+  "zhangbowen2006/mooncdf" @cdf,
+}
+
+pkgtype(kind: "executable")

@@ -137,7 +137,20 @@ fn variable_shape(
 
 ///|
 fn shape_count(shape : Array[Int64], limit : Int64) -> Int64 raise CdfError {
-  let mut count = 1L
+  if limit < 0L {
+    raise ResourceLimit("shape budget cannot be negative")
+  }
+  let mut empty = false
+  for extent in shape {
+    if extent < 0L {
+      raise Invalid("shape extents cannot be negative")
+    }
+    empty = empty || extent == 0L
+  }
+  if empty {
+    return 0L
+  }
+  let mut count = checked_product(1L, 1L, limit)
   for extent in shape {
     count = checked_product(count, extent, limit)
   }

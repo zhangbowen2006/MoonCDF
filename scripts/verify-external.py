@@ -12,6 +12,7 @@ import math
 import random
 import subprocess
 import sys
+from decimal import Decimal, localcontext
 import cftime
 import netCDF4
 import numpy as np
@@ -79,6 +80,41 @@ for backend in ['js', 'wasm-gc']:
     folder = OUT / backend
     folder.mkdir(exist_ok=True)
     try:
+        numeric_cases = [
+            ('tiny', [1e-200, -1e-200]),
+            ('huge', [1e200, -1e200]),
+            ('extrema', [sys.float_info.max, -sys.float_info.max]),
+            ('large-offset', [1e16, 1e16+2, 1e16+4, 1e16+6]),
+            ('tiny-constant', [1e-300, 1e-300, 1e-300]),
+            ('missing', [None, 1e200, -1e200, 0, 1e200, -1e200]),
+            ('zeros', [0, -0.0, None]),
+            ('tiny-asymmetric', [1e-200, -1e-200, 3e-200, None]),
+        ]
+        for name, values in numeric_cases:
+            def moment_check(values=values):
+                with localcontext() as context:
+                    context.prec = 800
+                    present = [Decimal.from_float(float(v)) for v in values if v is not None]
+                    mean = sum(present) / len(present)
+                    expected_sd = float((sum((v-mean)**2 for v in present) / len(present)).sqrt())
+                    expected_mean = float(mean)
+                output = engine.file(op='encode', document={
+                    'format':'CDF-2','dimensions':[{'name':'x','length':len(values)}],
+                    'variables':[{'name':'v','dtype':'f8','dimensions':['x'],
+                                  'values':['NaN' if v is None else v for v in values]}]})
+                source = encoded(output)
+                summaries = [engine.request(op='stats',file=source,variable='v')['summary']]
+                for tile_values in sorted({1, 2, len(values)}):
+                    summaries.append(engine.request(op='scan',file=source,variable='v',tile_values=tile_values)['summary'])
+                amplitude = max(abs(float(v)) for v in values if v is not None)
+                for summary in summaries:
+                    assert summary['count']==len(present)
+                    assert summary['missing']==len(values)-len(present)
+                    assert math.isclose(summary['population_stddev'],expected_sd,rel_tol=5e-14,abs_tol=0)
+                    assert abs(summary['mean']-expected_mean) <= amplitude*5e-14
+                reduced = engine.request(op='reduce',file=source,variable='v',axes=[0],reduction='stddev')
+                assert math.isclose(reduced['values'][0],expected_sd,rel_tol=5e-14,abs_tol=0)
+            engine.check('800-digit Decimal population moments: '+name,moment_check)
         for case in MANIFEST['cases']:
             original = ROOT / 'generated/reference' / case['file']
             data = original.read_bytes()

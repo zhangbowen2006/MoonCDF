@@ -18,6 +18,19 @@ for(const backend of ['js','wasm-gc']) {
     const floating=engine.encode({format:'CDF-2',dimensions:[],variables:[{name:'v',dtype:'f8',dimensions:[],values:['NaN']}]});
     assert.deepEqual(engine.read(floating,'v').values,['NaN']);
   });
+  test(`${backend}: scaled moments and transposed empty arrays stay usable`,()=>{
+    for(const scale of [1e-200,1e200,Number.MAX_VALUE]) {
+      const bytes=engine.encode({format:'CDF-2',dimensions:[{name:'x',length:2}],variables:[{name:'v',dtype:'f8',dimensions:['x'],values:[scale,-scale]}]});
+      assert.ok(Math.abs(engine.stats(bytes,'v').summary.population_stddev/scale-1)<1e-14);
+      assert.ok(Math.abs(engine.scan(bytes,'v',1).population_stddev/scale-1)<1e-14);
+      assert.ok(Math.abs(engine.reduce(bytes,'v',[0],'stddev').values[0]/scale-1)<1e-14);
+    }
+    const empty=engine.encode({format:'CDF-2',dimensions:[{name:'time',length:0,unlimited:true},{name:'x',length:2000000}],variables:[{name:'v',dtype:'f8',dimensions:['time','x'],values:[]}]});
+    const result=engine.read(empty,'v',{axes:[1,0],physical:true});
+    assert.deepEqual(result.shape,['2000000','0']);
+    assert.deepEqual(result.values,[]);
+    assert.equal(result.summary.count,0);
+  });
   test(`${backend}: all Classic formats and metadata are independent of caller mutation`,()=>{
     for(const format of ['CDF-1','CDF-2','CDF-5']) {
       const doc=climateDocument(format),bytes=engine.encode(doc),before=bytes.slice();

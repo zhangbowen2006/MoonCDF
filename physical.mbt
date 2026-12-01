@@ -395,59 +395,9 @@ pub fn summarize(values : Array[Double?]) -> NumericSummary raise CdfError {
   if values.length() > 1000000 {
     raise ResourceLimit("summary input exceeds value budget")
   }
-  let mut count = 0
-  let mut missing = 0
-  let mut minimum : Double? = None
-  let mut maximum : Double? = None
-  let mut mean = 0.0
-  let mut variance_sum = 0.0
-  let mut valid_variance = true
+  let state = summary_state()
   for value in values {
-    match value {
-      None => missing += 1
-      Some(number) => {
-        if number.is_nan() || number.is_inf() {
-          raise Invalid(
-            "summary expects finite values or explicit missing values",
-          )
-        }
-        count += 1
-        minimum = Some(
-          match minimum {
-            None => number
-            Some(old) => old.min(number)
-          },
-        )
-        maximum = Some(
-          match maximum {
-            None => number
-            Some(old) => old.max(number)
-          },
-        )
-        let old_mean = mean
-        mean = mean * ((count - 1).to_double() / count.to_double()) +
-          number / count.to_double()
-        variance_sum += (number - old_mean) * (number - mean)
-        if variance_sum.is_nan() || variance_sum.is_inf() {
-          valid_variance = false
-        }
-      }
-    }
+    state.observe(value)
   }
-  {
-    count,
-    missing,
-    minimum,
-    maximum,
-    mean: if count == 0 {
-      None
-    } else {
-      Some(mean)
-    },
-    population_stddev: if count == 0 || !valid_variance {
-      None
-    } else {
-      Some((variance_sum.max(0.0) / count.to_double()).sqrt())
-    },
-  }
+  state.finish()
 }

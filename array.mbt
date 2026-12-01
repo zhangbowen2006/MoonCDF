@@ -55,7 +55,11 @@ pub fn reduce_physical(
   let sums = Array::make(size, 0.0)
   let corrections = Array::make(size, 0.0)
   let means = Array::make(size, 0.0)
-  let moments = Array::make(size, 0.0)
+  let moment_size = if reduction == PopulationStddev { size } else { 0 }
+  let moments = Array::make(moment_size, 0.0)
+  let moment_scales = Array::make(moment_size, 0.0)
+  let moment_anchors = Array::make(moment_size, 0.0)
+  let moment_means = Array::make(moment_size, 0.0)
   let minimum = Array::make(size, 0.0)
   let maximum = Array::make(size, 0.0)
   let input_strides = row_strides(shape)
@@ -87,15 +91,29 @@ pub fn reduce_physical(
       if previous == 0 {
         minimum[g] = number
         maximum[g] = number
+        if reduction == PopulationStddev {
+          moment_anchors[g] = number
+        }
       } else {
         minimum[g] = minimum[g].min(number)
         maximum[g] = maximum[g].max(number)
       }
       let old_mean = means[g]
-      means[g] = old_mean * (previous.to_double() / counts[g].to_double()) +
-        number / counts[g].to_double()
-      if reduction == PopulationStddev {
-        moments[g] += (number - old_mean) * (number - means[g])
+      means[g] = weighted_mean(old_mean, previous, number, 1)
+      if reduction == PopulationStddev && previous > 0 {
+        let (new_scale, mean, sum, correction) = centered_moment(
+          moment_anchors[g],
+          moment_scales[g],
+          moment_means[g],
+          moments[g],
+          corrections[g],
+          number,
+          counts[g],
+        )
+        moment_scales[g] = new_scale
+        moment_means[g] = mean
+        moments[g] = sum
+        corrections[g] = correction
       }
       if reduction == Sum {
         let corrected = number - corrections[g]
@@ -119,7 +137,11 @@ pub fn reduce_physical(
       Sum => sums[group]
       Count => counts[group].to_double()
       PopulationStddev =>
-        (moments[group].max(0.0) / counts[group].to_double()).sqrt()
+        match
+          moment_stddev(moment_scales[group], moments[group], counts[group]) {
+          Some(value) => value
+          None => raise Unsupported("standard deviation exceeds Float64 range")
+        }
     }
     if result.is_nan() || result.is_inf() {
       raise Unsupported(

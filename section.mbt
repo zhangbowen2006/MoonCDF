@@ -46,6 +46,9 @@ fn validate_section(
 
 ///|
 fn row_strides(shape : Array[Int64]) -> Array[Int64] raise CdfError {
+  if shape.any(extent => extent == 0L) {
+    return Array::make(shape.length(), 0L)
+  }
   let strides = Array::make(shape.length(), 1L)
   let mut stride = 1L
   for axis = shape.length() - 1; axis >= 0; axis = axis - 1 {

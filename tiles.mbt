@@ -74,59 +74,6 @@ pub fn Dataset::for_each_tile(
 }
 
 ///|
-fn merge_summaries(
-  left : NumericSummary,
-  right : NumericSummary,
-) -> NumericSummary {
-  let count = left.count + right.count
-  let minimum = match (left.minimum, right.minimum) {
-    (None, value) | (value, None) => value
-    (Some(a), Some(b)) => Some(a.min(b))
-  }
-  let maximum = match (left.maximum, right.maximum) {
-    (None, value) | (value, None) => value
-    (Some(a), Some(b)) => Some(a.max(b))
-  }
-  let mean = match (left.mean, right.mean) {
-    (None, value) | (value, None) => value
-    (Some(a), Some(b)) =>
-      Some(
-        a * (left.count.to_double() / count.to_double()) +
-        b * (right.count.to_double() / count.to_double()),
-      )
-  }
-  let stddev = if left.count == 0 {
-    right.population_stddev
-  } else if right.count == 0 {
-    left.population_stddev
-  } else {
-    match
-      (left.population_stddev, right.population_stddev, left.mean, right.mean) {
-      (Some(a), Some(b), Some(x), Some(y)) => {
-        let fraction = left.count.to_double() / count.to_double()
-        let variance = a * a * fraction +
-          b * b * (1.0 - fraction) +
-          (x - y) * (x - y) * fraction * (1.0 - fraction)
-        if variance.is_nan() || variance.is_inf() {
-          None
-        } else {
-          Some(variance.max(0.0).sqrt())
-        }
-      }
-      _ => None
-    }
-  }
-  {
-    count,
-    missing: left.missing + right.missing,
-    minimum,
-    maximum,
-    mean,
-    population_stddev: stddev,
-  }
-}
-
-///|
 /// Summarize a whole numeric variable through tiles, including variables larger
 /// than the single-result limit. Only one raw and one physical tile are held at
 /// once. The 64 MiB file limit still applies; this is not streaming file I/O.
@@ -152,17 +99,12 @@ pub fn Dataset::scan_summary(
     tile_shape[axis] = step
     remaining /= step
   }
-  let mut total : NumericSummary = {
-    count: 0,
-    missing: 0,
-    minimum: None,
-    maximum: None,
-    mean: None,
-    population_stddev: None,
-  }
+  let total = summary_state()
   self.for_each_tile(name, tile_shape, (_origin, block) => {
     let physical = decode_with_packing(block, model)
-    total = merge_summaries(total, summarize(physical.values))
+    for value in physical.values {
+      total.observe(value)
+    }
   })
-  total
+  total.finish()
 }

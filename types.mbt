@@ -1,5 +1,5 @@
 ///|
-pub suberror CdfError {
+pub(all) suberror CdfError {
   Invalid(String)
   Truncated(String)
   Unsupported(String)

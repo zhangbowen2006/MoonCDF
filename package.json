@@ -1,0 +1,14 @@
+{
+  "name": "mooncdf-local",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "examples": "node examples/scenarios.mjs",
+    "serve": "node scripts/serve.mjs",
+    "verify:external": "python scripts/verify-external.py"
+  }
+}

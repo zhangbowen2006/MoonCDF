@@ -37,7 +37,7 @@ pub fn transpose(DataBlock, Array[Int32]) -> DataBlock raise CdfError
 pub fn write_bytes(Document, limits? : Limits) -> Bytes raise CdfError
 
 // Errors
-pub suberror CdfError {
+pub(all) suberror CdfError {
   Invalid(String)
   Truncated(String)
   Unsupported(String)

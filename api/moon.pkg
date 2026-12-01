@@ -1,0 +1,7 @@
+import {
+  "zhangbowen2006/mooncdf" @cdf,
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+  "moonbitlang/core/encoding/base64",
+  "moonbitlang/core/double",
+}

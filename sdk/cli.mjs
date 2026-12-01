@@ -1,0 +1,107 @@
+#!/usr/bin/env node
+import {readFile,open,stat,mkdir} from 'node:fs/promises';
+import path from 'node:path';
+import {createMoonCDF,MoonCDFError} from './client.mjs';
+
+const help=`MoonCDF 0.1.0 — local NetCDF Classic operations
+  inspect INPUT.nc
+  read INPUT.nc VARIABLE [--section slice.json] [--physical]
+  stats INPUT.nc VARIABLE [--section slice.json]
+  times INPUT.nc VARIABLE
+  encode DOCUMENT.json OUTPUT.nc
+  subset INPUT.nc SELECTIONS.json OUTPUT.nc
+  append INPUT.nc BATCH.json OUTPUT.nc
+  replace INPUT.nc VARIABLE PATCH.json OUTPUT.nc
+  concatenate OUTPUT.nc INPUT1.nc INPUT2.nc [...]
+  convert INPUT.nc CDF-1|CDF-2|CDF-5 OUTPUT.nc
+  csv INPUT.nc VARIABLE OUTPUT.csv [--section slice.json] [--physical]
+Options: --backend js|wasm-gc (default js)
+Outputs are created exclusively: existing files are never overwritten.
+Sections contain start/count/stride arrays in stored dimension order.
+Batch: {records: N, batches: [{variable: NAME, values: [...]}]}
+Patch: {start: [...], count: [...], values: [...], physical?: true}
+Raw integer values in JSON are returned as decimal strings.
+`;
+
+async function bytes(filename) {
+  const info=await stat(filename);
+  if(!info.isFile() || info.size>64*1024*1024) throw new MoonCDFError('LIMIT','input must be a regular file of at most 64 MiB');
+  const result=new Uint8Array(await readFile(filename));
+  if(result.length>64*1024*1024) throw new MoonCDFError('LIMIT','input grew beyond 64 MiB');
+  return result;
+}
+async function json(filename) {
+  const data=await bytes(filename);
+  return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data));
+}
+async function save(filename,content) {
+  // The transformation is complete before we create a destination file.
+  const handle=await open(filename,'wx');
+  try { await handle.writeFile(content); await handle.sync(); }
+  finally { await handle.close(); }
+  console.log(`Created ${path.resolve(filename)}`);
+}
+function csvField(value) {
+  const text=value===null?'':String(value);
+  return /[",\r\n]/.test(text)?`"${text.replaceAll('"','""')}"`:text;
+}
+function longCSV(result) {
+  const shape=result.shape.map(Number),columns=shape.map((_,i)=>`axis_${i}`);
+  const lines=[[...columns,'value'].join(',')];
+  for(let index=0;index<result.values.length;index++) {
+    let remainder=index;
+    const coordinates=new Array(shape.length);
+    for(let i=shape.length-1;i>=0;i--) {coordinates[i]=remainder%shape[i];remainder=Math.floor(remainder/shape[i]);}
+    lines.push([...coordinates,result.values[index]].map(csvField).join(','));
+  }
+  return lines.join('\r\n')+'\r\n';
+}
+
+try {
+  const args=process.argv.slice(2),options={};
+  let backend='js',section;
+  const positional=[];
+  for(let i=0;i<args.length;i++) {
+    const arg=args[i];
+    if(arg==='--backend' || arg==='--section') {
+      const value=args[++i];
+      if(!value || value.startsWith('--')) throw Error(`${arg} requires a value`);
+      if(arg==='--backend') backend=value; else section=value;
+    } else if(arg==='--physical') options.physical=true;
+    else if(arg.startsWith('--') && arg!=='--help') throw Error(`Unknown option ${arg}`);
+    else positional.push(arg);
+  }
+  if(!positional.length || positional[0]==='--help') {console.log(help);process.exit(0);}
+  if(section) Object.assign(options,await json(section));
+  const engineOptions={backend};
+  if(backend==='wasm-gc') engineOptions.wasmBytes=new Uint8Array(await readFile(new URL('./mooncdf.wasm',import.meta.url)));
+  const engine=await createMoonCDF(engineOptions);
+  const [command,...p]=positional;
+  function arity(length) {if(p.length!==length) throw Error(`${command} expects ${length} arguments; see --help`);}
+  function print(result) {console.log(JSON.stringify(result,null,2));}
+  switch(command) {
+    case 'inspect': arity(1);print(engine.inspect(await bytes(p[0])));break;
+    case 'read': arity(2);print(engine.read(await bytes(p[0]),p[1],options));break;
+    case 'stats': arity(2);print(engine.stats(await bytes(p[0]),p[1],options));break;
+    case 'times': arity(2);print(engine.times(await bytes(p[0]),p[1]));break;
+    case 'encode': arity(2);await save(p[1],engine.encode(await json(p[0])));break;
+    case 'subset': arity(3);await save(p[2],engine.subset(await bytes(p[0]),await json(p[1])));break;
+    case 'append': {
+      arity(3);const batch=await json(p[1]);
+      await save(p[2],engine.append(await bytes(p[0]),batch.records,batch.batches));break;
+    }
+    case 'replace': {
+      arity(4);const {values,...selection}=await json(p[2]);
+      await save(p[3],engine.replace(await bytes(p[0]),p[1],values,selection));break;
+    }
+    case 'concatenate':
+      if(p.length<3) throw Error('concatenate needs output and at least two inputs');
+      await save(p[0],engine.concatenate(await Promise.all(p.slice(1).map(bytes))));break;
+    case 'convert': arity(3);await save(p[2],engine.convert(await bytes(p[0]),p[1]));break;
+    case 'csv': arity(3);await save(p[2],longCSV(engine.read(await bytes(p[0]),p[1],options)));break;
+    default: throw Error(`Unknown command ${command}; see --help`);
+  }
+} catch(error) {
+  console.error(`${error.code??'CLI'}: ${error.message}`);
+  process.exitCode=1;
+}

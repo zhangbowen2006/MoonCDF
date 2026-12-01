@@ -1,4 +1,40 @@
 ///|
+test "CSV export respects the same total cell budget as its importer" {
+  let shape = Array::make(10, 1L)
+  shape[9] = 100000L
+  let block : DataBlock = {
+    data_type: Int8,
+    shape,
+    values: Array::make(100000, Signed(1L)),
+  }
+  let refused = try {
+    ignore(block_csv(block))
+    false
+  } catch {
+    ResourceLimit(_) => true
+    _ => false
+  }
+  assert_true(refused)
+  shape[9] = 2L
+  let small = { ..block, shape, values: [Signed(1L), Signed(2L)], }
+  assert_eq(parse_block_csv(block_csv(small), Int8, shape).values, small.values)
+}
+
+///|
+test "CSV input byte budget accounts for multibyte UTF-8" {
+  let text = String::repeat(String::make(1000, '中') + ",", 6000)
+  assert_true(text.length() < 16777216)
+  let refused = try {
+    ignore(parse_csv_rows(text))
+    false
+  } catch {
+    ResourceLimit(_) => true
+    _ => false
+  }
+  assert_true(refused)
+}
+
+///|
 test "CSV quotes, embedded lines, CRLF, trailing empty fields and malformed endings" {
   assert_eq(
     parse_csv_rows("a,\"b,b\",\"line\nnext\"\r\n\"quote\"\"here\",,\r\n"),

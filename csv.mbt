@@ -3,7 +3,7 @@
 /// escaped quotes are supported. Text is bounded to 16 MiB, 100,001 rows,
 /// 1,000,000 cells and 65,536 characters per cell. A trailing newline is not a row.
 pub fn parse_csv_rows(text : String) -> Array[Array[String]] raise CdfError {
-  if text.length() > 16777216 {
+  if text.length() > 16777216 || @utf8.encode(text).length() > 16777216 {
     raise ResourceLimit("CSV text exceeds 16 MiB")
   }
   if text.is_empty() {
@@ -219,6 +219,9 @@ pub fn block_csv(
     raise Invalid(
       "CSV block shape disagrees with its values or exceeds 100,000 rows",
     )
+  }
+  if block.values.length() + 1 > 1000000 / (block.shape.length() + 1) {
+    raise ResourceLimit("CSV header and data exceed one million cells")
   }
   let output = StringBuilder()
   for axis in 0..<block.shape.length() {

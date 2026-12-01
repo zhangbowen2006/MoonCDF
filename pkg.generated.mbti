@@ -6,11 +6,21 @@ import {
 }
 
 // Values
+pub fn attribute_text(Attribute) -> String raise CdfError
+
 pub fn concatenate(Array[Dataset]) -> Bytes raise CdfError
+
+pub fn decode_physical(DataBlock, Array[Attribute]) -> PhysicalData raise CdfError
 
 pub fn default_limits() -> Limits
 
+pub fn numeric_value(Value) -> Double raise CdfError
+
 pub fn open_bytes(Bytes, limits? : Limits) -> Dataset raise CdfError
+
+pub fn pack_physical(Array[Double?], DataType, Array[Attribute]) -> Array[Value] raise CdfError
+
+pub fn summarize(Array[Double?]) -> NumericSummary raise CdfError
 
 pub fn text_attribute(String, String) -> Attribute
 
@@ -80,6 +90,7 @@ pub fn Dataset::attributes(Self) -> Array[Attribute]
 pub fn Dataset::convert(Self, Format) -> Bytes raise CdfError
 pub fn Dataset::dimensions(Self) -> Array[Dimension]
 pub fn Dataset::document(Self) -> Document raise CdfError
+pub fn Dataset::physical_section(Self, String, Array[Int64], Array[Int64], stride? : Array[Int64]) -> PhysicalData raise CdfError
 pub fn Dataset::replace_section(Self, String, Array[Int64], Array[Int64], Array[Value], stride? : Array[Int64]) -> Bytes raise CdfError
 pub fn Dataset::section(Self, String, Array[Int64], Array[Int64], stride? : Array[Int64]) -> DataBlock raise CdfError
 pub fn Dataset::subset(Self, Array[AxisSelection]) -> Bytes raise CdfError
@@ -122,6 +133,25 @@ pub(all) struct Limits {
   name_bytes : Int32
 } derive(@debug.Debug)
 pub fn Limits::to_repr(Self) -> @debug.Repr
+
+pub struct NumericSummary {
+  count : Int32
+  missing : Int32
+  minimum : Double?
+  maximum : Double?
+  mean : Double?
+  population_stddev : Double?
+}
+
+pub struct PhysicalData {
+  shape : Array[Int64]
+  values : Array[Double?]
+  missing : Int32
+  outside_valid_range : Int32
+  nonfinite : Int32
+  scale_factor : Double
+  add_offset : Double
+}
 
 pub(all) struct RecordBatch {
   variable : String

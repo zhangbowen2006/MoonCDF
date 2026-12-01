@@ -25,6 +25,17 @@ export interface MoonCDF {
   read(file:Uint8Array,variable:string,options?:ReadOptions):ReadResult;
   stats(file:Uint8Array,variable:string,options?:Section):{summary:Summary;outside_valid_range:number;nonfinite:number};
   times(file:Uint8Array,variable:string):(string|null)[];
+  dates(file:Uint8Array,variable:string,options?:Section):{shape:string[];values:(string|null)[]};
+  text(file:Uint8Array,variable:string,options?:Section & {encoding?:'utf-8'|'latin-1';trim_spaces?:boolean}):{shape:string[];width:number;values:string[]};
+  encodeText(values:string[],shape:Integer[],width:Integer,encoding?:'utf-8'|'latin-1'):{dtype:'char';shape:string[];values:number[]};
+  flags(file:Uint8Array,variable:string,options?:Section):{shape:string[];meanings:string[];values:(string[]|null)[]};
+  scan(file:Uint8Array,variable:string,tileValues?:number):Summary;
+  csv(file:Uint8Array,variable:string,options?:Section):string;
+  parseCSV(text:string,dtype:DataType,shape:Integer[],options?:{start?:Integer[];stride?:Integer[]}):ReadResult;
+  importCSV(file:Uint8Array,variable:string,text:string,options?:Section):Uint8Array;
+  project(file:Uint8Array,names:string[],includeDependencies?:boolean):Uint8Array;
+  withVariable(file:Uint8Array,definition:Document['variables'][number],replace?:boolean):Uint8Array;
+  variableAttributes(file:Uint8Array,variable:string,attributes:Attribute[]):Uint8Array;
   reduce(file:Uint8Array,variable:string,axes:number[],reduction?:'mean'|'min'|'max'|'sum'|'count'|'stddev',options?:Section & {keep_dimensions?:boolean}):{shape:string[];values:(number|null)[];counts:number[]};
   coordinateWindow(file:Uint8Array,dimension:string,lower:number,upper:number,stride?:Integer):Selection;
   encode(document:Document):Uint8Array;

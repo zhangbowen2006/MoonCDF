@@ -391,6 +391,22 @@ pub fn Dataset::times(
   name : String,
 ) -> Array[CivilTime?] raise CdfError {
   let variable = self.find(name)
+  self.time_section(
+    name,
+    Array::make(variable.shape.length(), 0L),
+    variable.shape,
+  )
+}
+
+///|
+pub fn Dataset::time_section(
+  self : Dataset,
+  name : String,
+  start : Array[Int64],
+  count : Array[Int64],
+  stride~ : Array[Int64] = [],
+) -> Array[CivilTime?] raise CdfError {
+  let variable = self.find(name)
   let units_attribute = match find_attribute(variable.attributes, "units") {
     Some(attribute) => attribute
     None => raise Invalid("time variable requires a units attribute")
@@ -400,11 +416,7 @@ pub fn Dataset::times(
     None => Standard
   }
   let units = parse_time_units(attribute_text(units_attribute), calendar~)
-  let physical = self.physical_section(
-    name,
-    Array::make(variable.shape.length(), 0L),
-    variable.shape,
-  )
+  let physical = self.physical_section(name, start, count, stride~)
   physical.values.map(value => {
     match value {
       None => None

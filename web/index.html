@@ -13,9 +13,9 @@
     <div class="layout">
       <aside><h2>变量</h2><div id="variables"></div><h2>文件属性</h2><dl id="attributes"></dl></aside>
       <article>
-        <div class="toolbar"><h2 id="name">选择变量</h2><label><input id="physical" type="checkbox" checked> 应用缺失值和缩放</label></div>
+        <div class="toolbar"><h2 id="name">选择变量</h2><label>视图 <select id="view"><option value="read">数值 / 原始值</option><option value="text">固定宽度文本</option><option value="flags">质量标志</option><option value="dates">日历时间</option></select></label><label><input id="physical" type="checkbox" checked> 应用缺失值和缩放</label></div>
         <dl id="details"></dl>
-        <form id="slice"><table><thead><tr><th>维度</th><th>长度</th><th>起点</th><th>数量</th><th>步长</th></tr></thead><tbody id="axes"></tbody></table><div class="actions"><button type="submit">读取切片</button><button type="button" id="export-cdf">下载区域 .nc</button><button type="button" id="export-csv" disabled>下载当前 CSV</button></div></form>
+        <form id="slice"><table><thead><tr><th>维度</th><th>长度</th><th>起点</th><th>数量</th><th>步长</th></tr></thead><tbody id="axes"></tbody></table><div class="actions"><button type="submit">读取切片</button><button type="button" id="export-cdf">下载区域 .nc</button><button type="button" id="project">下载此变量与坐标</button><button type="button" id="export-csv" disabled>下载当前 CSV</button><button type="button" id="raw-csv">下载原始 CSV</button><button type="button" id="scan">分块统计整个变量</button></div><label class="note">回灌编辑后的原始 CSV，另存为新文件 <input type="file" id="import-csv" accept=".csv,text/csv"></label></form>
         <section id="result" hidden><div class="summary" id="statistics"></div><canvas id="heatmap" width="640" height="240" aria-label="末尾两个维度的数值预览"></canvas><p id="preview-note" class="note"></p><div class="scroll"><table><thead id="table-head"></thead><tbody id="table-body"></tbody></table></div></section>
       </article>
     </div>

@@ -18,9 +18,10 @@ fn normalized_attributes(
     }
     names[name] = true
     let _ = data_type(attribute.data_type.tag(), format)
-    if attribute.values.length() > limits.result_values {
-      raise ResourceLimit("attribute value count exceeds budget")
+    if attribute.values.length() > budget.value_remaining {
+      raise ResourceLimit("aggregate attribute value count exceeds budget")
     }
+    budget.value_remaining -= attribute.values.length()
     for value in attribute.values {
       checked_value(value, attribute.data_type)
     }
@@ -45,7 +46,10 @@ fn normalized_document(
   limits : Limits,
 ) -> Document raise CdfError {
   checked_limits(limits)
-  let budget = HeaderBudget::{ remaining: limits.header_items, }
+  let budget = HeaderBudget::{
+    remaining: limits.header_items,
+    value_remaining: limits.result_values,
+  }
   if document.dimensions.length() > budget.remaining {
     raise ResourceLimit("too many dimensions")
   }

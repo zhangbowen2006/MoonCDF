@@ -10,6 +10,9 @@ const help=`MoonCDF 0.1.0 — local NetCDF Classic operations
   range INPUT.nc DIMENSION LOWER UPPER
   reduce INPUT.nc VARIABLE AXES.json mean|min|max|sum|count|stddev [--section slice.json]
   times INPUT.nc VARIABLE
+  text INPUT.nc VARIABLE [--section slice.json]
+  flags INPUT.nc VARIABLE [--section slice.json]
+  scan INPUT.nc VARIABLE
   encode DOCUMENT.json OUTPUT.nc
   subset INPUT.nc SELECTIONS.json OUTPUT.nc
   append INPUT.nc BATCH.json OUTPUT.nc
@@ -89,6 +92,9 @@ try {
     case 'range': arity(4);print(engine.coordinateWindow(await bytes(p[0]),p[1],Number(p[2]),Number(p[3])));break;
     case 'reduce': arity(4);print(engine.reduce(await bytes(p[0]),p[1],await json(p[2]),p[3],options));break;
     case 'times': arity(2);print(engine.times(await bytes(p[0]),p[1]));break;
+    case 'text': arity(2);print(engine.text(await bytes(p[0]),p[1],options));break;
+    case 'flags': arity(2);print(engine.flags(await bytes(p[0]),p[1],options));break;
+    case 'scan': arity(2);print(engine.scan(await bytes(p[0]),p[1]));break;
     case 'encode': arity(2);await save(p[1],engine.encode(await json(p[0])));break;
     case 'subset': arity(3);await save(p[2],engine.subset(await bytes(p[0]),await json(p[1])));break;
     case 'append': {
@@ -103,7 +109,7 @@ try {
       if(p.length<3) throw Error('concatenate needs output and at least two inputs');
       await save(p[0],engine.concatenate(await Promise.all(p.slice(1).map(bytes))));break;
     case 'convert': arity(3);await save(p[2],engine.convert(await bytes(p[0]),p[1]));break;
-    case 'csv': arity(3);await save(p[2],longCSV(engine.read(await bytes(p[0]),p[1],options),options));break;
+    case 'csv': arity(3);await save(p[2],options.physical?longCSV(engine.read(await bytes(p[0]),p[1],options),options):engine.csv(await bytes(p[0]),p[1],options));break;
     default: throw Error(`Unknown command ${command}; see --help`);
   }
 } catch(error) {

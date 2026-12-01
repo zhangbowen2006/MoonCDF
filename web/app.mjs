@@ -91,6 +91,8 @@ function selectVariable(variable) {
   describe($('details'),[['维度顺序',variable.dimensions.join(' × ')||'标量'],...attributes(variable.attributes)]);
   $('physical').disabled=variable.dtype==='char';
   if(variable.dtype==='char') $('physical').checked=false;
+  const hasAttribute=name=>variable.attributes.some(a=>a.name===name);
+  $('view').value=variable.dtype==='char' && variable.shape.length?'text':hasAttribute('flag_meanings')?'flags':hasAttribute('calendar')?'dates':'read';
   $('axes').replaceChildren();
   variable.shape.forEach((length,axis)=>{
     const row=document.createElement('tr');
@@ -118,9 +120,11 @@ $('slice').onsubmit=event=>{
   event.preventDefault();
   action(async()=>{
     status('计算切片…');
-    const options={...selection(),physical:$('physical').checked};
-    const result=await call('read',{variable:currentVariable.name,options});
-    lastResult={...result,start:options.start,stride:options.stride};
+    const options=selection(),view=$('view').value;
+    if(view==='read') options.physical=$('physical').checked;
+    const result=await call('read',{variable:currentVariable.name,options,view});
+    const dimensions=view==='text'?currentVariable.dimensions.slice(0,-1):currentVariable.dimensions;
+    lastResult={...result,start:options.start,stride:options.stride,dimensions};
     showResult(result);$('export-csv').disabled=false;status(`切片完成：${result.values.length.toLocaleString()} 个值。`);
   });
 };
@@ -132,9 +136,9 @@ function indices(index,shape) {
 function showResult(result) {
   $('result').hidden=false;
   const summary=result.summary;
-  $('statistics').replaceChildren(...(summary?[metric('有效值',summary.count),metric('缺失 / 无效',summary.missing),metric('均值',summary.mean??'—')]:[metric('原始值',result.values.length)]));
+  $('statistics').replaceChildren(...(summary?[metric('有效值',summary.count),metric('缺失 / 无效',summary.missing),metric('均值',summary.mean===null?'—':summary.mean.toLocaleString('zh-CN',{maximumSignificantDigits:7}))]:[metric('原始值',result.values.length)]));
   const header=document.createElement('tr');
-  for(const name of [...currentVariable.dimensions,'value']) header.append(element('th',name));
+  for(const name of [...lastResult.dimensions,'value']) header.append(element('th',name));
   $('table-head').replaceChildren(header);$('table-body').replaceChildren();
   const shape=result.shape.map(Number);
   for(let i=0;i<Math.min(200,result.values.length);i++) {
@@ -179,11 +183,38 @@ $('export-cdf').onclick=()=>action(async()=>{
 $('export-csv').onclick=()=>{
   if(!lastResult) return;
   const escape=value=>{const t=value===null?'':String(value);return /[",\r\n]/.test(t)?`"${t.replaceAll('"','""')}"`:t;};
-  const lines=[[...currentVariable.dimensions,'value'].map(escape).join(',')];
+  const lines=[[...lastResult.dimensions,'value'].map(escape).join(',')];
   for(let i=0;i<lastResult.values.length;i++) {
     const coordinates=indices(i,lastResult.shape.map(Number)).map((n,axis)=>lastResult.start[axis]+n*lastResult.stride[axis]);
     lines.push([...coordinates,lastResult.values[i]].map(escape).join(','));
   }
   download(lines.join('\r\n')+'\r\n','slice.csv','text/csv;charset=utf-8');
 };
+$('project').onclick=()=>action(async()=>{
+  const {start,count,stride}=selection();
+  const selections=currentVariable.dimensions.map((dimension,axis)=>({dimension,start:start[axis],count:count[axis],stride:stride[axis]}));
+  const bytes=await call('project',{variable:currentVariable.name,selections});
+  download(bytes,'variable-region.nc','application/octet-stream');
+  status('已生成此变量、维度坐标及已声明 CF 依赖的区域文件。');
+});
+$('raw-csv').onclick=()=>action(async()=>{
+  const text=await call('csv',{variable:currentVariable.name,options:selection()});
+  download(text,'raw-slice.csv','text/csv;charset=utf-8');
+  status('已导出原始 CSV。可编辑 value 列，再从回灌入口生成新文件。请保留坐标列和顺序。');
+});
+$('import-csv').onchange=()=>action(async()=>{
+  const file=$('import-csv').files[0];
+  if(!file) return;
+  if(file.size>16*1024*1024) throw Error('CSV 文件上限为 16 MiB');
+  const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+  const bytes=await call('csv_import',{variable:currentVariable.name,options:selection(),text});
+  download(bytes,'edited.nc','application/octet-stream');
+  status('回灌验证完成，已生成 edited.nc。当前打开的数据仍为原文件。');
+});
+$('scan').onclick=()=>action(async()=>{
+  status('分块扫描整个变量…');
+  const summary=await call('scan',{variable:currentVariable.name});
+  const mean=summary.mean===null?'—':summary.mean.toLocaleString('zh-CN',{maximumSignificantDigits:7});
+  status(`整个变量：有效 ${summary.count}，缺失或无效 ${summary.missing}，均值 ${mean}。`);
+});
 initialize().catch(error=>status(`${error.message}。可切换为 JavaScript 后端。`,true));

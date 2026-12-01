@@ -4,16 +4,33 @@ fn dispatch(value : Json) -> Json raise @cdf.CdfError {
     "op", "file", "files", "document", "variable", "start", "count", "stride", "physical",
     "axes", "selections", "records", "batches", "format", "values", "attributes",
     "units", "calendar", "reduction", "keep_dimensions", "dimension", "lower", "upper",
+    "encoding", "trim_spaces", "tile_values", "text", "dtype", "shape", "width",
+    "names", "include_dependencies", "definition", "replace",
   ])
   let op = string(required(fields, "op"))
   let allowed = match op {
     "encode" => ["op", "document"]
     "time" => ["op", "values", "units", "calendar"]
+    "text_encode" => ["op", "values", "shape", "width", "encoding"]
+    "csv_parse" => ["op", "text", "dtype", "shape", "start", "stride"]
+    "project" => ["op", "file", "names", "include_dependencies"]
+    "add_variable" => ["op", "file", "definition", "replace"]
+    "variable_attributes" => ["op", "file", "variable", "attributes"]
+    "csv_import" =>
+      ["op", "file", "variable", "text", "start", "count", "stride"]
     "concatenate" => ["op", "files"]
     "inspect" => ["op", "file"]
     "read" =>
       ["op", "file", "variable", "start", "count", "stride", "physical", "axes"]
     "stats" => ["op", "file", "variable", "start", "count", "stride"]
+    "scan" => ["op", "file", "variable", "tile_values"]
+    "text" =>
+      [
+        "op", "file", "variable", "start", "count", "stride", "encoding", "trim_spaces",
+      ]
+    "flags" => ["op", "file", "variable", "start", "count", "stride"]
+    "dates" => ["op", "file", "variable", "start", "count", "stride"]
+    "csv" => ["op", "file", "variable", "start", "count", "stride"]
     "reduce" =>
       [
         "op", "file", "variable", "start", "count", "stride", "axes", "reduction",
@@ -34,6 +51,41 @@ fn dispatch(value : Json) -> Json raise @cdf.CdfError {
   let _ = object(value, allowed)
   if op == "encode" {
     return output_file(@cdf.write_bytes(document(required(fields, "document"))))
+  }
+  if op == "csv_parse" {
+    let shape = numbers(fields, "shape", [])
+    let block = @cdf.parse_block_csv(
+      string(required(fields, "text")),
+      kind(required(fields, "dtype")),
+      shape,
+      start=numbers(fields, "start", Array::make(shape.length(), 0L)),
+      stride=numbers(fields, "stride", Array::make(shape.length(), 1L)),
+    )
+    return {
+      "ok": true,
+      "dtype": Json::string(kind_name(block.data_type)),
+      "shape": Json::array(block.shape.map(n => Json::string(n.to_string()))),
+      "values": Json::array(block.values.map(scalar_json)),
+    }
+  }
+  if op == "text_encode" {
+    let encoding = text_encoding(fields)
+    let width = signed(required(fields, "width"))
+    if width < 1L || width > 1000000L {
+      raise @cdf.Invalid("text width must be 1 through 1,000,000 bytes")
+    }
+    let block = @cdf.encode_text(
+      numbers(fields, "shape", []),
+      array(required(fields, "values")).map(v => string(v)),
+      width.to_int(),
+      encoding~,
+    )
+    return {
+      "ok": true,
+      "dtype": "char",
+      "shape": Json::array(block.shape.map(n => Json::string(n.to_string()))),
+      "values": Json::array(block.values.map(scalar_json)),
+    }
   }
   if op == "time" {
     let calendar = match fields.get("calendar") {
@@ -66,6 +118,44 @@ fn dispatch(value : Json) -> Json raise @cdf.CdfError {
     return output_file(@cdf.concatenate(datasets))
   }
   let dataset = file(required(fields, "file"))
+  if op == "project" {
+    let names = array(required(fields, "names"), limit=4096).map(v => string(v))
+    let include_dependencies = match fields.get("include_dependencies") {
+      None => true
+      Some(v) => boolean(v)
+    }
+    return output_file(dataset.project(names, include_dependencies~))
+  }
+  if op == "add_variable" {
+    let dimensions = dataset
+      .dimensions()
+      .map(d => {
+        (
+          {
+            "name": Json::string(d.name),
+            "length": Json::string(d.length.to_string()),
+            "unlimited": Json::boolean(d.unlimited),
+          } : Json)
+      })
+    let parsed = document({
+      "format": Json::string(format_name(dataset.format)),
+      "dimensions": Json::array(dimensions),
+      "variables": Json::array([required(fields, "definition")]),
+    })
+    let replace = match fields.get("replace") {
+      None => false
+      Some(v) => boolean(v)
+    }
+    return output_file(dataset.with_variable(parsed.variables[0], replace~))
+  }
+  if op == "variable_attributes" {
+    return output_file(
+      dataset.with_variable_attributes(
+        string(required(fields, "variable")),
+        attributes(array(required(fields, "attributes"), limit=4096)),
+      ),
+    )
+  }
   if op == "range" {
     let step = match fields.get("stride") {
       None => 1L
@@ -153,12 +243,38 @@ fn dispatch(value : Json) -> Json raise @cdf.CdfError {
     }
   }
   let info = dataset.variable(name)
+  if op == "scan" {
+    let budget = match fields.get("tile_values") {
+      None => 65536L
+      Some(v) => signed(v)
+    }
+    if budget < 1L || budget > 1000000L {
+      raise @cdf.Invalid("tile_values must be within 1 through 1,000,000")
+    }
+    return {
+      "ok": true,
+      "summary": summary_json(
+        dataset.scan_summary(name, tile_values=budget.to_int()),
+      ),
+    }
+  }
   let start = numbers(fields, "start", Array::make(info.shape.length(), 0L))
   let count = numbers(fields, "count", info.shape)
   let stride = numbers(fields, "stride", Array::make(info.shape.length(), 1L))
   let is_physical = match fields.get("physical") {
     None => false
     Some(v) => boolean(v)
+  }
+  if op == "csv_import" {
+    return output_file(
+      dataset.import_csv(
+        name,
+        string(required(fields, "text")),
+        start,
+        count,
+        stride~,
+      ),
+    )
   }
   if op == "replace" {
     let source = array(required(fields, "values"))
@@ -181,6 +297,59 @@ fn dispatch(value : Json) -> Json raise @cdf.CdfError {
     )
   }
   let raw = dataset.section(name, start, count, stride~)
+  if op == "dates" {
+    return {
+      "ok": true,
+      "shape": Json::array(count.map(n => Json::string(n.to_string()))),
+      "values": Json::array(
+        dataset
+        .time_section(name, start, count, stride~)
+        .map(v => {
+          match v {
+            None => Json::null()
+            Some(time) => Json::string(time.format())
+          }
+        }),
+      ),
+    }
+  }
+  if op == "csv" {
+    return {
+      "ok": true,
+      "csv": Json::string(@cdf.block_csv(raw, start~, stride~)),
+    }
+  }
+  if op == "text" {
+    let encoding = text_encoding(fields)
+    let trim_spaces = match fields.get("trim_spaces") {
+      None => false
+      Some(v) => boolean(v)
+    }
+    let text = @cdf.decode_text(raw, encoding~, trim_spaces~)
+    return {
+      "ok": true,
+      "shape": Json::array(text.shape.map(n => Json::string(n.to_string()))),
+      "width": Json::number(text.width.to_double()),
+      "values": Json::array(text.values.map(v => Json::string(v))),
+    }
+  }
+  if op == "flags" {
+    let flags = @cdf.decode_flags(raw, info.attributes)
+    return {
+      "ok": true,
+      "shape": Json::array(flags.shape.map(n => Json::string(n.to_string()))),
+      "meanings": Json::array(flags.meanings.map(v => Json::string(v))),
+      "values": Json::array(
+        flags.values.map(v => {
+          match v {
+            None => Json::null()
+            Some(labels) =>
+              Json::array(labels.map(label => Json::string(label)))
+          }
+        }),
+      ),
+    }
+  }
   if op == "reduce" {
     let reduction = match string(required(fields, "reduction")) {
       "mean" => @cdf.Mean
@@ -287,5 +456,16 @@ fn failure(code : String, message : String) -> Json {
   {
     "ok": false,
     "error": { "code": Json::string(code), "message": Json::string(message) },
+  }
+}
+
+///|
+fn text_encoding(
+  fields : Map[String, Json],
+) -> @cdf.TextEncoding raise @cdf.CdfError {
+  match fields.get("encoding") {
+    None | Some(String("utf-8")) => @cdf.Utf8
+    Some(String("latin-1")) => @cdf.Latin1
+    _ => raise @cdf.Unsupported("encoding must be utf-8 or latin-1")
   }
 }

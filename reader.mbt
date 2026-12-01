@@ -28,6 +28,7 @@ pub struct Dataset {
 ///|
 priv struct HeaderBudget {
   mut remaining : Int32
+  mut value_remaining : Int32
 }
 
 ///|
@@ -82,7 +83,8 @@ fn read_attributes(
     }
     names[name] = true
     let kind = data_type(input.uint(4).to_int(), format)
-    let length = input.small_count(format, limits.result_values)
+    let length = input.small_count(format, budget.value_remaining)
+    budget.value_remaining -= length
     let bytes = checked_product(
       length.to_int64(),
       kind.width().to_int64(),
@@ -149,7 +151,10 @@ fn read_header(
   num_records : Int64,
   limits : Limits,
 ) -> (Array[Dimension], Array[Attribute], Array[VariableInfo]) raise CdfError {
-  let budget = HeaderBudget::{ remaining: limits.header_items, }
+  let budget = HeaderBudget::{
+    remaining: limits.header_items,
+    value_remaining: limits.result_values,
+  }
   let dim_count = list_count(input, format, 10, budget)
   let dims : Array[Dimension] = []
   let dim_names : Map[String, Bool] = Map([])

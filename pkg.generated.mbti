@@ -8,15 +8,23 @@ import {
 // Values
 pub fn attribute_text(Attribute) -> String raise CdfError
 
+pub fn block_csv(DataBlock, start? : Array[Int64], stride? : Array[Int64]) -> String raise CdfError
+
 pub fn calendar_from_name(String) -> Calendar raise CdfError
 
 pub fn concatenate(Array[Dataset]) -> Bytes raise CdfError
 
+pub fn decode_flags(DataBlock, Array[Attribute]) -> FlagData raise CdfError
+
 pub fn decode_physical(DataBlock, Array[Attribute]) -> PhysicalData raise CdfError
+
+pub fn decode_text(DataBlock, encoding? : TextEncoding, trim_spaces? : Bool) -> TextData raise CdfError
 
 pub fn decode_time(Double, TimeUnits) -> CivilTime raise CdfError
 
 pub fn default_limits() -> Limits
+
+pub fn encode_text(Array[Int64], Array[String], Int32, encoding? : TextEncoding) -> DataBlock raise CdfError
 
 pub fn encode_time(CivilTime, TimeUnits) -> Double raise CdfError
 
@@ -25,6 +33,10 @@ pub fn numeric_value(Value) -> Double raise CdfError
 pub fn open_bytes(Bytes, limits? : Limits) -> Dataset raise CdfError
 
 pub fn pack_physical(Array[Double?], DataType, Array[Attribute]) -> Array[Value] raise CdfError
+
+pub fn parse_block_csv(String, DataType, Array[Int64], start? : Array[Int64], stride? : Array[Int64]) -> DataBlock raise CdfError
+
+pub fn parse_csv_rows(String) -> Array[Array[String]] raise CdfError
 
 pub fn parse_time_units(String, calendar? : Calendar) -> TimeUnits raise CdfError
 
@@ -125,15 +137,25 @@ pub fn Dataset::convert(Self, Format) -> Bytes raise CdfError
 pub fn Dataset::coordinate_window(Self, String, Double, Double, stride? : Int64) -> AxisSelection raise CdfError
 pub fn Dataset::dimensions(Self) -> Array[Dimension]
 pub fn Dataset::document(Self) -> Document raise CdfError
+pub fn Dataset::flag_section(Self, String, Array[Int64], Array[Int64], stride? : Array[Int64]) -> FlagData raise CdfError
+pub fn Dataset::for_each_tile(Self, String, Array[Int64], (Array[Int64], DataBlock) -> Unit raise CdfError) -> Unit raise CdfError
+pub fn Dataset::import_csv(Self, String, String, Array[Int64], Array[Int64], stride? : Array[Int64]) -> Bytes raise CdfError
 pub fn Dataset::physical_section(Self, String, Array[Int64], Array[Int64], stride? : Array[Int64]) -> PhysicalData raise CdfError
+pub fn Dataset::plan_tiles(Self, String, Array[Int64]) -> TilePlan raise CdfError
+pub fn Dataset::project(Self, Array[String], include_dependencies? : Bool) -> Bytes raise CdfError
 pub fn Dataset::replace_section(Self, String, Array[Int64], Array[Int64], Array[Value], stride? : Array[Int64]) -> Bytes raise CdfError
+pub fn Dataset::scan_summary(Self, String, tile_values? : Int32) -> NumericSummary raise CdfError
 pub fn Dataset::section(Self, String, Array[Int64], Array[Int64], stride? : Array[Int64]) -> DataBlock raise CdfError
 pub fn Dataset::subset(Self, Array[AxisSelection]) -> Bytes raise CdfError
+pub fn Dataset::text_section(Self, String, Array[Int64], Array[Int64], stride? : Array[Int64], encoding? : TextEncoding, trim_spaces? : Bool) -> TextData raise CdfError
+pub fn Dataset::time_section(Self, String, Array[Int64], Array[Int64], stride? : Array[Int64]) -> Array[CivilTime?] raise CdfError
 pub fn Dataset::times(Self, String) -> Array[CivilTime?] raise CdfError
 pub fn Dataset::values(Self, String) -> Array[Value] raise CdfError
 pub fn Dataset::variable(Self, String) -> VariableInfo raise CdfError
 pub fn Dataset::variables(Self) -> Array[VariableInfo]
 pub fn Dataset::with_global_attributes(Self, Array[Attribute]) -> Bytes raise CdfError
+pub fn Dataset::with_variable(Self, Variable, replace? : Bool) -> Bytes raise CdfError
+pub fn Dataset::with_variable_attributes(Self, String, Array[Attribute]) -> Bytes raise CdfError
 
 pub(all) struct Dimension {
   name : String
@@ -151,6 +173,12 @@ pub(all) struct Document {
   variables : Array[Variable]
 } derive(@debug.Debug)
 pub fn Document::to_repr(Self) -> @debug.Repr
+
+pub struct FlagData {
+  shape : Array[Int64]
+  meanings : Array[String]
+  values : Array[Array[String]?]
+}
 
 pub(all) enum Format {
   Cdf1
@@ -210,6 +238,29 @@ pub(all) enum Reduction {
 } derive(Eq)
 pub fn Reduction::equal(Self, Self) -> Bool
 pub fn Reduction::not_equal(Self, Self) -> Bool
+
+pub struct TextData {
+  shape : Array[Int64]
+  width : Int32
+  values : Array[String]
+}
+
+pub(all) enum TextEncoding {
+  Utf8
+  Latin1
+} derive(Eq)
+pub fn TextEncoding::equal(Self, Self) -> Bool
+pub fn TextEncoding::not_equal(Self, Self) -> Bool
+
+pub struct TilePlan {
+  variable : String
+  shape : Array[Int64]
+  tile_shape : Array[Int64]
+  grid_shape : Array[Int64]
+  tiles : Int32
+  values : Int64
+  peak_values : Int32
+}
 
 pub struct TimeUnits {
   calendar : Calendar

@@ -9,8 +9,12 @@ self.onmessage=async ({data})=>{
       case 'open':
         if(data.file.byteLength>8*1024*1024) throw Error('工作台文件上限为 8 MiB');
         result=engine.inspect(data.file);file=data.file;break;
-      case 'read': result=engine.read(file,data.variable,data.options);break;
+      case 'read': result=engine[data.view??'read'](file,data.variable,data.options);break;
       case 'subset': result=engine.subset(file,data.selections);break;
+      case 'project': result=engine.subset(engine.project(file,[data.variable]),data.selections);break;
+      case 'csv': result=engine.csv(file,data.variable,data.options);break;
+      case 'csv_import': result=engine.importCSV(file,data.variable,data.text,data.options);break;
+      case 'scan': result=engine.scan(file,data.variable);break;
       case 'times': result=engine.times(file,data.variable);break;
       default: throw Error('未知工作台操作');
     }

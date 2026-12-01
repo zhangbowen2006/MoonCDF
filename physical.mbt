@@ -133,6 +133,11 @@ fn packing(
   if kind == Char8 {
     raise Unsupported("physical scaling is defined for numeric variables")
   }
+  let limits = default_limits()
+  let attributes = normalized_attributes(attributes, Cdf5, limits, HeaderBudget::{
+    remaining: limits.header_items,
+    value_remaining: limits.result_values,
+  })
   let unsigned_view = match find_attribute(attributes, "_Unsigned") {
     None => false
     Some(attribute) => {
@@ -224,7 +229,7 @@ pub fn decode_physical(
   let mut outside_valid_range = 0
   let mut nonfinite = 0
   let values = block.values.map(raw => {
-    checked_value(raw, block.data_type)
+    let raw = storage_value(raw, block.data_type)
     if model.missing.any(marker => same_value(marker, raw)) {
       missing += 1
       return None

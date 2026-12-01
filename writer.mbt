@@ -22,10 +22,10 @@ fn normalized_attributes(
       raise ResourceLimit("aggregate attribute value count exceeds budget")
     }
     budget.value_remaining -= attribute.values.length()
-    for value in attribute.values {
-      checked_value(value, attribute.data_type)
-    }
-    output.push({ ..attribute, name, values: attribute.values.copy(), })
+    let values = attribute.values.map(value => {
+      storage_value(value, attribute.data_type)
+    })
+    output.push({ ..attribute, name, values, })
   }
   output
 }

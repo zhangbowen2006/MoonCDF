@@ -1,4 +1,47 @@
 ///|
+test "packing canonicalizes Float32 metadata before fill collision detection" {
+  let attributes = [
+    { name: "_FillValue", data_type: Float32, values: [Real(0.1)], },
+  ]
+  assert_true(
+    try {
+      ignore(pack_physical([Some(0.1)], Float32, attributes))
+      false
+    } catch {
+      _ => true
+    },
+  )
+  let packed = pack_physical([None], Float32, attributes)
+  assert_true(
+    packed[0] is Real(value) && value == Float::from_double(0.1).to_double(),
+  )
+}
+
+///|
+test "packing validates literal metadata storage ranges and rounding" {
+  assert_true(
+    try {
+      ignore(
+        pack_physical([None], Int8, [
+          { name: "_FillValue", data_type: Int8, values: [Signed(200L)], },
+        ]),
+      )
+      false
+    } catch {
+      _ => true
+    },
+  )
+  let attributes = [
+    { name: "scale_factor", data_type: Float32, values: [Real(0.1)], },
+  ]
+  let packed = pack_physical([Some(1.0)], Float64, attributes)
+  assert_true(
+    packed[0] is Real(value) &&
+    value == 1.0 / Float::from_double(0.1).to_double(),
+  )
+}
+
+///|
 test "legacy NUL-terminated attributes decode without changing their raw bytes" {
   let attribute = text_attribute("bounds", "lat_bnds\u0000")
   assert_eq(attribute_text(attribute), "lat_bnds")

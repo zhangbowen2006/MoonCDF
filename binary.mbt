@@ -120,6 +120,17 @@ fn Cursor::value(self : Cursor, data_type : DataType) -> Value raise CdfError {
 }
 
 ///|
+/// Canonicalize to the precision actually stored on disk, after validating
+/// storage range. Float32 metadata and data must use the same rounded values.
+fn storage_value(value : Value, kind : DataType) -> Value raise CdfError {
+  checked_value(value, kind)
+  match (value, kind) {
+    (Real(number), Float32) => Real(Float::from_double(number).to_double())
+    _ => value
+  }
+}
+
+///|
 priv struct Encoder {
   data : Array[Byte]
   limit : Int32

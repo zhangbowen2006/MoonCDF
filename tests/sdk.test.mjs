@@ -6,6 +6,18 @@ import {climateDocument,stationDocument} from '../examples/data.mjs';
 
 for(const backend of ['js','wasm-gc']) {
   const engine=await createMoonCDF({backend,wasmBytes:readFileSync(new URL('../generated/sdk/mooncdf.wasm',import.meta.url))});
+  test(`${backend}: physical input never silently coerces invalid numbers or holes to missing`,()=>{
+    const original=engine.encode(climateDocument());
+    const region={start:[0,0,0],count:[1,1,1],physical:true};
+    for(const values of [[NaN],[Infinity],[-Infinity],[undefined],new Array(1),[()=>0],[Symbol('v')]]) {
+      assert.throws(()=>engine.replace(original,'temperature',values,region),error=>error.code==='INVALID');
+    }
+    const intentional=engine.replace(original,'temperature',[null],region);
+    assert.deepEqual(engine.read(intentional,'temperature',{start:[0,0,0],count:[1,1,1]}).values,['-999']);
+    assert.equal(engine.read(original,'temperature').values[0],'400');
+    const floating=engine.encode({format:'CDF-2',dimensions:[],variables:[{name:'v',dtype:'f8',dimensions:[],values:['NaN']}]});
+    assert.deepEqual(engine.read(floating,'v').values,['NaN']);
+  });
   test(`${backend}: all Classic formats and metadata are independent of caller mutation`,()=>{
     for(const format of ['CDF-1','CDF-2','CDF-5']) {
       const doc=climateDocument(format),bytes=engine.encode(doc),before=bytes.slice();

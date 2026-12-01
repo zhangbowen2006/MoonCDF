@@ -25,7 +25,16 @@ function decode(encoded) {
 
 function serialize(request) {
   try {
-    const text=JSON.stringify(request,(_,value)=>typeof value==='bigint'?value.toString():value);
+    const text=JSON.stringify(request,function(key,value){
+      if(typeof value==='number' && !Number.isFinite(value)) {
+        throw new MoonCDFError('INVALID','Nonfinite numbers require explicit raw strings; use null for intentional missing values');
+      }
+      if((value===undefined && Array.isArray(this)) || typeof value==='function' || typeof value==='symbol') {
+        throw new MoonCDFError('INVALID','Unsupported JSON value; array holes and undefined elements cannot represent missing data');
+      }
+      return typeof value==='bigint'?value.toString():value;
+    });
+    if(typeof text!=='string') throw new MoonCDFError('INVALID','request must be a JSON value');
     if(text.length>96*1024*1024) throw new MoonCDFError('LIMIT','request exceeds 96 MiB');
     return text;
   } catch(cause) {

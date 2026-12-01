@@ -12,6 +12,8 @@ pub fn open_bytes(Bytes, limits? : Limits) -> Dataset raise CdfError
 
 pub fn text_attribute(String, String) -> Attribute
 
+pub fn transpose(DataBlock, Array[Int32]) -> DataBlock raise CdfError
+
 pub fn write_bytes(Document, limits? : Limits) -> Bytes raise CdfError
 
 // Errors
@@ -30,6 +32,19 @@ pub(all) struct Attribute {
   values : Array[Value]
 } derive(@debug.Debug)
 pub fn Attribute::to_repr(Self) -> @debug.Repr
+
+pub(all) struct AxisSelection {
+  dimension : String
+  start : Int64
+  count : Int64
+  stride : Int64
+}
+
+pub struct DataBlock {
+  data_type : DataType
+  shape : Array[Int64]
+  values : Array[Value]
+}
 
 pub(all) enum DataType {
   Int8
@@ -61,6 +76,9 @@ pub struct Dataset {
 pub fn Dataset::attributes(Self) -> Array[Attribute]
 pub fn Dataset::dimensions(Self) -> Array[Dimension]
 pub fn Dataset::document(Self) -> Document raise CdfError
+pub fn Dataset::replace_section(Self, String, Array[Int64], Array[Int64], Array[Value], stride? : Array[Int64]) -> Bytes raise CdfError
+pub fn Dataset::section(Self, String, Array[Int64], Array[Int64], stride? : Array[Int64]) -> DataBlock raise CdfError
+pub fn Dataset::subset(Self, Array[AxisSelection]) -> Bytes raise CdfError
 pub fn Dataset::values(Self, String) -> Array[Value] raise CdfError
 pub fn Dataset::variable(Self, String) -> VariableInfo raise CdfError
 pub fn Dataset::variables(Self) -> Array[VariableInfo]

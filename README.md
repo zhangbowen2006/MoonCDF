@@ -1,7 +1,81 @@
 # MoonCDF
 
-MoonBit 的 NetCDF Classic 科学数据读写库。目标用户为处理气象网格、传感器时间序列和科研数组数据的工具开发者。
+MoonBit 实现的 NetCDF Classic 科学数组文件库，提供 CDF-1、CDF-2、CDF-5 读写、区域切片、记录追加和 CF 数值解释。面向在 MoonBit、Node 或浏览器中处理气象网格、测站记录与科研数组的开发者。
 
-本项目正在本地开发。范围包括 CDF-1、CDF-2、CDF-5 的维度、属性、变量、交错记录、精确整数、数组切片和文件写出，并以 NetCDF-C 与 SciPy 生成的数据做独立验证。已运行的功能、测试结果和限制将随实现更新。
+当前为 **0.1.0 本地版本，未推送 GitHub、未发布 Mooncakes、未提交报名**。命名空间 `zhangbowen2006/mooncdf` 不能当作已存在的远程包或仓库。
 
-[选题调查](docs/RESEARCH.md) · [格式与接口设计](docs/DESIGN.md) · [来源](NOTICE)
+## 运行
+
+开发环境：MoonBit CLI `0.1.20261021` / moonc `0.10.17+093cb8f9c`、Node `24`。运行核心和工作台无需 Python 或 NetCDF-C；Python 只用于独立验证。
+
+```powershell
+cd D:\CodexProjects\MoonCDF
+moon check --target all --deny-warn
+moon test --target js --deny-warn
+moon test --target wasm --deny-warn
+moon test --target wasm-gc --deny-warn
+moon run cmd/demo
+node scripts/build.mjs
+node --test tests/*.test.mjs
+node examples/scenarios.mjs js
+node examples/scenarios.mjs wasm-gc
+node scripts/serve.mjs
+```
+
+最后一条启动 [本地工作台](http://127.0.0.1:8787)，打开 `generated/examples/js/climate.nc` 即可使用。Worker 执行数值、固定宽度文本、质量标志和日历时间视图；可下载区域文件、当前 CSV、原始 CSV，回灌原始 CSV，保留变量与坐标，分块统计。文件不会上传。
+
+`moon run cmd/demo` 输出 `valid=2, missing=1` 与 `physical mean=7.5`。调用方式见 [MoonBit 示例](cmd/demo/main.mbt)、[公共 API](pkg.generated.mbti) 和 [JS/TS 声明](sdk/client.d.mts)。Mooncakes 源码包仅含 MoonBit 库与示例；SDK/工作台从完整工程构建。
+
+## 已实现
+
+| 范围 | 行为 |
+|---|---|
+| Classic 编解码 | 三种格式、11 种存储类型、标量、具名维度、全局/变量属性、Unicode NFC 名称、大端编码、四字节对齐 |
+| 记录布局 | 单个无限制维度、多变量交错记录、单窄类型记录变量的无填充特例、空记录、流式记录数推断 |
+| 数据访问 | 任意秩 `start/count/stride` 切片、转置、升/降序坐标范围、按共享维度裁剪相关变量 |
+| 文件编辑 | 缺省填充、区域替换、追加、严格模式拼接、格式转换、属性编辑、新增/替换变量、带依赖的变量投影 |
+| CF 数值 | `_FillValue`、`missing_value`、存储域有效范围、`_Unsigned`、scale/offset 与逆向打包；拒绝静默丢失整数精度 |
+| 科学解释 | 六类日历及别名、1582 年切换、时区、理想化日历年份 0、固定字节宽度 UTF-8/Latin-1 文本、精确 64 位枚举与位掩码标志 |
+| 数组与扫描 | 任意轴 mean/min/max/sum/count/stddev、可取消分块遍历、整变量分块统计、显式边界直方图 |
+| CSV | 长表原始值导出、引号/换行解析、精确整数与非有限数、坐标顺序验证、CSV 编辑后回灌新文件 |
+| 宿主 | JS/Wasm GC SDK、TS 声明、CLI、本地浏览器工作台 |
+
+格式和算法属于既有标准。与成熟项目的范围、来源及实际区别见 [选题调查](docs/RESEARCH.md)。
+
+## 三个完整场景
+
+运行 `node examples/scenarios.mjs js` 或 `wasm-gc`，生成五个可独立重读的 `.nc` 文件及 `report.json`。示例输入为自写合成数据，不冒充真实观测。
+
+| 使用者与问题 | 输入和操作 | 已验证输出 |
+|---|---|---|
+| 气象工具开发者读取区域温度 | 整数压缩 `time × latitude × longitude` 网格，坐标选区，读取起点 `[0,1,1]`、数量 `[1,2,2]`，处理缺失与缩放 | 形状 `[1,2,2]`，值 `[null,46,49,50]`，有效值 3；时间 `2026-12-01T06:00:00.000000`；`region.nc` 保留坐标 |
+| 监测系统开发者追加测站记录 | CDF-5，超出 JS 安全整数的编号；追加 time/quality，省略 temperature | 记录 2→3；新温度 `[-999,-999]`；编号 `9007199254740993`、`18446744073709551615` 精确保留 |
+| 科研工具开发者编辑和导出 | 区域替换物理值、转 CDF-5、沿 time/latitude 求均值 | 值 `[42.5,null,44,45]`；形状 `[2]`；均值 `[43.25,45]`、有效计数 `[2,1]`；原文件不变 |
+
+```powershell
+node generated/sdk/cli.mjs inspect generated/examples/js/climate.nc
+node generated/sdk/cli.mjs read generated/examples/js/region.nc temperature --physical
+node generated/sdk/cli.mjs scan generated/examples/js/climate.nc temperature
+node generated/sdk/cli.mjs csv generated/examples/js/region.nc temperature generated/temperature.csv
+node generated/sdk/cli.mjs --help
+```
+
+CLI 排他创建输出，目标存在则失败；重复运行导出请更换文件名。原始 CSV 的 `axis_*` 为原文件索引；物理值 CSV 空字段为缺失。回灌只接受原始值格式。
+
+## 验证与限制
+
+真实命令、独立库版本和结果见 [验证记录](docs/VALIDATION.md)。测试含 NetCDF-C 生成的 26 个输入、双向写出、SciPy/NumPy/cftime 对照、真实浏览器及公开 CCSM 气候模型文件。公开样本记录来源及哈希，不随源码分发。
+
+- 单文件 64 MiB；秩 16；名称最多 256 个 UTF-8 字节；头部条目总数 4,096、属性值合计 1,000,000。
+- 单次结果及完整重写的变量值合计最多 1,000,000。分块扫描可超过此值，但仍受文件大小和 65,536 个分块限制。文件本身仍整体驻内存。
+- 工作台输入 8 MiB、预览 100,000 值。CSV 16 MiB、最多 100,000 数据行，另有限定总单元格数与字段长度。
+- 原始 64 位整数精确，JSON 用十进制字符串；转物理值时，超过 Float64 精确整数范围会报错。
+- 未实现 NetCDF-4/HDF5、压缩、多个无限制维度、超预算大文件、并行 I/O、投影换算或全部 CF 约定。时间不支持闰秒、负年份、自定义日历。
+- 变量投影支持常见 CF 引用，拒绝悬空引用及未支持的扩展 grid_mapping。应用私有属性引用需显式选择。
+- 本地 Native 未执行；Linux Native CI 已配置但未上传运行。测试结果不能保证初审或验收通过。
+
+## 来源与许可
+
+Apache-2.0。依据 [NetCDF 规范](https://docs.unidata.ucar.edu/nug/current/file_format_specifications.html)、[CDF-5 规范](https://parallel-netcdf.github.io/doc/c-reference/pnetcdf-c/CDF_002d5-file-format-specification.html)、[CF 1.12](https://cfconventions.org/Data/cf-conventions/cf-conventions-1.12/cf-conventions.html) 独立编写，有 AI 辅助。未移植 NetCDF-C、SciPy、netcdfjs 的实现。Unicode NFC 使用 `moonbit-community/normalization@0.5.2` 及传递依赖 `ucd@0.5.2`。
+
+[NOTICE](NOTICE) · [依赖许可](docs/licenses/DEPENDENCIES.txt) · [来源与旧项目关系](docs/PROVENANCE.md) · [赛事状态](docs/CONTEST-STATUS.md)

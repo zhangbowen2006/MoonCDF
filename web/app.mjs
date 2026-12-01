@@ -33,10 +33,12 @@ async function action(callback) {
   finally {busy=false;$('cancel').hidden=true;}
 }
 async function initialize() {
+  $('file').disabled=true;
   resetWorker();
   await call('init',{backend:$('backend').value});
   if(source) showFile(await call('open',{file:source}));
   status('引擎已就绪。选择一个本地 NetCDF Classic 文件。');
+  $('file').disabled=false;
 }
 $('cancel').onclick=()=>{
   busy=false;
@@ -60,7 +62,15 @@ function describe(node,entries) {
   node.replaceChildren();
   for(const [label,value] of entries) node.append(element('dt',label),element('dd',value));
 }
-function attributes(values) {return values.map(a=>[a.name,`${a.dtype} · ${a.values.length>64?`${a.values.length} 个值`:JSON.stringify(a.values)}`]);}
+function attributes(values) {
+  return values.map(a=>{
+    let text=a.values.length>64?`${a.values.length} 个值`:JSON.stringify(a.values);
+    if(a.dtype==='char' && a.values.length<4096) {
+      try {text=new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(a.values));} catch { /* Binary char attribute remains explicit bytes. */ }
+    }
+    return [a.name,`${a.dtype} · ${text}`];
+  });
+}
 function showFile(result) {
   metadata=result;$('workspace').hidden=false;$('result').hidden=true;
   $('summary').replaceChildren(metric('格式',result.format),metric('记录数',result.records),metric('变量数',result.variables.length));

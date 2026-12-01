@@ -12,7 +12,7 @@
 | 独立格式/数值对照 | `python scripts/verify-external.py` | 两后端共 148 项检查，无失败 |
 | 公开 CCSM 样本 | `python scripts/verify-public-sample.py` | 两后端共 28 项检查，无失败；含明确的源数据元数据修正步骤，见下文 |
 | 真实浏览器 | `python tests/browser.py`，另开 `node scripts/serve.mjs` | Chromium，15 项工作流检查通过，无页面异常或外部网络响应 |
-| Mooncakes 源码归档 | `moon package`、`python scripts/test-package.py` | 新工作区通过实际 zip 引入，本地三个、Linux CI 四个目标（含 Native）各 5 项公共 API 测试；未发布 |
+| Mooncakes 源码归档 | `moon package`、`python scripts/test-package.py` | 新工作区通过实际 zip 引入，本地三个、Linux CI 四个目标（含 Native）各 5 项公共 API 测试；这是本地归档验证，注册表安装另行验证 |
 | 运行时代码口径 | `python scripts/source-metrics.py` | generated/source-metrics.json；排除测试、生成代码、依赖、声明、脚本、示例、HTML/CSS、文档 |
 
 开发参考环境实际为 NumPy 2.5.4、SciPy 1.18.1、netCDF4-python 1.7.5.1.post1、NetCDF-C 4.10.1、cftime 1.6.6.1、Playwright 1.60.0。Python 命令可使用 `generated/venv/Scripts/python.exe`；该本地隔离环境允许读取已装系统包。requirements-dev.txt 固定用于重建的版本。

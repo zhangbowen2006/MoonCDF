@@ -1,6 +1,6 @@
 # 开发来源与项目关系
 
-MoonCDF 于 2026-12-01 在独立目录新建，按张博文 / `zhangbowen2006`、个人参赛准备。源码仓库为 [zhangbowen2006/MoonCDF](https://github.com/zhangbowen2006/MoonCDF)，保留本地开发历史；尚未发布 Mooncakes 或报名。
+MoonCDF 于 2026-12-01 在独立目录新建，按张博文 / `zhangbowen2006`、个人参赛准备。源码仓库为 [zhangbowen2006/MoonCDF](https://github.com/zhangbowen2006/MoonCDF)，保留本地开发历史；Mooncakes 模块名为 `zhangbowen2006/mooncdf`。报名状态由作者另行确认，不以包发布作为报名证明。
 
 文件游标、编解码、记录布局、数组选择、CF 数值/日历/标志、分块扫描与结构编辑均为本工程新增的 MoonBit 实现，有 AI 辅助。算法、格式和 CF 规则是既有标准。未复制旧项目核心，未移植 NetCDF-C、SciPy、netcdfjs 的实现代码。
 

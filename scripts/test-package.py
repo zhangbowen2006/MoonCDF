@@ -1,5 +1,6 @@
-"""Consume exactly the local archive in a fresh MoonBit workspace; no publishing."""
+"""Consume a local archive or published registry module; never publish anything."""
 from pathlib import Path
+import argparse
 import json
 import re
 import subprocess
@@ -8,28 +9,42 @@ import tempfile
 import zipfile
 
 ROOT=Path(__file__).resolve().parents[1]
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--registry',action='store_true',help='Install the manifest version from Mooncakes without local workspace overrides')
+args=parser.parse_args()
 manifest=(ROOT/'moon.mod').read_text(encoding='utf-8')
 version=re.search(r'^version\s*=\s*"([^"]+)"',manifest,re.M)[1]
 archive=ROOT/'_build/publish'/f'zhangbowen2006-mooncdf-{version}.zip'
-parent=ROOT/'generated/package-consumer'
+module='zhangbowen2006/mooncdf'
+parent=ROOT/'generated'/('registry-consumer' if args.registry else 'package-consumer')
 parent.mkdir(parents=True,exist_ok=True)
 folder=Path(tempfile.mkdtemp(prefix='check-',dir=parent))
 source=folder/'source';consumer=folder/'consumer'
-source.mkdir();consumer.mkdir()
-with zipfile.ZipFile(archive) as package:
-    names=package.namelist()
-    for name in names:
-        normalized=name.replace('\\','/')
-        destination=(source/normalized).resolve()
-        assert destination.is_relative_to(source.resolve()),name
-        assert not set(Path(normalized).parts)&{'.git','.mooncakes','generated','node_modules','tests','web','sdk'},name
-        destination.parent.mkdir(parents=True,exist_ok=True)
-        if not name.endswith('/'):
-            destination.write_bytes(package.read(name))
-for required in ['LICENSE','NOTICE','docs/licenses/Apache-2.0.txt','docs/licenses/Unicode-License.txt']:
-    assert (source/required).is_file(),required
-(folder/'moon.work').write_text('members = ["source", "consumer"]\n',encoding='utf-8')
-(consumer/'moon.mod').write_text(f'name = "mooncdf_release/consumer"\nimport {{ "zhangbowen2006/mooncdf@{version}" }}\n',encoding='utf-8')
+consumer.mkdir()
+if args.registry:
+    # Refuse an enclosing workspace rather than accidentally testing a local member.
+    for ancestor in [consumer,*consumer.parents]:
+        for filename in ['moon.work','moon.work.json']:
+            assert not (ancestor/filename).exists(),f'registry test must not use a workspace: {ancestor/filename}'
+    assert not source.exists()
+    (consumer/'moon.mod').write_text('name = "mooncdf_release/consumer"\n',encoding='utf-8')
+    subprocess.run(['moon','add',f'{module}@{version}'],cwd=consumer,check=True)
+else:
+    source.mkdir()
+    with zipfile.ZipFile(archive) as package:
+        names=package.namelist()
+        for name in names:
+            normalized=name.replace('\\','/')
+            destination=(source/normalized).resolve()
+            assert destination.is_relative_to(source.resolve()),name
+            assert not set(Path(normalized).parts)&{'.git','.mooncakes','generated','node_modules','tests','web','sdk'},name
+            destination.parent.mkdir(parents=True,exist_ok=True)
+            if not name.endswith('/'):
+                destination.write_bytes(package.read(name))
+    for required in ['LICENSE','NOTICE','docs/licenses/Apache-2.0.txt','docs/licenses/Unicode-License.txt']:
+        assert (source/required).is_file(),required
+    (folder/'moon.work').write_text('members = ["source", "consumer"]\n',encoding='utf-8')
+    (consumer/'moon.mod').write_text(f'name = "mooncdf_release/consumer"\nimport {{ "zhangbowen2006/mooncdf@{version}" }}\n',encoding='utf-8')
 (consumer/'moon.pkg').write_text('import { "zhangbowen2006/mooncdf" @cdf } for "test"\n',encoding='utf-8')
 (consumer/'consumer_test.mbt').write_text('''
 test "public raw CDF-5 interface preserves the exact unsigned maximum" {
@@ -71,7 +86,18 @@ for target in targets:
     print(result.stdout,end='')
     assert 'Total tests: 5, passed: 5, failed: 0' in result.stdout+result.stderr
     checks.append({'target':target,'passed':5,'failed':0})
-report={'version':version,'local_archive':archive.name,'source':'unpublished local archive',
-        'files':len(names),'checks':checks,'private_and_cache_directories_absent':True}
-(parent/'report.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
+if args.registry:
+    installed=consumer/'.mooncakes'/module
+    installed_manifest=(installed/'moon.mod').read_text(encoding='utf-8')
+    assert re.search(r'^version\s*=\s*"([^"]+)"',installed_manifest,re.M)[1]==version
+    for required in ['LICENSE','NOTICE','docs/licenses/Apache-2.0.txt','docs/licenses/Unicode-License.txt']:
+        assert (installed/required).is_file(),required
+    report={'version':version,'module':module,'source':'published registry','checks':checks,
+            'consumer':str(consumer),'local_source_override':False,'installed_manifest':str(installed/'moon.mod')}
+else:
+    report={'version':version,'local_archive':archive.name,'source':'unpublished local archive',
+            'files':len(names),'checks':checks,'private_and_cache_directories_absent':True}
+report_path=parent/'report.json'
+report_path.write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
 print(json.dumps(report))
+print('Report: '+str(report_path))

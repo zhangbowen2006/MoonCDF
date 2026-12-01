@@ -2,7 +2,32 @@
 
 MoonBit 实现的 NetCDF Classic 科学数组文件库，提供 CDF-1、CDF-2、CDF-5 读写、区域切片、记录追加和 CF 数值解释。面向在 MoonBit、Node 或浏览器中处理气象网格、测站记录与科研数组的开发者。
 
-当前版本 **0.1.2**。源码仓库：[zhangbowen2006/MoonCDF](https://github.com/zhangbowen2006/MoonCDF)。**尚未发布 Mooncakes、尚未提交报名**；命名空间 `zhangbowen2006/mooncdf` 不能当作已发布的远程包。
+当前版本 **0.1.2**。源码仓库：[zhangbowen2006/MoonCDF](https://github.com/zhangbowen2006/MoonCDF)。[Mooncakes 模块](https://mooncakes.io/docs/zhangbowen2006/mooncdf@0.1.2) 为 `zhangbowen2006/mooncdf`；参赛报名由作者本人办理。
+
+## 安装 MoonBit 库
+
+在使用该库的另一个 MoonBit 工程中执行：
+
+```powershell
+moon add zhangbowen2006/mooncdf@0.1.2
+```
+
+在消费者的 `moon.pkg` 中添加测试依赖：
+
+```moonbit
+import { "zhangbowen2006/mooncdf" @cdf } for "test"
+```
+
+新建 `consumer_test.mbt`，运行 `moon test --target js --deny-warn`：
+
+```moonbit
+test "mean excludes missing values" {
+  let summary = @cdf.summarize([Some(1.0), None, Some(3.0)])
+  assert_eq(summary.mean, Some(2.0))
+}
+```
+
+Mooncakes 包提供 MoonBit 库和 `cmd/demo` 示例。JS SDK、CLI 与浏览器工作台需从上述 GitHub 仓库获取完整源码，再按下节构建。
 
 ## 运行
 
@@ -24,7 +49,7 @@ node scripts/serve.mjs
 
 最后一条启动 [本地工作台](http://127.0.0.1:8787)，打开 `generated/examples/js/climate.nc` 即可使用。Worker 执行数值、固定宽度文本、质量标志和日历时间视图；可下载区域文件、当前 CSV、原始 CSV，回灌原始 CSV，保留变量与坐标，分块统计。文件不会上传。
 
-`moon run cmd/demo` 输出 `valid=2, missing=1` 与 `physical mean=7.5`。调用方式见 [MoonBit 示例](cmd/demo/main.mbt)、[公共 API](pkg.generated.mbti) 和 [JS/TS 声明](sdk/client.d.mts)。Mooncakes 源码包仅含 MoonBit 库与示例；SDK/工作台从完整工程构建。
+`moon run cmd/demo` 输出 `valid=2, missing=1` 与 `physical mean=7.5`。调用方式见 [MoonBit 示例](cmd/demo/main.mbt)、[公共 API](pkg.generated.mbti) 和 [JS/TS 声明](https://github.com/zhangbowen2006/MoonCDF/blob/main/sdk/client.d.mts)。Mooncakes 源码包仅含 MoonBit 库与示例；SDK/工作台从完整工程构建。
 
 ## 已实现
 
@@ -78,7 +103,7 @@ CLI 排他创建输出，目标存在则失败；重复运行导出请更换文�
 
 Apache-2.0。依据 [NetCDF 规范](https://docs.unidata.ucar.edu/nug/current/file_format_specifications.html)、[CDF-5 规范](https://parallel-netcdf.github.io/doc/c-reference/pnetcdf-c/CDF_002d5-file-format-specification.html)、[CF 1.12](https://cfconventions.org/Data/cf-conventions/cf-conventions-1.12/cf-conventions.html) 独立编写，有 AI 辅助。未移植 NetCDF-C、SciPy、netcdfjs 的实现。Unicode NFC 使用 `moonbit-community/normalization@0.5.2` 及传递依赖 `ucd@0.5.2`。
 
-[NOTICE](NOTICE) · [依赖许可](docs/licenses/DEPENDENCIES.txt) · [来源与旧项目关系](docs/PROVENANCE.md) · [赛事状态](docs/CONTEST-STATUS.md)
+[NOTICE](NOTICE) · [依赖许可](docs/licenses/DEPENDENCIES.txt) · [来源与旧项目关系](docs/PROVENANCE.md) · [赛事状态](https://github.com/zhangbowen2006/MoonCDF/blob/main/docs/CONTEST-STATUS.md)
 
 0.1.2 维护说明：物理缺失值须显式使用 `null`；SDK 拒绝 NaN/Infinity 数字、数组空洞和 undefined 元素。原始非有限浮点按接口用字符串 `"NaN"`、`"Infinity"`、`"-Infinity"` 表示。Float32 属性先归一为磁盘精度。运行中可取消任务，旧任务的迟到结果不会覆盖当前文件。详见 [维护记录](CHANGELOG.md)。
 

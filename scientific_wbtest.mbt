@@ -1,4 +1,40 @@
 ///|
+test "empty character variables cannot bypass numeric scan type validation" {
+  let source = open_bytes(
+    write_bytes({
+      format: Cdf2,
+      attributes: [],
+      dimensions: [{ name: "time", length: 0L, unlimited: true, }],
+      variables: [
+        {
+          name: "label",
+          data_type: Char8,
+          dimensions: [0],
+          attributes: [],
+          values: [],
+        },
+      ],
+    }),
+  )
+  assert_true(
+    try {
+      ignore(source.scan_summary("label"))
+      false
+    } catch {
+      _ => true
+    },
+  )
+  assert_true(
+    try {
+      ignore(source.histogram("label", [0, 1]))
+      false
+    } catch {
+      _ => true
+    },
+  )
+}
+
+///|
 test "fixed-width text retains Unicode bytes, embedded NUL and space" {
   let block = encode_text([3L], ["北京", "a\u0000b ", ""], 8)
   assert_eq(block.shape, [3L, 8L])

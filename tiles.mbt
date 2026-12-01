@@ -140,6 +140,7 @@ pub fn Dataset::scan_summary(
   }
   let variable = self.find(name)
   let tile_shape = Array::make(variable.shape.length(), 1L)
+  let model = packing(variable.data_type, variable.attributes)
   let mut remaining = tile_values.to_int64()
   for axis = tile_shape.length() - 1; axis >= 0; axis = axis - 1 {
     let extent = if variable.shape[axis] < 1L {
@@ -160,7 +161,7 @@ pub fn Dataset::scan_summary(
     population_stddev: None,
   }
   self.for_each_tile(name, tile_shape, (_origin, block) => {
-    let physical = decode_physical(block, variable.attributes)
+    let physical = decode_with_packing(block, model)
     total = merge_summaries(total, summarize(physical.values))
   })
   total

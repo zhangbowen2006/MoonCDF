@@ -221,10 +221,19 @@ pub fn decode_physical(
   block : DataBlock,
   attributes : Array[Attribute],
 ) -> PhysicalData raise CdfError {
-  if shape_count(block.shape, 1000000L) != block.values.length().to_int64() {
+  decode_with_packing(block, packing(block.data_type, attributes))
+}
+
+///|
+// Scan operations compile the immutable metadata once and reuse it for each tile.
+fn decode_with_packing(
+  block : DataBlock,
+  model : Packing,
+) -> PhysicalData raise CdfError {
+  if block.data_type != model.kind ||
+    shape_count(block.shape, 1000000L) != block.values.length().to_int64() {
     raise Invalid("block shape and value count disagree")
   }
-  let model = packing(block.data_type, attributes)
   let mut missing = 0
   let mut outside_valid_range = 0
   let mut nonfinite = 0

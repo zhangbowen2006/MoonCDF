@@ -120,6 +120,7 @@ pub fn Dataset::histogram(
   }
   let variable = self.find(name)
   let result = histogram_builder(edges)
+  let model = packing(variable.data_type, variable.attributes)
   let tile_shape = Array::make(variable.shape.length(), 1L)
   let mut available = tile_values.to_int64()
   for axis = tile_shape.length() - 1; axis >= 0; axis = axis - 1 {
@@ -133,7 +134,7 @@ pub fn Dataset::histogram(
     available /= chosen
   }
   self.for_each_tile(name, tile_shape, (_origin, block) => {
-    for value in decode_physical(block, variable.attributes).values {
+    for value in decode_with_packing(block, model).values {
       result.observe(value)
     }
   })

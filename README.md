@@ -72,7 +72,7 @@ CLI 排他创建输出，目标存在则失败；重复运行导出请更换文�
 - 原始 64 位整数精确，JSON 用十进制字符串；转物理值时，超过 Float64 精确整数范围会报错。
 - 未实现 NetCDF-4/HDF5、压缩、多个无限制维度、超预算大文件、并行 I/O、投影换算或全部 CF 约定。时间不支持闰秒、负年份、自定义日历。
 - 变量投影支持常见 CF 引用，拒绝悬空引用及未支持的扩展 grid_mapping。应用私有属性引用需显式选择。
-- 本地 Native 未执行；Linux Native CI 已配置但未上传运行。测试结果不能保证初审或验收通过。
+- Windows Native 未执行；[Linux CI](https://github.com/zhangbowen2006/MoonCDF/actions/runs/46622038919) 已实际通过，含 Native、JS、Wasm、Wasm GC 各 83 项和独立消费者各 5 项测试。测试结果不能保证初审或验收通过。
 
 ## 来源与许可
 

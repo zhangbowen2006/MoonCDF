@@ -1,0 +1,136 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "zhangbowen2006/mooncdf"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn default_limits() -> Limits
+
+pub fn open_bytes(Bytes, limits? : Limits) -> Dataset raise CdfError
+
+pub fn text_attribute(String, String) -> Attribute
+
+pub fn write_bytes(Document, limits? : Limits) -> Bytes raise CdfError
+
+// Errors
+pub suberror CdfError {
+  Invalid(String)
+  Truncated(String)
+  Unsupported(String)
+  ResourceLimit(String)
+} derive(@debug.Debug)
+pub fn CdfError::to_repr(Self) -> @debug.Repr
+
+// Types and methods
+pub(all) struct Attribute {
+  name : String
+  data_type : DataType
+  values : Array[Value]
+} derive(@debug.Debug)
+pub fn Attribute::to_repr(Self) -> @debug.Repr
+
+pub(all) enum DataType {
+  Int8
+  Char8
+  Int16
+  Int32
+  Float32
+  Float64
+  UInt8
+  UInt16
+  UInt32
+  Int64
+  UInt64
+} derive(Eq, @debug.Debug)
+pub fn DataType::equal(Self, Self) -> Bool
+pub fn DataType::fill_value(Self) -> Value
+pub fn DataType::not_equal(Self, Self) -> Bool
+pub fn DataType::to_repr(Self) -> @debug.Repr
+pub fn DataType::width(Self) -> Int32
+
+pub struct Dataset {
+  format : Format
+  records : Int64
+  streaming : Bool
+  header_bytes : Int32
+  record_bytes : Int64
+  // private fields
+}
+pub fn Dataset::attributes(Self) -> Array[Attribute]
+pub fn Dataset::dimensions(Self) -> Array[Dimension]
+pub fn Dataset::document(Self) -> Document raise CdfError
+pub fn Dataset::values(Self, String) -> Array[Value] raise CdfError
+pub fn Dataset::variable(Self, String) -> VariableInfo raise CdfError
+pub fn Dataset::variables(Self) -> Array[VariableInfo]
+
+pub(all) struct Dimension {
+  name : String
+  length : Int64
+  unlimited : Bool
+} derive(Eq, @debug.Debug)
+pub fn Dimension::equal(Self, Self) -> Bool
+pub fn Dimension::not_equal(Self, Self) -> Bool
+pub fn Dimension::to_repr(Self) -> @debug.Repr
+
+pub(all) struct Document {
+  format : Format
+  dimensions : Array[Dimension]
+  attributes : Array[Attribute]
+  variables : Array[Variable]
+} derive(@debug.Debug)
+pub fn Document::to_repr(Self) -> @debug.Repr
+
+pub(all) enum Format {
+  Cdf1
+  Cdf2
+  Cdf5
+} derive(Eq, @debug.Debug)
+pub fn Format::equal(Self, Self) -> Bool
+pub fn Format::not_equal(Self, Self) -> Bool
+pub fn Format::to_repr(Self) -> @debug.Repr
+
+pub(all) struct Limits {
+  file_bytes : Int32
+  header_items : Int32
+  result_values : Int32
+  rank : Int32
+  name_bytes : Int32
+} derive(@debug.Debug)
+pub fn Limits::to_repr(Self) -> @debug.Repr
+
+pub(all) enum Value {
+  Signed(Int64)
+  Unsigned(UInt64)
+  Real(Double)
+  Character(Byte)
+} derive(Eq, @debug.Debug)
+pub fn Value::equal(Self, Self) -> Bool
+pub fn Value::not_equal(Self, Self) -> Bool
+pub fn Value::to_repr(Self) -> @debug.Repr
+
+pub(all) struct Variable {
+  name : String
+  data_type : DataType
+  dimensions : Array[Int32]
+  attributes : Array[Attribute]
+  values : Array[Value]
+} derive(@debug.Debug)
+pub fn Variable::to_repr(Self) -> @debug.Repr
+
+pub struct VariableInfo {
+  name : String
+  data_type : DataType
+  dimensions : Array[Int32]
+  shape : Array[Int64]
+  attributes : Array[Attribute]
+  offset : Int64
+  slab_bytes : Int64
+  padded_bytes : Int64
+  record : Bool
+}
+
+// Type aliases
+
+// Traits

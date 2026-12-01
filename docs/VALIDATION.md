@@ -13,9 +13,18 @@
 | 公开 CCSM 样本 | `python scripts/verify-public-sample.py` | 两后端共 28 项检查，无失败；含明确的源数据元数据修正步骤，见下文 |
 | 真实浏览器 | `python tests/browser.py`，另开 `node scripts/serve.mjs` | Chromium，15 项工作流检查通过，无页面异常或外部网络响应 |
 | Mooncakes 源码归档 | `moon package`、`python scripts/test-package.py` | 新工作区通过实际 zip 引入，本地三个、Linux CI 四个目标（含 Native）各 5 项公共 API 测试；这是本地归档验证，注册表安装另行验证 |
+| 已发布 Mooncakes 包 | `moon publish`、`python scripts/test-package.py --registry` | 发布返回 200 OK、进程退出码 0；全新工程从注册表下载 0.1.2，JS/Wasm/Wasm GC 各 5 项通过，无本地源码覆盖 |
 | 运行时代码口径 | `python scripts/source-metrics.py` | generated/source-metrics.json；排除测试、生成代码、依赖、声明、脚本、示例、HTML/CSS、文档 |
 
 开发参考环境实际为 NumPy 2.5.4、SciPy 1.18.1、netCDF4-python 1.7.5.1.post1、NetCDF-C 4.10.1、cftime 1.6.6.1、Playwright 1.60.0。Python 命令可使用 `generated/venv/Scripts/python.exe`；该本地隔离环境允许读取已装系统包。requirements-dev.txt 固定用于重建的版本。
+
+## Mooncakes 发布证据
+
+2026-12-01 核实 `moon whoami` 为 `zhangbowen2006`，发布 [zhangbowen2006/mooncdf@0.1.2](https://mooncakes.io/docs/zhangbowen2006/mooncdf@0.1.2)。发布源提交为 `04ee4a1581e52cdc00f2186a4b32dc2cabc60cd2`。归档含 57 个文件；注册表索引 checksum 与本地上传归档 SHA-256 均为 `5b06e67fe8e9d793b9d5beefd4a3d2b445e882bff42f624e47459cd0d42051f0`，版本未撤回。
+
+`--registry` 在全新消费者中真实执行 `moon add zhangbowen2006/mooncdf@0.1.2`，不创建本地 source 成员，并拒绝祖先工作区覆盖。已下载的包保留 LICENSE、NOTICE 与依赖许可。五项公共 API 测试涵盖精确 UInt64、文本/CSV/直方图、年份零、Float32 填充碰撞及极值统计；三个目标分别通过。结果见 `generated/registry-consumer/report.json`；Windows Native 未执行。包仅含 MoonBit 库和示例，SDK/CLI/工作台从完整 GitHub 源码构建。
+
+后续文档维护提交不覆盖已发布的 0.1.2 归档；发布版本与源提交以上述 checksum 和提交记录对应。
 
 ## 独立检查涵盖什么
 

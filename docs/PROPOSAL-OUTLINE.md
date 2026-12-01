@@ -8,7 +8,7 @@
 - 标准和成熟生态已存在类似科学数据能力。本项目贡献为 MoonBit 可嵌入实现及验证工作流，不宣称独家发明或整个生态绝无同类。
 - 未支持范围、内存边界及公开样本的元数据问题须披露。Linux Native 已通过实际 CI；Windows Native 未运行，不能由此声称所有平台均已验证。
 - Apache-2.0，依赖和旧项目关系见 PROVENANCE.md、NOTICE。
-- 真实 GitHub 仓库：[zhangbowen2006/MoonCDF](https://github.com/zhangbowen2006/MoonCDF)。尚无已发布的 Mooncakes 包地址，不能填写设想的包 URL。
+- 真实 GitHub 仓库：[zhangbowen2006/MoonCDF](https://github.com/zhangbowen2006/MoonCDF)；已发布 [Mooncakes 0.1.2](https://mooncakes.io/docs/zhangbowen2006/mooncdf@0.1.2)，安装命令 `moon add zhangbowen2006/mooncdf@0.1.2`。发布与注册表消费证据见 VALIDATION.md，不等于已报名或验收。
 - 提交数量以 `git log --oneline` 为准；规模以 `python scripts/source-metrics.py` 为准，不把测试、生成文件和依赖计作自写运行时。
 
 一页 Markdown 空白提纲：

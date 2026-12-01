@@ -12,6 +12,6 @@
 | 当前表单待核对 | [报名表](https://bxup9uklfcb.feishu.cn/share/base/form/shrcnWUMlgpbwHaXgzV7HmNhNhg) 本次读取失败，不能认定未更新。先前一页 Markdown、三个完整场景、本人撰写、10 个有效提交的口径，需按本月表单或组委会答复复核。 |
 | 仍待确认 | Mooncakes 是否强制发布，首次发布与验收的时间关系。当前官网简要验收标准未明确列出强制发布。 |
 
-当前：已有工程、验证和真实 Git 提交，用户于 2026-12-01 授权创建公开仓库并推送；未发布 Mooncakes、未填写/修改报名表。本次 GitHub 实际凭据及 `moon whoami` 均已核实为 `zhangbowen2006`；GitHub CLI 默认账号不同，因此外部操作定向使用已核验的项目所有者凭据。后续操作仍须核实实际身份，如实披露账号和关联关系。
+当前：已有工程、验证和真实 Git 提交，用户于 2026-12-01 授权创建公开仓库并推送；[Mooncakes 0.1.2](https://mooncakes.io/docs/zhangbowen2006/mooncdf@0.1.2) 已实际发布，并从注册表下载通过独立消费者验证，未填写/修改报名表。本次 GitHub 实际凭据及 `moon whoami` 均已核实为 `zhangbowen2006`；GitHub CLI 默认账号不同，因此外部操作定向使用已核验的项目所有者凭据。后续操作仍须核实实际身份，如实披露账号和关联关系。
 
 正式申报、当月规则确认、群内身份和对技术路线的理解由用户本人完成。不把十月/十一月截止作为十二月确定日期。事实和空白提纲见 PROPOSAL-OUTLINE.md。

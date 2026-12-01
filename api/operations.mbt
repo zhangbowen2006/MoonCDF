@@ -3,7 +3,7 @@ fn dispatch(value : Json) -> Json raise @cdf.CdfError {
   let fields = object(value, [
     "op", "file", "files", "document", "variable", "start", "count", "stride", "physical",
     "axes", "selections", "records", "batches", "format", "values", "attributes",
-    "units", "calendar",
+    "units", "calendar", "reduction", "keep_dimensions", "dimension", "lower", "upper",
   ])
   let op = string(required(fields, "op"))
   let allowed = match op {
@@ -14,6 +14,12 @@ fn dispatch(value : Json) -> Json raise @cdf.CdfError {
     "read" =>
       ["op", "file", "variable", "start", "count", "stride", "physical", "axes"]
     "stats" => ["op", "file", "variable", "start", "count", "stride"]
+    "reduce" =>
+      [
+        "op", "file", "variable", "start", "count", "stride", "axes", "reduction",
+        "keep_dimensions",
+      ]
+    "range" => ["op", "file", "dimension", "lower", "upper", "stride"]
     "times" => ["op", "file", "variable"]
     "subset" => ["op", "file", "selections"]
     "append" => ["op", "file", "records", "batches"]
@@ -60,6 +66,27 @@ fn dispatch(value : Json) -> Json raise @cdf.CdfError {
     return output_file(@cdf.concatenate(datasets))
   }
   let dataset = file(required(fields, "file"))
+  if op == "range" {
+    let step = match fields.get("stride") {
+      None => 1L
+      Some(v) => signed(v)
+    }
+    let selection = dataset.coordinate_window(
+      string(required(fields, "dimension")),
+      real(required(fields, "lower")),
+      real(required(fields, "upper")),
+      stride=step,
+    )
+    return {
+      "ok": true,
+      "selection": {
+        "dimension": Json::string(selection.dimension),
+        "start": Json::string(selection.start.to_string()),
+        "count": Json::string(selection.count.to_string()),
+        "stride": Json::string(selection.stride.to_string()),
+      },
+    }
+  }
   if op == "inspect" {
     return { "ok": true, "metadata": metadata(dataset) }
   }
@@ -154,6 +181,43 @@ fn dispatch(value : Json) -> Json raise @cdf.CdfError {
     )
   }
   let raw = dataset.section(name, start, count, stride~)
+  if op == "reduce" {
+    let reduction = match string(required(fields, "reduction")) {
+      "mean" => @cdf.Mean
+      "min" => @cdf.Minimum
+      "max" => @cdf.Maximum
+      "sum" => @cdf.Sum
+      "count" => @cdf.Count
+      "stddev" => @cdf.PopulationStddev
+      _ => raise @cdf.Unsupported("unsupported reduction")
+    }
+    let axes = array(required(fields, "axes"), limit=16).map(v => {
+      let n = signed(v)
+      if n < 0L || n > 15L {
+        raise @cdf.Invalid("reduction axis outside rank budget")
+      }
+      n.to_int()
+    })
+    let keep_dimensions = match fields.get("keep_dimensions") {
+      None => false
+      Some(v) => boolean(v)
+    }
+    let reduced = @cdf.reduce_physical(
+      raw.shape,
+      @cdf.decode_physical(raw, info.attributes).values,
+      axes,
+      reduction,
+      keep_dimensions~,
+    )
+    return {
+      "ok": true,
+      "shape": Json::array(reduced.shape.map(n => Json::string(n.to_string()))),
+      "values": physical_json(reduced.values),
+      "counts": Json::array(
+        reduced.counts.map(n => Json::number(n.to_double())),
+      ),
+    }
+  }
   let block = match fields.get("axes") {
     None => raw
     Some(v) => {

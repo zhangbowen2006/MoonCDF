@@ -41,7 +41,7 @@ export async function createMoonCDF({backend='js',jsModuleURL=new URL('./bridge.
     if(backend==='js') engine=await import(String(jsModuleURL));
     else if(backend==='wasm-gc') {
       const bytes=wasmBytes ?? new Uint8Array(await (await fetch(wasmURL)).arrayBuffer());
-      const instantiated=await WebAssembly.instantiate(bytes,{}, {builtins:['js-string']});
+      const instantiated=await WebAssembly.instantiate(bytes,{}, {builtins:['js-string'],importedStringConstants:'_'});
       engine=instantiated.instance.exports;
     } else throw new MoonCDFError('INVALID','backend must be js or wasm-gc');
   } catch(cause) {
@@ -67,6 +67,8 @@ export async function createMoonCDF({backend='js',jsModuleURL=new URL('./bridge.
     inspect:bytes=>fileRequest('inspect',bytes).metadata,
     read:(bytes,variable,options={})=>fileRequest('read',bytes,{...options,variable}),
     stats:(bytes,variable,options={})=>fileRequest('stats',bytes,{...options,variable}),
+    reduce:(bytes,variable,axes,reduction='mean',options={})=>fileRequest('reduce',bytes,{...options,variable,axes,reduction}),
+    coordinateWindow:(bytes,dimension,lower,upper,stride=1)=>fileRequest('range',bytes,{dimension,lower,upper,stride}).selection,
     times:(bytes,variable)=>fileRequest('times',bytes,{variable}).values,
     encode:document=>request({op:'encode',document}),
     subset:(bytes,selections)=>fileRequest('subset',bytes,{selections}),

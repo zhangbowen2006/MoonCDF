@@ -25,6 +25,8 @@ export interface MoonCDF {
   read(file:Uint8Array,variable:string,options?:ReadOptions):ReadResult;
   stats(file:Uint8Array,variable:string,options?:Section):{summary:Summary;outside_valid_range:number;nonfinite:number};
   times(file:Uint8Array,variable:string):(string|null)[];
+  reduce(file:Uint8Array,variable:string,axes:number[],reduction?:'mean'|'min'|'max'|'sum'|'count'|'stddev',options?:Section & {keep_dimensions?:boolean}):{shape:string[];values:(number|null)[];counts:number[]};
+  coordinateWindow(file:Uint8Array,dimension:string,lower:number,upper:number,stride?:Integer):Selection;
   encode(document:Document):Uint8Array;
   subset(file:Uint8Array,selections:Selection[]):Uint8Array;
   append(file:Uint8Array,records:Integer,batches:Batch[]):Uint8Array;

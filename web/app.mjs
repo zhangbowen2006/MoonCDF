@@ -1,0 +1,179 @@
+const $=id=>document.getElementById(id);
+let worker,serial=0,metadata,currentVariable,lastResult,source;
+const pending=new Map();
+function status(text,error=false) {$('status').textContent=text;$('status').classList.toggle('error',error);}
+function resetWorker() {
+  worker?.terminate();
+  for(const {reject} of pending.values()) reject(Error('计算已取消'));
+  pending.clear();
+  worker=new Worker('./worker.mjs',{type:'module'});
+  worker.onmessage=({data})=>{
+    const task=pending.get(data.id);
+    if(!task) return;
+    pending.delete(data.id);
+    data.ok?task.resolve(data.result):task.reject(Error(data.error));
+  };
+  worker.onerror=()=>{
+    for(const {reject} of pending.values()) reject(Error('工作线程加载失败，请检查浏览器兼容性'));
+    pending.clear();
+  };
+}
+function call(op,options={}) {
+  const id=++serial;
+  return new Promise((resolve,reject)=>{
+    pending.set(id,{resolve,reject});
+    worker.postMessage({id,op,...options});
+  });
+}
+let busy=false;
+async function action(callback) {
+  if(busy) return;
+  busy=true;$('cancel').hidden=false;
+  try {await callback();} catch(error) {status(error.message,true);}
+  finally {busy=false;$('cancel').hidden=true;}
+}
+async function initialize() {
+  resetWorker();
+  await call('init',{backend:$('backend').value});
+  if(source) showFile(await call('open',{file:source}));
+  status('引擎已就绪。选择一个本地 NetCDF Classic 文件。');
+}
+$('cancel').onclick=()=>{
+  busy=false;
+  initialize().catch(error=>status(error.message,true));
+};
+$('backend').onchange=()=>action(initialize);
+$('file').onchange=()=>action(async()=>{
+  const file=$('file').files[0];if(!file) return;
+  if(file.size>8*1024*1024) throw Error('文件超过工作台 8 MiB 上限；库和 CLI 支持 64 MiB');
+  status('读取文件头…');
+  const candidate=new Uint8Array(await file.arrayBuffer());
+  const result=await call('open',{file:candidate});
+  source=candidate;
+  showFile(result);status(`已打开 ${file.name}，${file.size.toLocaleString()} 字节。`);
+});
+function element(tag,text) {const node=document.createElement(tag);node.textContent=text;return node;}
+function metric(label,value) {
+  const div=element('div','');div.className='metric';div.append(element('strong',value),element('span',label));return div;
+}
+function describe(node,entries) {
+  node.replaceChildren();
+  for(const [label,value] of entries) node.append(element('dt',label),element('dd',value));
+}
+function attributes(values) {return values.map(a=>[a.name,`${a.dtype} · ${a.values.length>64?`${a.values.length} 个值`:JSON.stringify(a.values)}`]);}
+function showFile(result) {
+  metadata=result;$('workspace').hidden=false;$('result').hidden=true;
+  $('summary').replaceChildren(metric('格式',result.format),metric('记录数',result.records),metric('变量数',result.variables.length));
+  describe($('attributes'),attributes(result.attributes));
+  $('variables').replaceChildren();
+  for(const variable of result.variables) {
+    const button=element('button',`${variable.name} · ${variable.dtype}`);
+    button.onclick=()=>{if(!busy) selectVariable(variable);};
+    button.dataset.variable=variable.name;$('variables').append(button);
+  }
+  if(result.variables.length) selectVariable(result.variables[0]);
+  else {$('slice').hidden=true;$('name').textContent='文件中没有变量';}
+}
+function selectVariable(variable) {
+  currentVariable=variable;lastResult=null;$('export-csv').disabled=true;$('result').hidden=true;$('slice').hidden=false;
+  for(const button of $('variables').children) button.classList.toggle('active',button.dataset.variable===variable.name);
+  $('name').textContent=variable.name;
+  describe($('details'),[['维度顺序',variable.dimensions.join(' × ')||'标量'],...attributes(variable.attributes)]);
+  $('physical').disabled=variable.dtype==='char';
+  if(variable.dtype==='char') $('physical').checked=false;
+  $('axes').replaceChildren();
+  variable.shape.forEach((length,axis)=>{
+    const row=document.createElement('tr');
+    row.append(element('td',variable.dimensions[axis]),element('td',length));
+    for(const [key,value,min] of [['start',0,0],['count',Number(length),0],['stride',1,1]]) {
+      const input=document.createElement('input');input.type='number';input.min=min;input.step=1;input.value=value;input.dataset.axis=axis;input.dataset.key=key;
+      input.setAttribute('aria-label',`${variable.dimensions[axis]} ${key}`);
+      const cell=document.createElement('td');cell.append(input);row.append(cell);
+    }
+    $('axes').append(row);
+  });
+}
+function selection() {
+  if(!currentVariable) throw Error('请选择变量');
+  const result={start:[],count:[],stride:[]};
+  for(const input of $('axes').querySelectorAll('input')) {
+    const n=Number(input.value);
+    if(input.value==='' || !Number.isSafeInteger(n)) throw Error('切片参数必须是安全整数');
+    result[input.dataset.key][Number(input.dataset.axis)]=n;
+  }
+  if(result.count.reduce((a,b)=>a*b,1)>100000) throw Error('预览超过 100,000 个值，请减小切片数量或增大步长');
+  return result;
+}
+$('slice').onsubmit=event=>{
+  event.preventDefault();
+  action(async()=>{
+    status('计算切片…');
+    const options={...selection(),physical:$('physical').checked};
+    const result=await call('read',{variable:currentVariable.name,options});
+    lastResult={...result,start:options.start,stride:options.stride};
+    showResult(result);$('export-csv').disabled=false;status(`切片完成：${result.values.length.toLocaleString()} 个值。`);
+  });
+};
+function indices(index,shape) {
+  const result=new Array(shape.length);
+  for(let axis=shape.length-1;axis>=0;axis--) {result[axis]=index%shape[axis];index=Math.floor(index/shape[axis]);}
+  return result;
+}
+function showResult(result) {
+  $('result').hidden=false;
+  const summary=result.summary;
+  $('statistics').replaceChildren(...(summary?[metric('有效值',summary.count),metric('缺失 / 无效',summary.missing),metric('均值',summary.mean??'—')]:[metric('原始值',result.values.length)]));
+  const header=document.createElement('tr');
+  for(const name of [...currentVariable.dimensions,'value']) header.append(element('th',name));
+  $('table-head').replaceChildren(header);$('table-body').replaceChildren();
+  const shape=result.shape.map(Number);
+  for(let i=0;i<Math.min(200,result.values.length);i++) {
+    const row=document.createElement('tr');
+    const coords=indices(i,shape).map((n,axis)=>lastResult.start[axis]+n*lastResult.stride[axis]);
+    for(const value of [...coords,result.values[i]??'缺失']) row.append(element('td',value));
+    $('table-body').append(row);
+  }
+  $('preview-note').textContent=`表格显示前 ${Math.min(200,result.values.length)} 行，CSV 包含整个所选切片。坐标为原文件的索引。`;
+  drawHeatmap(result);
+}
+function drawHeatmap(result) {
+  const canvas=$('heatmap'),ctx=canvas.getContext('2d'),shape=result.shape.map(Number);
+  const width=shape.at(-1)??1,height=shape.at(-2)??1;
+  const values=result.values.slice(0,width*height);
+  // Plot physical finite numbers only; exact raw integers may exceed IEEE-754.
+  const valid=values.filter(v=>typeof v==='number' && Number.isFinite(v));
+  canvas.hidden=valid.length===0 || width===0 || height===0;
+  if(canvas.hidden) return;
+  let min=Infinity,max=-Infinity;for(const n of valid) {min=Math.min(min,n);max=Math.max(max,n);}
+  canvas.width=Math.max(1,Math.min(1024,width));canvas.height=Math.max(1,Math.min(512,height));
+  const image=ctx.createImageData(canvas.width,canvas.height);
+  for(let y=0;y<canvas.height;y++) for(let x=0;x<canvas.width;x++) {
+    const v=values[Math.floor(y*height/canvas.height)*width+Math.floor(x*width/canvas.width)];
+    if(typeof v!=='number' || !Number.isFinite(v)) continue;
+    const t=max===min?.5:(v-min)/(max-min),offset=(y*canvas.width+x)*4;
+    image.data[offset]=Math.round(30+210*t);image.data[offset+1]=Math.round(90+80*(1-Math.abs(t-.5)*2));image.data[offset+2]=Math.round(170-120*t);image.data[offset+3]=255;
+  }
+  ctx.putImageData(image,0,0);
+}
+function download(content,filename,type) {
+  const url=URL.createObjectURL(new Blob([content],{type}));
+  const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$('export-cdf').onclick=()=>action(async()=>{
+  const {start,count,stride}=selection();
+  const selections=currentVariable.dimensions.map((dimension,axis)=>({dimension,start:start[axis],count:count[axis],stride:stride[axis]}));
+  status('生成共享维度一致的区域文件…');
+  const bytes=await call('subset',{selections});
+  download(bytes,'subset.nc','application/octet-stream');status(`已生成区域文件，${bytes.length} 字节。`);
+});
+$('export-csv').onclick=()=>{
+  if(!lastResult) return;
+  const escape=value=>{const t=value===null?'':String(value);return /[",\r\n]/.test(t)?`"${t.replaceAll('"','""')}"`:t;};
+  const lines=[[...currentVariable.dimensions,'value'].map(escape).join(',')];
+  for(let i=0;i<lastResult.values.length;i++) {
+    const coordinates=indices(i,lastResult.shape.map(Number)).map((n,axis)=>lastResult.start[axis]+n*lastResult.stride[axis]);
+    lines.push([...coordinates,lastResult.values[i]].map(escape).join(','));
+  }
+  download(lines.join('\r\n')+'\r\n','slice.csv','text/csv;charset=utf-8');
+};
+initialize().catch(error=>status(`${error.message}。可切换为 JavaScript 后端。`,true));

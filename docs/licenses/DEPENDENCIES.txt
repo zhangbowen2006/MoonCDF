@@ -1,0 +1,17 @@
+Runtime dependencies:
+- MoonBit core, toolchain 0.1.20261021, Apache-2.0
+  https://github.com/moonbitlang/core
+- moonbit-community/normalization 0.5.2, Apache-2.0
+- moonbit-community/ucd 0.5.2 (transitive), Apache-2.0
+  https://github.com/moonbit-community/tonyfettes-unicode
+  The installed packages declare Apache-2.0 in moon.mod. Their registry archives
+  do not include standalone LICENSE files. The Apache license is retained here.
+  Unicode data licensing is retained separately as Unicode-License.txt.
+
+External development oracles (never bundled into the runtime):
+- netCDF4-python: MIT
+- NetCDF-C: NetCDF license
+- SciPy: BSD-3-Clause
+- cftime: MIT
+- NumPy: BSD-3-Clause
+No source code from these packages is ported into MoonCDF.

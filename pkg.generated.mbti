@@ -28,6 +28,8 @@ pub fn pack_physical(Array[Double?], DataType, Array[Attribute]) -> Array[Value]
 
 pub fn parse_time_units(String, calendar? : Calendar) -> TimeUnits raise CdfError
 
+pub fn reduce_physical(Array[Int64], Array[Double?], Array[Int32], Reduction, keep_dimensions? : Bool) -> ReducedData raise CdfError
+
 pub fn summarize(Array[Double?]) -> NumericSummary raise CdfError
 
 pub fn text_attribute(String, String) -> Attribute
@@ -120,6 +122,7 @@ pub struct Dataset {
 pub fn Dataset::append(Self, Int64, Array[RecordBatch]) -> Bytes raise CdfError
 pub fn Dataset::attributes(Self) -> Array[Attribute]
 pub fn Dataset::convert(Self, Format) -> Bytes raise CdfError
+pub fn Dataset::coordinate_window(Self, String, Double, Double, stride? : Int64) -> AxisSelection raise CdfError
 pub fn Dataset::dimensions(Self) -> Array[Dimension]
 pub fn Dataset::document(Self) -> Document raise CdfError
 pub fn Dataset::physical_section(Self, String, Array[Int64], Array[Int64], stride? : Array[Int64]) -> PhysicalData raise CdfError
@@ -190,6 +193,23 @@ pub(all) struct RecordBatch {
   variable : String
   values : Array[Value]
 }
+
+pub struct ReducedData {
+  shape : Array[Int64]
+  values : Array[Double?]
+  counts : Array[Int32]
+}
+
+pub(all) enum Reduction {
+  Mean
+  Minimum
+  Maximum
+  Sum
+  Count
+  PopulationStddev
+} derive(Eq)
+pub fn Reduction::equal(Self, Self) -> Bool
+pub fn Reduction::not_equal(Self, Self) -> Bool
 
 pub struct TimeUnits {
   calendar : Calendar

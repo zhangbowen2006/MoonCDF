@@ -77,19 +77,34 @@ fn month_length(year : Int32, month : Int32, calendar : Calendar) -> Int32 {
 ///|
 fn year_start(year : Int32, calendar : Calendar) -> Int64 {
   let previous = (year - 1).to_int64()
+  fn floor_div(value : Int64, divisor : Int64) -> Int64 {
+    if value < 0L {
+      (value - divisor + 1L) / divisor
+    } else {
+      value / divisor
+    }
+  }
   match calendar {
     Days360 => previous * 360L
     NoLeap => previous * 365L
     AllLeap => previous * 366L
     Julian => previous * 365L + previous / 4L
     Standard | ProlepticGregorian =>
-      previous * 365L + previous / 4L - previous / 100L + previous / 400L
+      previous * 365L +
+      floor_div(previous, 4L) -
+      floor_div(previous, 100L) +
+      floor_div(previous, 400L)
   }
 }
 
 ///|
 fn date_ordinal(time : CivilTime, calendar : Calendar) -> Int64 raise CdfError {
-  if time.year < 1 ||
+  let minimum_year = if calendar == Standard || calendar == Julian {
+    1
+  } else {
+    0
+  }
+  if time.year < minimum_year ||
     time.year > 9999 ||
     time.month < 1 ||
     time.month > 12 ||
@@ -173,15 +188,29 @@ fn decimal_part(
 ///|
 fn origin_time(text : String) -> (CivilTime, Int32) raise CdfError {
   let chars = text.trim().to_owned().to_array()
-  if chars.length() < 10 || chars[4] != '-' || chars[7] != '-' {
-    raise Invalid(
-      "origin requires YYYY-MM-DD and optional clock and UTC offset",
-    )
+  fn component(
+    start : Int32,
+    maximum_digits : Int32,
+  ) -> (Int32, Int32) raise CdfError {
+    let mut end = start
+    while end < chars.length() && chars[end] >= '0' && chars[end] <= '9' {
+      end += 1
+    }
+    if end == start || end - start > maximum_digits {
+      raise Invalid("invalid numeric time component")
+    }
+    (decimal_part(chars, start, end - start), end)
   }
-  let year = decimal_part(chars, 0, 4)
-  let month = decimal_part(chars, 5, 2)
-  let day = decimal_part(chars, 8, 2)
-  let mut position = 10
+  let (year, after_year) = component(0, 4)
+  if after_year >= chars.length() || chars[after_year] != '-' {
+    raise Invalid("time origin requires year-month-day")
+  }
+  let (month, after_month) = component(after_year + 1, 2)
+  if after_month >= chars.length() || chars[after_month] != '-' {
+    raise Invalid("time origin requires year-month-day")
+  }
+  let (day, after_day) = component(after_month + 1, 2)
+  let mut position = after_day
   let mut hour = 0
   let mut minute = 0
   let mut second = 0
@@ -195,17 +224,20 @@ fn origin_time(text : String) -> (CivilTime, Int32) raise CdfError {
     if position < chars.length() &&
       chars[position] >= '0' &&
       chars[position] <= '9' {
-      hour = decimal_part(chars, position, 2)
-      position += 2
+      let (parsed_hour, end) = component(position, 2)
+      hour = parsed_hour
+      position = end
       if position >= chars.length() || chars[position] != ':' {
         raise Invalid("clock requires HH:MM")
       }
       position += 1
-      minute = decimal_part(chars, position, 2)
-      position += 2
+      let (parsed_minute, end) = component(position, 2)
+      minute = parsed_minute
+      position = end
       if position < chars.length() && chars[position] == ':' {
-        second = decimal_part(chars, position + 1, 2)
-        position += 3
+        let (parsed_second, end) = component(position + 1, 2)
+        second = parsed_second
+        position = end
       }
       if position < chars.length() && chars[position] == '.' {
         position += 1
@@ -298,10 +330,18 @@ fn ordinal_civil(
   let earlier = calendar == Standard && ordinal < 577735L
   let effective = if earlier { Julian } else { calendar }
   let day = if earlier { ordinal + 2L } else { ordinal }
-  if day < 0L || day >= year_start(10000, effective) {
-    raise Unsupported("time is outside years 1 through 9999")
+  let minimum_year = if effective == Julian || effective == Standard {
+    1
+  } else {
+    0
   }
-  let mut low = 1
+  if day < year_start(minimum_year, effective) ||
+    day >= year_start(10000, effective) {
+    raise Unsupported(
+      "time is outside the calendar's supported years 0/1 through 9999",
+    )
+  }
+  let mut low = minimum_year
   let mut high = 10000
   while low + 1 < high {
     let middle = (low + high) / 2

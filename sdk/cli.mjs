@@ -13,6 +13,13 @@ const help=`MoonCDF 0.1.0 — local NetCDF Classic operations
   text INPUT.nc VARIABLE [--section slice.json]
   flags INPUT.nc VARIABLE [--section slice.json]
   scan INPUT.nc VARIABLE
+  histogram INPUT.nc VARIABLE EDGES.json
+  project INPUT.nc NAMES.json OUTPUT.nc
+  csv-import INPUT.nc VARIABLE RAW.csv OUTPUT.nc [--section slice.json]
+  add-variable INPUT.nc DEFINITION.json OUTPUT.nc
+  replace-variable INPUT.nc DEFINITION.json OUTPUT.nc
+  attributes INPUT.nc ATTRIBUTES.json OUTPUT.nc
+  variable-attributes INPUT.nc VARIABLE ATTRIBUTES.json OUTPUT.nc
   encode DOCUMENT.json OUTPUT.nc
   subset INPUT.nc SELECTIONS.json OUTPUT.nc
   append INPUT.nc BATCH.json OUTPUT.nc
@@ -83,6 +90,9 @@ try {
   if(backend==='wasm-gc') engineOptions.wasmBytes=new Uint8Array(await readFile(new URL('./mooncdf.wasm',import.meta.url)));
   const engine=await createMoonCDF(engineOptions);
   const [command,...p]=positional;
+  const sectionCommands=['read','stats','text','flags','reduce','csv','csv-import'];
+  if(section && !sectionCommands.includes(command)) throw Error(`${command} does not accept --section`);
+  if(options.physical && !['read','csv'].includes(command)) throw Error(`${command} does not accept --physical`);
   function arity(length) {if(p.length!==length) throw Error(`${command} expects ${length} arguments; see --help`);}
   function print(result) {console.log(JSON.stringify(result,null,2));}
   switch(command) {
@@ -95,6 +105,28 @@ try {
     case 'text': arity(2);print(engine.text(await bytes(p[0]),p[1],options));break;
     case 'flags': arity(2);print(engine.flags(await bytes(p[0]),p[1],options));break;
     case 'scan': arity(2);print(engine.scan(await bytes(p[0]),p[1]));break;
+    case 'histogram':
+      arity(3);print(engine.histogram(await bytes(p[0]),p[1],await json(p[2])));break;
+    case 'project':
+      arity(3);await save(p[2],engine.project(await bytes(p[0]),await json(p[1])));break;
+    case 'csv-import': {
+      arity(4);
+      const csv=await bytes(p[2]);
+      if(csv.length>16*1024*1024) throw Error('CSV exceeds 16 MiB');
+      const text=new TextDecoder('utf-8',{fatal:true}).decode(csv);
+      const output=engine.importCSV(await bytes(p[0]),p[1],text,options);
+      await save(p[3],output);break;
+    }
+    case 'add-variable':
+    case 'replace-variable': {
+      arity(3);
+      const output=engine.withVariable(await bytes(p[0]),await json(p[1]),command==='replace-variable');
+      await save(p[2],output);break;
+    }
+    case 'attributes':
+      arity(3);await save(p[2],engine.attributes(await bytes(p[0]),await json(p[1])));break;
+    case 'variable-attributes':
+      arity(4);await save(p[3],engine.variableAttributes(await bytes(p[0]),p[1],await json(p[2])));break;
     case 'encode': arity(2);await save(p[1],engine.encode(await json(p[0])));break;
     case 'subset': arity(3);await save(p[2],engine.subset(await bytes(p[0]),await json(p[1])));break;
     case 'append': {

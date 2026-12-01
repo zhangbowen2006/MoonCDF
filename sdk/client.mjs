@@ -75,6 +75,7 @@ export async function createMoonCDF({backend='js',jsModuleURL=new URL('./bridge.
     encodeText:(values,shape,width,encoding='utf-8')=>request({op:'text_encode',values,shape,width,encoding}),
     flags:(bytes,variable,options={})=>fileRequest('flags',bytes,{...options,variable}),
     scan:(bytes,variable,tileValues=65536)=>fileRequest('scan',bytes,{variable,tile_values:tileValues}).summary,
+    histogram:(bytes,variable,edges,tileValues=65536)=>fileRequest('histogram',bytes,{variable,edges,tile_values:tileValues}),
     csv:(bytes,variable,options={})=>fileRequest('csv',bytes,{...options,variable}).csv,
     parseCSV:(text,dtype,shape,options={})=>request({...options,op:'csv_parse',text,dtype,shape}),
     importCSV:(bytes,variable,text,options={})=>fileRequest('csv_import',bytes,{...options,variable,text}),

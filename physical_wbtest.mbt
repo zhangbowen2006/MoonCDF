@@ -1,4 +1,12 @@
 ///|
+test "legacy NUL-terminated attributes decode without changing their raw bytes" {
+  let attribute = text_attribute("bounds", "lat_bnds\u0000")
+  assert_eq(attribute_text(attribute), "lat_bnds")
+  assert_eq(attribute.values.length(), 9)
+  assert_eq(attribute.values[8], Character(0))
+}
+
+///|
 test "missing and validity checks precede scaling and offset" {
   let attrs : Array[Attribute] = [
     { name: "_FillValue", data_type: Int16, values: [Signed(-999L)], },

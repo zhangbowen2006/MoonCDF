@@ -190,6 +190,35 @@ for backend in ['js', 'wasm-gc']:
                 np.testing.assert_allclose(dataset['temperature'][:].filled(np.nan).reshape(-1), [42.5, np.nan, 44, 45], equal_nan=True)
         engine.check('all three example outputs independently readable', examples_check)
 
+        def tiled_large_check():
+            path=folder/'large-for-tiles.nc'
+            raw=(np.arange(1200000,dtype='i4')%1000-500).astype('i2')
+            raw[::10000]=-999
+            with netCDF4.Dataset(path,'w',format='NETCDF3_64BIT_OFFSET') as ds:
+                ds.createDimension('x',len(raw))
+                variable=ds.createVariable('v','i2',('x',),fill_value=-999)
+                variable.set_auto_maskandscale(False);variable[:]=raw
+                variable.scale_factor=np.float64(.5);variable.add_offset=np.float64(10)
+                variable.valid_range=np.asarray([-400,400],dtype='i2')
+            source64=encoded(path.read_bytes())
+            # A whole-array request must fail, while bounded tile operations work.
+            engine.process.stdin.write(json.dumps({'op':'read','file':source64,'variable':'v'})+'\n');engine.process.stdin.flush()
+            rejected=json.loads(engine.process.stdout.readline())
+            assert not rejected['ok'] and rejected['error']['code']=='LIMIT'
+            with netCDF4.Dataset(path) as ds:
+                physical=ds['v'][:]
+                expected=physical.compressed()
+            summary=engine.request(op='scan',file=source64,variable='v',tile_values=4096)['summary']
+            assert summary['count']==len(expected)
+            assert summary['missing']==len(raw)-len(expected)
+            np.testing.assert_allclose(summary['mean'],np.mean(expected),rtol=1e-12,atol=1e-10)
+            np.testing.assert_allclose(summary['population_stddev'],np.std(expected),rtol=1e-12,atol=1e-10)
+            edges=[-200,0,100,250]
+            actual=engine.request(op='histogram',file=source64,variable='v',edges=edges,tile_values=8192)
+            counts,_=np.histogram(expected,bins=edges)
+            assert actual['counts']==[str(int(n)) for n in counts]
+        engine.check('NetCDF-C 1.2M values: bounded scan and NumPy histogram beyond whole-array limit',tiled_large_check)
+
         def mutation_check():
             generator = random.Random(20261201)
             # A valid mutation may still parse. This check tests safe termination,

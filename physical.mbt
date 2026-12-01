@@ -41,7 +41,13 @@ pub fn attribute_text(attribute : Attribute) -> String raise CdfError {
       _ => raise Invalid("invalid character attribute value")
     }
   })
-  @utf8.decode(Bytes::from_array(bytes[:])[:]) catch {
+  let mut end = bytes.length()
+  // Older NetCDF writers sometimes include a C string terminator in NC_CHAR
+  // attribute lengths. Raw attribute.values still retains every original byte.
+  while end > 0 && bytes[end - 1] == 0 {
+    end -= 1
+  }
+  @utf8.decode(Bytes::from_array(bytes[:end])[:]) catch {
     _ => raise Invalid("character attribute is not UTF-8 text")
   }
 }

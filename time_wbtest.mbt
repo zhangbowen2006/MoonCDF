@@ -1,4 +1,24 @@
 ///|
+test "real climate origins allow year zero and unpadded idealized calendar dates" {
+  let units = parse_time_units("days since 0000-1-1", calendar=NoLeap)
+  assert_eq(decode_time(730000, units).format(), "2000-01-01T00:00:00.000000")
+  let gregorian = parse_time_units(
+    "days since 0-1-1 0:0:0",
+    calendar=ProlepticGregorian,
+  )
+  assert_eq(decode_time(60, gregorian).format(), "0000-03-01T00:00:00.000000")
+  assert_eq(encode_time(decode_time(60, gregorian), gregorian), 60.0)
+  assert_true(
+    try {
+      ignore(parse_time_units("days since 0-1-1", calendar=Standard))
+      false
+    } catch {
+      _ => true
+    },
+  )
+}
+
+///|
 test "Gregorian time coordinates handle leap years and reference offsets" {
   let units = parse_time_units(
     "hours since 2000-02-28 00:00:00 +02:00",

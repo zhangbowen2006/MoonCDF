@@ -44,6 +44,22 @@ with sync_playwright() as p:
     rows=list(csv.reader((OUT/'slice.csv').read_text(encoding='utf-8').splitlines()))
     assert rows==[['time','latitude','longitude','value'],['0','1','1',''],['0','1','2','46'],['0','2','1','49'],['0','2','2','50']],rows
     page.screenshot(path=str(OUT/'workbench.png'),full_page=True)
+    with page.expect_download() as event: page.locator('#raw-csv').click()
+    event.value.save_as(OUT/'raw.csv')
+    raw=(OUT/'raw.csv').read_text(encoding='utf-8')
+    assert raw.splitlines()[0]=='axis_0,axis_1,axis_2,value'
+    edited=OUT/'raw-edited.csv';edited.write_text(raw.replace('0,1,2,460','0,1,2,465'),encoding='utf-8')
+    with page.expect_download() as event: page.locator('#import-csv').set_input_files(str(edited))
+    event.value.save_as(OUT/'edited.nc')
+    expect(page.locator('#status')).to_contain_text('回灌验证完成')
+    with netCDF4.Dataset(OUT/'edited.nc') as data:
+        data.set_auto_maskandscale(False)
+        assert data['temperature'][0,1,2]==465
+    with page.expect_download() as event: page.locator('#project').click()
+    event.value.save_as(OUT/'projected.nc')
+    expect(page.locator('#status')).to_contain_text('已生成此变量')
+    with netCDF4.Dataset(OUT/'projected.nc') as data:
+        assert data['temperature'].shape==(1,2,2)
     # A rejected new file must not poison the previous valid dataset in Worker.
     invalid=OUT/'invalid.nc';invalid.write_bytes(b'not netcdf')
     page.locator('#file').set_input_files(str(invalid))
@@ -51,15 +67,39 @@ with sync_playwright() as p:
     page.locator('button[type=submit]').click()
     expect(page.locator('#status')).to_contain_text('切片完成')
     assert page.locator('#table-body tr').count()==4
+    page.locator('#variables button[data-variable="time"]').click()
+    page.locator('button[type=submit]').click()
+    expect(page.locator('#status')).to_contain_text('切片完成')
+    assert '2026-12-01T00:00:00.000000' in page.locator('#table-body').inner_text()
     page.locator('#backend').select_option('js')
     expect(page.locator('#status')).to_contain_text('引擎已就绪')
     page.locator('#variables button[data-variable="temperature"]').click()
     page.locator('button[type=submit]').click()
     expect(page.locator('#status')).to_contain_text('切片完成')
     assert page.locator('#table-body tr').count()==24
+    extra=OUT/'text-flags.nc'
+    with netCDF4.Dataset(extra,'w',format='NETCDF3_64BIT_DATA') as data:
+        data.createDimension('station',3);data.createDimension('width',8)
+        label=data.createVariable('label','S1',('station','width'))
+        label[:]=np.array([list('北京'.encode()+b'\0\0'),list(b'cafe\0\0\0\0'),list(b'last\0\0\0\0')],dtype='u1').view('S1')
+        flags=data.createVariable('quality','u8',('station',),fill_value=np.uint64(0))
+        flags[:]=[np.uint64(9223372036854775817),np.uint64(8),np.uint64(0)]
+        flags.flag_meanings='high low mode'
+        flags.flag_masks=np.array([9223372036854775808,1,12],dtype='u8')
+        flags.flag_values=np.array([9223372036854775808,1,8],dtype='u8')
+    page.locator('#file').set_input_files(str(extra))
+    expect(page.locator('#status')).to_contain_text('已打开')
+    page.locator('#variables button[data-variable="label"]').click()
+    page.locator('button[type=submit]').click()
+    expect(page.locator('#status')).to_contain_text('切片完成')
+    assert '北京' in page.locator('#table-body').inner_text()
+    page.locator('#variables button[data-variable="quality"]').click()
+    page.locator('button[type=submit]').click()
+    expect(page.locator('#status')).to_contain_text('切片完成')
+    assert page.locator('#table-body tr').nth(0).locator('td').last.inner_text()=='high,low,mode'
     assert not errors,errors
     assert all(response.startswith(url) for response in responses),responses
     browser.close()
-report={'passed':8,'failed':0,'checks':['Wasm Worker load','file upload and slice','missing value and heatmap','NetCDF-C validates downloaded subset','CSV keeps original indices','failed upload preserves previous file','JavaScript backend','no page exceptions or external network responses']}
+report={'passed':13,'failed':0,'checks':['Wasm Worker load','file upload and slice','missing value and heatmap','NetCDF-C validates downloaded subset','CSV keeps original indices','raw CSV edit and reimport','variable projection download','calendar view','Unicode text view','exact 64-bit flag view','failed upload preserves previous file','JavaScript backend','no page exceptions or external network responses']}
 (OUT/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 print(json.dumps(report,ensure_ascii=True))

@@ -5,7 +5,7 @@ fn dispatch(value : Json) -> Json raise @cdf.CdfError {
     "axes", "selections", "records", "batches", "format", "values", "attributes",
     "units", "calendar", "reduction", "keep_dimensions", "dimension", "lower", "upper",
     "encoding", "trim_spaces", "tile_values", "text", "dtype", "shape", "width",
-    "names", "include_dependencies", "definition", "replace",
+    "names", "include_dependencies", "definition", "replace", "edges",
   ])
   let op = string(required(fields, "op"))
   let allowed = match op {
@@ -24,6 +24,7 @@ fn dispatch(value : Json) -> Json raise @cdf.CdfError {
       ["op", "file", "variable", "start", "count", "stride", "physical", "axes"]
     "stats" => ["op", "file", "variable", "start", "count", "stride"]
     "scan" => ["op", "file", "variable", "tile_values"]
+    "histogram" => ["op", "file", "variable", "edges", "tile_values"]
     "text" =>
       [
         "op", "file", "variable", "start", "count", "stride", "encoding", "trim_spaces",
@@ -243,13 +244,32 @@ fn dispatch(value : Json) -> Json raise @cdf.CdfError {
     }
   }
   let info = dataset.variable(name)
-  if op == "scan" {
+  if op == "scan" || op == "histogram" {
     let budget = match fields.get("tile_values") {
       None => 65536L
       Some(v) => signed(v)
     }
     if budget < 1L || budget > 1000000L {
       raise @cdf.Invalid("tile_values must be within 1 through 1,000,000")
+    }
+    if op == "histogram" {
+      let edges = array(required(fields, "edges"), limit=4097).map(v => real(v))
+      let histogram = dataset.histogram(
+        name,
+        edges,
+        tile_values=budget.to_int(),
+      )
+      return {
+        "ok": true,
+        "edges": Json::array(histogram.edges.map(v => Json::number(v))),
+        "counts": Json::array(
+          histogram.counts.map(n => Json::string(n.to_string())),
+        ),
+        "underflow": Json::string(histogram.underflow.to_string()),
+        "overflow": Json::string(histogram.overflow.to_string()),
+        "missing": Json::string(histogram.missing.to_string()),
+        "samples": Json::string(histogram.samples.to_string()),
+      }
     }
     return {
       "ok": true,

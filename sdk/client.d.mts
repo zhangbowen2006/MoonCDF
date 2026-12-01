@@ -30,6 +30,7 @@ export interface MoonCDF {
   encodeText(values:string[],shape:Integer[],width:Integer,encoding?:'utf-8'|'latin-1'):{dtype:'char';shape:string[];values:number[]};
   flags(file:Uint8Array,variable:string,options?:Section):{shape:string[];meanings:string[];values:(string[]|null)[]};
   scan(file:Uint8Array,variable:string,tileValues?:number):Summary;
+  histogram(file:Uint8Array,variable:string,edges:number[],tileValues?:number):{edges:number[];counts:string[];underflow:string;overflow:string;missing:string;samples:string};
   csv(file:Uint8Array,variable:string,options?:Section):string;
   parseCSV(text:string,dtype:DataType,shape:Integer[],options?:{start?:Integer[];stride?:Integer[]}):ReadResult;
   importCSV(file:Uint8Array,variable:string,text:string,options?:Section):Uint8Array;

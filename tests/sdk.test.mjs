@@ -53,4 +53,34 @@ for(const backend of ['js','wasm-gc']) {
     assert.deepEqual(engine.decodeTimes([0],'hours since 2000-01-01 02:30:00 +02:30'),['2000-01-01T00:00:00.000000']);
     assert.throws(()=>engine.decodeTimes([0],'months since 2000-01-01'));
   });
+  test(`${backend}: Unicode text, exact bit flags, raw CSV edits and schema projection`,()=>{
+    const doc=stationDocument();
+    doc.dimensions.push({name:'width',length:8});
+    const encoded=engine.encodeText(['北京','café'],[2],8);
+    doc.variables.push({name:'label',dtype:'char',dimensions:['station','width'],values:encoded.values});
+    doc.variables[2].attributes=[{name:'flag_meanings',text:'ok suspect'}, {name:'flag_values',dtype:'i1',values:[1,2]}];
+    const bytes=engine.encode(doc);
+    assert.deepEqual(engine.text(bytes,'label').values,['北京','café']);
+    assert.deepEqual(engine.flags(bytes,'quality').values,[['ok'],['suspect']]);
+    const csv=engine.csv(bytes,'temperature',{start:[1,0],count:[1,2]});
+    const edited=engine.importCSV(bytes,'temperature',csv.replace('120','125'),{start:[1,0],count:[1,2]});
+    assert.deepEqual(engine.read(edited,'temperature').values,['100','110','125','130']);
+    assert.throws(()=>engine.importCSV(bytes,'temperature',csv,{start:[0,0],count:[1,2]}));
+    const projected=engine.project(bytes,['temperature']);
+    assert.deepEqual(engine.inspect(projected).variables.map(v=>v.name),['time','temperature']);
+    const added=engine.withVariable(bytes,{name:'height',dtype:'f8',dimensions:['station'],values:[10,20]});
+    assert.deepEqual(engine.read(added,'height').values,[10,20]);
+    const metadata=engine.variableAttributes(added,'height',[{name:'units',text:'m'}]);
+    assert.equal(engine.inspect(metadata).variables.find(v=>v.name==='height').attributes[0].name,'units');
+  });
+  test(`${backend}: tiled summary and histogram agree with explicit NumPy-compatible bins`,()=>{
+    const bytes=engine.encode(climateDocument());
+    const scanned=engine.scan(bytes,'temperature',4),normal=engine.stats(bytes,'temperature').summary;
+    assert.equal(scanned.count,23);assert.equal(scanned.missing,1);
+    assert.ok(Math.abs(scanned.mean-normal.mean)<1e-10);
+    const histogram=engine.histogram(bytes,'temperature',[40,50,60,63],4);
+    assert.deepEqual(histogram.counts,['9','10','4']);
+    assert.equal(histogram.samples,'24');assert.equal(histogram.missing,'1');
+    assert.deepEqual(engine.dates(bytes,'time',{start:[1],count:[1]}).values,['2026-12-01T06:00:00.000000']);
+  });
 }

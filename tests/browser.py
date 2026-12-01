@@ -17,6 +17,16 @@ with sync_playwright() as p:
     chrome=Path('C:/Program Files/Google/Chrome/Application/chrome.exe')
     browser=p.chromium.launch(executable_path=str(chrome) if chrome.exists() else None,headless=True)
     page=browser.new_page(viewport={'width':1440,'height':1100},accept_downloads=True)
+    page.add_init_script("""(() => {
+      const original = File.prototype.arrayBuffer;
+      File.prototype.arrayBuffer = function() {
+        if (this.name !== 'delayed.nc') return original.call(this);
+        window.__readStarted = true;
+        return new Promise(resolve => {
+          window.__releaseRead = () => original.call(this).then(resolve);
+        });
+      };
+    })();""")
     errors=[]
     page.on('pageerror',lambda error: errors.append(str(error)))
     responses=[]
@@ -97,9 +107,28 @@ with sync_playwright() as p:
     page.locator('button[type=submit]').click()
     expect(page.locator('#status')).to_contain_text('切片完成')
     assert page.locator('#table-body tr').nth(0).locator('td').last.inner_text()=='high,low,mode'
+    # Hold the actual File read across cancellation. An obsolete continuation
+    # must neither open its file in the replacement Worker nor update the UI.
+    page.locator('#file').set_input_files(str(ROOT/'generated/examples/js/climate.nc'))
+    expect(page.locator('#status')).to_contain_text('已打开')
+    delayed=OUT/'delayed.nc';delayed.write_bytes(extra.read_bytes())
+    page.locator('#file').set_input_files(str(delayed))
+    expect(page.locator('#cancel')).to_be_visible()
+    assert page.evaluate('window.__readStarted') is True
+    expect(page.locator('#file')).to_be_disabled()
+    expect(page.locator('#backend')).to_be_disabled()
+    page.locator('#cancel').click()
+    expect(page.locator('#status')).to_contain_text('引擎已就绪')
+    page.evaluate('async () => { await window.__releaseRead(); }')
+    page.locator('#variables button[data-variable="temperature"]').click()
+    page.locator('#physical').check()
+    page.locator('button[type=submit]').click()
+    expect(page.locator('#status')).to_contain_text('切片完成')
+    assert page.locator('#table-body tr').count()==24
+    assert page.locator('#table-body tr').nth(0).locator('td').last.inner_text()=='40'
     assert not errors,errors
     assert all(response.startswith(url) for response in responses),responses
     browser.close()
-report={'passed':13,'failed':0,'checks':['Wasm Worker load','file upload and slice','missing value and heatmap','NetCDF-C validates downloaded subset','CSV keeps original indices','raw CSV edit and reimport','variable projection download','calendar view','Unicode text view','exact 64-bit flag view','failed upload preserves previous file','JavaScript backend','no page exceptions or external network responses']}
+report={'passed':15,'failed':0,'checks':['Wasm Worker load','file upload and slice','missing value and heatmap','NetCDF-C validates downloaded subset','CSV keeps original indices','raw CSV edit and reimport','variable projection download','calendar view','Unicode text view','exact 64-bit flag view','failed upload preserves previous file','JavaScript backend','busy controls preserve execution context','cancelled delayed file read cannot replace restored source','no page exceptions or external network responses']}
 (OUT/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 print(json.dumps(report,ensure_ascii=True))

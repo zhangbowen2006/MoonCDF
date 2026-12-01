@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id);
 let worker,serial=0,metadata,currentVariable,lastResult,source;
+let busy=false,ready=false,operationId=0;
 const pending=new Map();
 function status(text,error=false) {$('status').textContent=text;$('status').classList.toggle('error',error);}
 function resetWorker() {
@@ -14,43 +15,59 @@ function resetWorker() {
     data.ok?task.resolve(data.result):task.reject(Error(data.error));
   };
   worker.onerror=()=>{
+    ready=false;
     for(const {reject} of pending.values()) reject(Error('工作线程加载失败，请检查浏览器兼容性'));
     pending.clear();
+    updateControls();
   };
 }
 function call(op,options={}) {
   const id=++serial;
   return new Promise((resolve,reject)=>{
     pending.set(id,{resolve,reject});
-    worker.postMessage({id,op,...options});
+    try {worker.postMessage({id,op,...options});}
+    catch(error) {pending.delete(id);reject(error);}
   });
 }
-let busy=false;
-async function action(callback) {
-  if(busy) return;
-  busy=true;$('cancel').hidden=false;
-  try {await callback();} catch(error) {status(error.message,true);}
-  finally {busy=false;$('cancel').hidden=true;}
+function updateControls() {
+  for(const control of document.querySelectorAll('button,input,select')) {
+    if(control.id==='cancel') continue;
+    control.disabled=busy || (!ready && control.id!=='backend');
+  }
+  $('export-csv').disabled=busy || !ready || !lastResult;
+  $('physical').disabled=busy || !ready || !currentVariable || currentVariable.dtype==='char' || $('view').value!=='read';
+  $('cancel').hidden=!busy;
 }
-async function initialize() {
-  $('file').disabled=true;
+async function action(callback,{restart=false}={}) {
+  if(busy && !restart) return;
+  const id=++operationId;
+  busy=true;updateControls();
+  const task={wait:async promise=>{
+    const value=await promise;
+    if(id!==operationId) throw Error('计算已取消');
+    return value;
+  }};
+  try {await callback(task);}
+  catch(error) {if(id===operationId) status(error.message,true);}
+  finally {if(id===operationId) {busy=false;updateControls();}}
+}
+async function initialize(task) {
+  ready=false;
   resetWorker();
-  await call('init',{backend:$('backend').value});
-  if(source) showFile(await call('open',{file:source}));
-  status('引擎已就绪。选择一个本地 NetCDF Classic 文件。');
-  $('file').disabled=false;
+  await task.wait(call('init',{backend:$('backend').value}));
+  if(source) showFile(await task.wait(call('open',{file:source})));
+  ready=true;
+  $('file').value='';
+  status(source?'引擎已就绪，已恢复原文件。':'引擎已就绪。选择一个本地 NetCDF Classic 文件。');
 }
-$('cancel').onclick=()=>{
-  busy=false;
-  initialize().catch(error=>status(error.message,true));
-};
+$('cancel').onclick=()=>action(initialize,{restart:true});
 $('backend').onchange=()=>action(initialize);
-$('file').onchange=()=>action(async()=>{
+$('file').onchange=()=>action(async task=>{
   const file=$('file').files[0];if(!file) return;
   if(file.size>8*1024*1024) throw Error('文件超过工作台 8 MiB 上限；库和 CLI 支持 64 MiB');
   status('读取文件头…');
-  const candidate=new Uint8Array(await file.arrayBuffer());
-  const result=await call('open',{file:candidate});
+  const candidate=new Uint8Array(await task.wait(file.arrayBuffer()));
+  const result=await task.wait(call('open',{file:candidate}));
   source=candidate;
   showFile(result);status(`已打开 ${file.name}，${file.size.toLocaleString()} 字节。`);
 });
@@ -104,7 +121,11 @@ function selectVariable(variable) {
     }
     $('axes').append(row);
   });
+  updateControls();
 }
+$('view').onchange=()=>{
+  lastResult=null;$('result').hidden=true;updateControls();
+};
 function selection() {
   if(!currentVariable) throw Error('请选择变量');
   const result={start:[],count:[],stride:[]};
@@ -118,11 +139,11 @@ function selection() {
 }
 $('slice').onsubmit=event=>{
   event.preventDefault();
-  action(async()=>{
+  action(async task=>{
     status('计算切片…');
     const options=selection(),view=$('view').value;
     if(view==='read') options.physical=$('physical').checked;
-    const result=await call('read',{variable:currentVariable.name,options,view});
+    const result=await task.wait(call('read',{variable:currentVariable.name,options,view}));
     const dimensions=view==='text'?currentVariable.dimensions.slice(0,-1):currentVariable.dimensions;
     lastResult={...result,start:options.start,stride:options.stride,dimensions};
     showResult(result);$('export-csv').disabled=false;status(`切片完成：${result.values.length.toLocaleString()} 个值。`);
@@ -173,15 +194,15 @@ function download(content,filename,type) {
   const url=URL.createObjectURL(new Blob([content],{type}));
   const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-$('export-cdf').onclick=()=>action(async()=>{
+$('export-cdf').onclick=()=>action(async task=>{
   const {start,count,stride}=selection();
   const selections=currentVariable.dimensions.map((dimension,axis)=>({dimension,start:start[axis],count:count[axis],stride:stride[axis]}));
   status('生成共享维度一致的区域文件…');
-  const bytes=await call('subset',{selections});
+  const bytes=await task.wait(call('subset',{selections}));
   download(bytes,'subset.nc','application/octet-stream');status(`已生成区域文件，${bytes.length} 字节。`);
 });
 $('export-csv').onclick=()=>{
-  if(!lastResult) return;
+  if(busy || !ready || !lastResult) return;
   const escape=value=>{const t=value===null?'':String(value);return /[",\r\n]/.test(t)?`"${t.replaceAll('"','""')}"`:t;};
   const lines=[[...lastResult.dimensions,'value'].map(escape).join(',')];
   for(let i=0;i<lastResult.values.length;i++) {
@@ -190,31 +211,31 @@ $('export-csv').onclick=()=>{
   }
   download(lines.join('\r\n')+'\r\n','slice.csv','text/csv;charset=utf-8');
 };
-$('project').onclick=()=>action(async()=>{
+$('project').onclick=()=>action(async task=>{
   const {start,count,stride}=selection();
   const selections=currentVariable.dimensions.map((dimension,axis)=>({dimension,start:start[axis],count:count[axis],stride:stride[axis]}));
-  const bytes=await call('project',{variable:currentVariable.name,selections});
+  const bytes=await task.wait(call('project',{variable:currentVariable.name,selections}));
   download(bytes,'variable-region.nc','application/octet-stream');
   status('已生成此变量、维度坐标及已声明 CF 依赖的区域文件。');
 });
-$('raw-csv').onclick=()=>action(async()=>{
-  const text=await call('csv',{variable:currentVariable.name,options:selection()});
+$('raw-csv').onclick=()=>action(async task=>{
+  const text=await task.wait(call('csv',{variable:currentVariable.name,options:selection()}));
   download(text,'raw-slice.csv','text/csv;charset=utf-8');
   status('已导出原始 CSV。可编辑 value 列，再从回灌入口生成新文件。请保留坐标列和顺序。');
 });
-$('import-csv').onchange=()=>action(async()=>{
+$('import-csv').onchange=()=>action(async task=>{
   const file=$('import-csv').files[0];
   if(!file) return;
   if(file.size>16*1024*1024) throw Error('CSV 文件上限为 16 MiB');
-  const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
-  const bytes=await call('csv_import',{variable:currentVariable.name,options:selection(),text});
+  const text=new TextDecoder('utf-8',{fatal:true}).decode(await task.wait(file.arrayBuffer()));
+  const bytes=await task.wait(call('csv_import',{variable:currentVariable.name,options:selection(),text}));
   download(bytes,'edited.nc','application/octet-stream');
   status('回灌验证完成，已生成 edited.nc。当前打开的数据仍为原文件。');
 });
-$('scan').onclick=()=>action(async()=>{
+$('scan').onclick=()=>action(async task=>{
   status('分块扫描整个变量…');
-  const summary=await call('scan',{variable:currentVariable.name});
+  const summary=await task.wait(call('scan',{variable:currentVariable.name}));
   const mean=summary.mean===null?'—':summary.mean.toLocaleString('zh-CN',{maximumSignificantDigits:7});
   status(`整个变量：有效 ${summary.count}，缺失或无效 ${summary.missing}，均值 ${mean}。`);
 });
-initialize().catch(error=>status(`${error.message}。可切换为 JavaScript 后端。`,true));
+action(initialize);

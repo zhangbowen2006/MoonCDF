@@ -9,7 +9,11 @@ self.onmessage=async ({data})=>{
       case 'open':
         if(data.file.byteLength>8*1024*1024) throw Error('工作台文件上限为 8 MiB');
         result=engine.inspect(data.file);file=data.file;break;
-      case 'read': result=engine[data.view??'read'](file,data.variable,data.options);break;
+      case 'read': {
+        const view=data.view??'read';
+        if(!['read','text','flags','dates'].includes(view)) throw Error('未知数据视图');
+        result=engine[view](file,data.variable,data.options);break;
+      }
       case 'subset': result=engine.subset(file,data.selections);break;
       case 'project': result=engine.subset(engine.project(file,[data.variable]),data.selections);break;
       case 'csv': result=engine.csv(file,data.variable,data.options);break;

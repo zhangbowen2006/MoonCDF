@@ -6,6 +6,8 @@ import {
 }
 
 // Values
+pub fn concatenate(Array[Dataset]) -> Bytes raise CdfError
+
 pub fn default_limits() -> Limits
 
 pub fn open_bytes(Bytes, limits? : Limits) -> Dataset raise CdfError
@@ -73,7 +75,9 @@ pub struct Dataset {
   record_bytes : Int64
   // private fields
 }
+pub fn Dataset::append(Self, Int64, Array[RecordBatch]) -> Bytes raise CdfError
 pub fn Dataset::attributes(Self) -> Array[Attribute]
+pub fn Dataset::convert(Self, Format) -> Bytes raise CdfError
 pub fn Dataset::dimensions(Self) -> Array[Dimension]
 pub fn Dataset::document(Self) -> Document raise CdfError
 pub fn Dataset::replace_section(Self, String, Array[Int64], Array[Int64], Array[Value], stride? : Array[Int64]) -> Bytes raise CdfError
@@ -82,6 +86,7 @@ pub fn Dataset::subset(Self, Array[AxisSelection]) -> Bytes raise CdfError
 pub fn Dataset::values(Self, String) -> Array[Value] raise CdfError
 pub fn Dataset::variable(Self, String) -> VariableInfo raise CdfError
 pub fn Dataset::variables(Self) -> Array[VariableInfo]
+pub fn Dataset::with_global_attributes(Self, Array[Attribute]) -> Bytes raise CdfError
 
 pub(all) struct Dimension {
   name : String
@@ -117,6 +122,11 @@ pub(all) struct Limits {
   name_bytes : Int32
 } derive(@debug.Debug)
 pub fn Limits::to_repr(Self) -> @debug.Repr
+
+pub(all) struct RecordBatch {
+  variable : String
+  values : Array[Value]
+}
 
 pub(all) enum Value {
   Signed(Int64)

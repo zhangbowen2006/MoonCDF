@@ -1,18 +1,18 @@
 # 本地验证记录
 
-日期：2026-12-01；Windows，Node 24.22.3，Moon CLI 0.1.20261021、moonc 0.10.17+093cb8f9c。所有数值以下述实际命令结果为准。本地无 GitHub Actions 运行，Native 只做静态检查，不声称已实测。
+日期：2026-12-01，本地维护版 0.1.1；Windows，Node 24.22.3，Moon CLI 0.1.20261021、moonc 0.10.17+093cb8f9c。所有数值以下述实际命令结果为准。本地无 GitHub Actions 运行，Native 只做静态检查，不声称已实测。
 
 | 检查 | 命令 | 结果 |
 |---|---|---|
 | 严格静态检查 | `moon check --target all --deny-warn` | 通过 |
-| MoonBit 单元与参考 fixture | `moon test --target js/wasm/wasm-gc --deny-warn`，分别执行 | 每个目标 72 项，无失败 |
+| MoonBit 单元与参考 fixture | `moon test --target js/wasm/wasm-gc --deny-warn`，分别执行 | 每个目标 75 项，无失败 |
 | 原生 MoonBit 示例 | `moon run cmd/demo` | CDF-2 180 字节，valid=2、missing=1、物理均值 7.5 |
-| SDK 与 CLI | `node --test tests/*.test.mjs` | 16 项通过，包含两个后端、精确整数、文本/标志、CSV 回灌、投影、分块统计、直方图和禁止覆盖 |
+| SDK 与 CLI | `node --test tests/*.test.mjs` | 18 项通过，包含两个后端、精确整数、文本/标志、CSV 回灌、投影、分块统计、直方图和禁止覆盖 |
 | 三场景 | `node examples/scenarios.mjs js`、`wasm-gc` | 两后端均通过 README 中三场景断言并写出实际文件 |
 | 独立格式/数值对照 | `python scripts/verify-external.py` | 两后端共 132 项检查，无失败 |
 | 公开 CCSM 样本 | `python scripts/verify-public-sample.py` | 两后端共 28 项检查，无失败；含明确的源数据元数据修正步骤，见下文 |
-| 真实浏览器 | `python tests/browser.py`，另开 `node scripts/serve.mjs` | Chromium，13 项工作流检查通过，无页面异常或外部网络响应 |
-| 本地 Mooncakes 归档 | `moon package`、`python scripts/test-package.py` | 新工作区通过实际 zip 引入，三后端各 3 项公共 API 测试；未发布 |
+| 真实浏览器 | `python tests/browser.py`，另开 `node scripts/serve.mjs` | Chromium，15 项工作流检查通过，无页面异常或外部网络响应 |
+| 本地 Mooncakes 归档 | `moon package`、`python scripts/test-package.py` | 新工作区通过实际 zip 引入，三后端各 4 项公共 API 测试；未发布 |
 | 运行时代码口径 | `python scripts/source-metrics.py` | generated/source-metrics.json；排除测试、生成代码、依赖、声明、脚本、示例、HTML/CSS、文档 |
 
 开发参考环境实际为 NumPy 2.5.4、SciPy 1.18.1、netCDF4-python 1.7.5.1.post1、NetCDF-C 4.10.1、cftime 1.6.6.1、Playwright 1.60.0。Python 命令可使用 `generated/venv/Scripts/python.exe`；该本地隔离环境允许读取已装系统包。requirements-dev.txt 固定用于重建的版本。
@@ -57,3 +57,5 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-local.ps1 -Br
 ```
 
 脚本逐命令记录实际输出并在失败时停止。结果 JSON 位于 generated/external、public-sample、browser、package-consumer；日志位于 generated/verification。CI 已配置 Linux 检查全部目标，但本项目尚未推送，不能把配置当作已经运行成功。
+
+本轮回归：SDK 的 NaN、Infinity、数组空洞及 undefined 不再隐式变成缺失值；Float32 元数据按存储精度校验；空字符数组不能绕过数值扫描类型检查。浏览器通过控制 File.arrayBuffer 完成时机，验证取消后迟到读取不能替换恢复的数据。对应问题已先复现，再修复验证。

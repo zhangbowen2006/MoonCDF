@@ -2,7 +2,7 @@
 
 MoonBit 实现的 NetCDF Classic 科学数组文件库，提供 CDF-1、CDF-2、CDF-5 读写、区域切片、记录追加和 CF 数值解释。面向在 MoonBit、Node 或浏览器中处理气象网格、测站记录与科研数组的开发者。
 
-当前为 **0.1.0 本地版本，未推送 GitHub、未发布 Mooncakes、未提交报名**。命名空间 `zhangbowen2006/mooncdf` 不能当作已存在的远程包或仓库。
+当前为 **0.1.1 本地版本，未推送 GitHub、未发布 Mooncakes、未提交报名**。命名空间 `zhangbowen2006/mooncdf` 不能当作已存在的远程包或仓库。
 
 ## 运行
 
@@ -79,3 +79,5 @@ CLI 排他创建输出，目标存在则失败；重复运行导出请更换文�
 Apache-2.0。依据 [NetCDF 规范](https://docs.unidata.ucar.edu/nug/current/file_format_specifications.html)、[CDF-5 规范](https://parallel-netcdf.github.io/doc/c-reference/pnetcdf-c/CDF_002d5-file-format-specification.html)、[CF 1.12](https://cfconventions.org/Data/cf-conventions/cf-conventions-1.12/cf-conventions.html) 独立编写，有 AI 辅助。未移植 NetCDF-C、SciPy、netcdfjs 的实现。Unicode NFC 使用 `moonbit-community/normalization@0.5.2` 及传递依赖 `ucd@0.5.2`。
 
 [NOTICE](NOTICE) · [依赖许可](docs/licenses/DEPENDENCIES.txt) · [来源与旧项目关系](docs/PROVENANCE.md) · [赛事状态](docs/CONTEST-STATUS.md)
+
+0.1.1 维护说明：物理缺失值须显式使用 `null`；SDK 拒绝 NaN/Infinity 数字、数组空洞和 undefined 元素。原始非有限浮点按接口用字符串 `"NaN"`、`"Infinity"`、`"-Infinity"` 表示。Float32 属性先归一为磁盘精度。运行中可取消任务，旧任务的迟到结果不会覆盖当前文件。详见 [维护记录](CHANGELOG.md)。

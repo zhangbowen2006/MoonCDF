@@ -50,6 +50,11 @@ test "public CF calendar accepts real year-zero origins" {
   let units = @cdf.parse_time_units("days since 0000-1-1",calendar=@cdf.NoLeap)
   assert_eq(@cdf.decode_time(730000,units).format(),"2000-01-01T00:00:00.000000")
 }
+test "public packing rejects fill collisions at Float32 storage precision" {
+  let attrs : Array[@cdf.Attribute] = [{name:"_FillValue",data_type:@cdf.Float32,values:[@cdf.Real(0.1)]}]
+  assert_true(try {ignore(@cdf.pack_physical([Some(0.1)],@cdf.Float32,attrs));false} catch {_ => true})
+  assert_eq(@cdf.pack_physical([None],@cdf.Float32,attrs).length(),1)
+}
 ''',encoding='utf-8')
 targets=['js','wasm','wasm-gc']+(['native'] if sys.platform=='linux' else [])
 checks=[]
@@ -57,8 +62,8 @@ for target in targets:
     result=subprocess.run(['moon','test','--target',target,'--deny-warn','-p','mooncdf_release/consumer'],cwd=consumer,
                           check=True,capture_output=True,text=True,encoding='utf-8')
     print(result.stdout,end='')
-    assert 'passed: 3, failed: 0' in result.stdout+result.stderr
-    checks.append({'target':target,'passed':3,'failed':0})
+    assert 'Total tests: 4, passed: 4, failed: 0' in result.stdout+result.stderr
+    checks.append({'target':target,'passed':4,'failed':0})
 report={'version':version,'local_archive':archive.name,'source':'unpublished local archive',
         'files':len(names),'checks':checks,'private_and_cache_directories_absent':True}
 (parent/'report.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')

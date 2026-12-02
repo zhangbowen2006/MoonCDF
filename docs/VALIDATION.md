@@ -1,5 +1,9 @@
 # 本地验证记录
 
+2026-12-02 验收自查复跑：严格静态检查、三个本地目标各 83 项、SDK/CLI 20 项、独立对照 148 项、公开样本 28 项、浏览器 15 项、本地归档消费者三个目标各 5 项均通过；另在全新工程从注册表消费 0.1.2，三个目标各 5 项再次通过。本地日志为 `generated/verification/20261202-132401.log`，注册表报告为 `generated/registry-consumer/report.json`。Linux Native 的实际执行证据仍来自下述 GitHub CI，不冒称本机 Windows 已运行 Native。
+
+本轮先复现再修复 Windows PowerShell 5.1 验证脚本对 native stderr 的误判。按 README 的 `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-local.ps1 -Browser -PublicSample` 实际执行完整通过；额外验证成功进程的 stderr 被接受、非零退出与缺失命令仍被拒绝。没有改动已发布的 MoonBit 核心或重发 0.1.2。当前 HEAD 重新 `moon package` 的文档可能与历史发布归档不同；正式发布 checksum 对应的原归档保存在注册表缓存，并另保留于 `generated/published/`。
+
 日期：2026-12-01，版本 0.1.2；本地 Windows、Node 24.22.3，Moon CLI 0.1.20261021、moonc 0.10.17+093cb8f9c。另在 Ubuntu 24.04 GitHub Actions 实际完成运行，使用同一固定 MoonBit 工具链。Windows Native 未运行；Linux Native 已通过下述测试。
 
 | 检查 | 命令 | 结果 |

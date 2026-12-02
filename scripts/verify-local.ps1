@@ -7,8 +7,19 @@ try {
     $verificationLog = Join-Path $projectRoot ('generated/verification/' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.log')
     function Invoke-MoonCDFCheck([string]$executable, [string[]]$commandArgs) {
         ('COMMAND ' + $executable + ' ' + ($commandArgs -join ' ')) | Tee-Object -FilePath $verificationLog -Append
-        & $executable @commandArgs 2>&1 | Tee-Object -FilePath $verificationLog -Append
-        if ($LASTEXITCODE -ne 0) { throw ('Failed: ' + $executable + ' ' + ($commandArgs -join ' ')) }
+        Get-Command $executable -CommandType Application -ErrorAction Stop | Out-Null
+        $previousErrorPreference = $ErrorActionPreference
+        try {
+            # Windows PowerShell 5.1 wraps native stderr in error records even
+            # when the executable exits successfully. Judge the exit code.
+            $ErrorActionPreference = 'Continue'
+            $commandOutput = & $executable @commandArgs 2>&1
+            $commandExitCode = $LASTEXITCODE
+        } finally {
+            $ErrorActionPreference = $previousErrorPreference
+        }
+        $commandOutput | ForEach-Object { $_.ToString() } | Tee-Object -FilePath $verificationLog -Append
+        if ($commandExitCode -ne 0) { throw ('Failed: ' + $executable + ' ' + ($commandArgs -join ' ')) }
     }
     $pythonExecutable = if (Test-Path generated/venv/Scripts/python.exe) { Join-Path $projectRoot 'generated/venv/Scripts/python.exe' } else { 'python' }
     Invoke-MoonCDFCheck 'moon' @('fmt','--check')

@@ -3,11 +3,24 @@ from pathlib import Path
 import hashlib
 import json
 import subprocess
+import sys
 import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 distribution = ROOT / 'generated/dist'
+distribution.mkdir(parents=True, exist_ok=True)
+report_path = distribution / 'verification.json'
+report_path.write_text(json.dumps({'status': 'incomplete', 'reason': 'archive verification started'}) + '\n', encoding='utf-8')
+
+def record_failure(error_type, error, traceback):
+    try:
+        report_path.write_text(json.dumps({'status': 'failed', 'error_type': error_type.__name__,
+                                          'message': str(error)}) + '\n', encoding='utf-8')
+    finally:
+        sys.__excepthook__(error_type, error, traceback)
+
+sys.excepthook = record_failure
 manifest = json.loads((distribution / 'manifest.json').read_text(encoding='utf-8'))
 archive = distribution / f'MoonCDF-{manifest["version"]}-local.zip'
 assert hashlib.sha256(archive.read_bytes()).hexdigest() == manifest['archive_sha256']
@@ -27,6 +40,8 @@ for runtime in ['sdk', 'web']:
     assert info['version'] == manifest['version']
     assert info['source_commit'] == manifest['source_commit']
     assert info['source_dirty'] is False
+subprocess.run([sys.executable, str(folder / 'scripts/verify-distribution-licenses.py'),
+                '--root', str(folder)], check=True)
 program = '''
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -47,10 +62,11 @@ for(const backend of ['js','wasm-gc']) {
 }
 '''
 subprocess.run(['node', '--input-type=module', '-e', program], cwd=folder, check=True)
-report = {'version': manifest['version'], 'archive': archive.name,
+report = {'status': 'passed', 'version': manifest['version'], 'archive': archive.name,
           'archive_sha256': manifest['archive_sha256'],
           'source_commit': manifest['source_commit'], 'integrity_verified': True,
           'checked_files': len(embedded['files']), 'executed_backends': ['js', 'wasm-gc'],
-          'nonfinite_input_regression_verified': True, 'extreme_moments_verified': True, 'published': False}
-(distribution / 'verification.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+          'nonfinite_input_regression_verified': True, 'extreme_moments_verified': True,
+          'upstream_core_notice_verified': True, 'published': False}
+report_path.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
 print(json.dumps(report))

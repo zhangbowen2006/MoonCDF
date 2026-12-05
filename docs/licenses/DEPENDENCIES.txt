@@ -1,6 +1,11 @@
 Runtime dependencies:
 - MoonBit core, toolchain 0.1.20261021, Apache-2.0
   https://github.com/moonbitlang/core
+  core version: 0.10.17+093cb8f9c. Its complete upstream NOTICE, including
+  IDEA and third-party Go/fdlibm/V8/Sun/FreeBSD attributions and license
+  conditions, is retained verbatim in MoonBit-core-NOTICE.txt.
+  The source version, byte count and SHA-256 are in MoonBit-core-NOTICE.json.
+  Compiled SDK/Web outputs and distribution archives retain these files.
 - moonbit-community/normalization 0.5.2, Apache-2.0
 - moonbit-community/ucd 0.5.2 (transitive), Apache-2.0
   https://github.com/moonbit-community/tonyfettes-unicode
@@ -15,3 +20,12 @@ External development oracles (never bundled into the runtime):
 - cftime: MIT
 - NumPy: BSD-3-Clause
 No source code from these packages is ported into MoonCDF.
+
+Optional comparison-only dependencies (not embedded in the runtime):
+- hrwqe/cf_ocean 0.1.4, Apache-2.0
+  https://github.com/hrwqe/moonbit-cf-ocean
+- netcdfjs 4.0.0 and iobuffer 6.0.1, MIT
+  https://github.com/cheminfo/netcdfjs
+  https://github.com/cheminfo/iobuffer
+Their package files and licenses are fetched only under generated/ for the
+comparison command and excluded from Mooncakes and SDK distribution archives.

@@ -2,14 +2,14 @@
 
 MoonBit 实现的 NetCDF Classic 科学数组文件库，提供 CDF-1、CDF-2、CDF-5 读写、区域切片、记录追加和 CF 数值解释。面向在 MoonBit、Node 或浏览器中处理气象网格、测站记录与科研数组的开发者。
 
-当前版本 **0.1.2**。源码仓库：[zhangbowen2006/MoonCDF](https://github.com/zhangbowen2006/MoonCDF)。[Mooncakes 模块](https://mooncakes.io/docs/zhangbowen2006/mooncdf@0.1.2) 为 `zhangbowen2006/mooncdf`；参赛报名由作者本人办理。
+当前维护版本 **0.1.3**。源码仓库：[zhangbowen2006/MoonCDF](https://github.com/zhangbowen2006/MoonCDF)。[Mooncakes 模块](https://mooncakes.io/docs/zhangbowen2006/mooncdf@0.1.3) 为 `zhangbowen2006/mooncdf`。十二月报名初审已通过，最终验收仍由组委会评估。
 
 ## 安装 MoonBit 库
 
 在使用该库的另一个 MoonBit 工程中执行：
 
 ```powershell
-moon add zhangbowen2006/mooncdf@0.1.2
+moon add zhangbowen2006/mooncdf@0.1.3
 ```
 
 在消费者的 `moon.pkg` 中添加测试依赖：
@@ -65,7 +65,9 @@ node scripts/serve.mjs
 | CSV | 长表原始值导出、引号/换行解析、精确整数与非有限数、坐标顺序验证、CSV 编辑后回灌新文件 |
 | 宿主 | JS/Wasm GC SDK、TS 声明、CLI、本地浏览器工作台 |
 
-格式和算法属于既有标准。与成熟项目的范围、来源及实际区别见 [选题调查](docs/RESEARCH.md)。
+格式和算法属于既有标准。[同输入对照](docs/ECOSYSTEM-COMPARISON.md)明确记录与 `hrwqe/cf_ocean@0.1.4`、`netcdfjs@4.0.0` 的重合和已验证差异；浏览器读写也已有 NetCDF-C/Wasm 方案。本项目的独立贡献是 MoonBit 类型化 Classic 库中的 CDF-5 精确整数和保类型编辑工作流，不能仅以“MoonBit 重写”解释。来源与调查修正见 [选题调查](docs/RESEARCH.md)。
+
+“流式记录数推断”仅指识别 CDF 文件中的流式记录数标记并在完整文件上推断记录数量；输入文件仍整体驻内存，并未承诺内存流式 I/O。
 
 ## 三个完整场景
 
@@ -90,6 +92,21 @@ CLI 排他创建输出，目标存在则失败；重复运行导出请更换文�
 ## 验证与限制
 
 真实命令、独立库版本和结果见 [验证记录](docs/VALIDATION.md)。测试含 NetCDF-C 生成的 26 个输入、双向写出、SciPy/NumPy/cftime 对照、真实浏览器及公开 CCSM 气候模型文件。公开样本记录来源及哈希，不随源码分发。
+
+[验收矩阵](docs/ACCEPTANCE-MATRIX.md)按每项承诺列出输入、反例、失败条件和公开命令，明确源码、注册表包、自包含 ZIP 与未验证项。
+
+更严格的后缀/状态反例、大文件边界及实际发行物许可可独立重跑：
+
+```powershell
+node tests/falsification.mjs
+python scripts/generate-large-file-tests.py
+node --max-old-space-size=2048 tests/large-files.mjs
+python scripts/verify-distribution-licenses.py
+python scripts/test-license-gate.py
+python scripts/test-package.py --registry
+```
+
+大文件为 NetCDF-C 生成的独立合成输入，验证 20 MiB 级、精确 64 MiB、超限 4 字节及跨块/末尾值；没有据此声称测得峰值内存或流式处理。注册表命令安装当前清单的精确版本，不使用本地源码覆盖。固定第三方 core NOTICE 随源码、SDK、工作台及自包含 ZIP 保留，并按 SHA-256 验证。
 
 - 单文件 64 MiB；秩 16；名称最多 256 个 UTF-8 字节；头部条目总数 4,096、属性值合计 1,000,000。
 - 单次结果及完整重写的变量值合计最多 1,000,000。分块扫描可超过此值，但仍受文件大小和 65,536 个分块限制。文件本身仍整体驻内存。

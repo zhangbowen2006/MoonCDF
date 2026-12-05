@@ -1,0 +1,9 @@
+{
+  "component": "moonbitlang/core",
+  "version": "0.10.17+093cb8f9c",
+  "upstream": "https://github.com/moonbitlang/core",
+  "source": "NOTICE shipped with the pinned MoonBit core toolchain",
+  "sha256": "a20a618afc132a32e340f567fc2fb4296cfbefda7284422b6085afcd394e478d",
+  "bytes": 7992,
+  "scope": "Retained unmodified for compiled SDK, Wasm, workbench and distribution archives; contains the upstream third-party attributions and license notices."
+}

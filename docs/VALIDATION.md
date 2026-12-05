@@ -1,5 +1,17 @@
 # 本地验证记录
 
+## 0.1.3 维护复验（2026-12-05）
+
+本轮围绕 12 月 4 日自审发现补齐 core NOTICE、公开同输入比较及反例，不改变 NetCDF Classic 核心 API。0.1.2 原包保持不变。源码包与编译发行物分开核验；所有当前结论以精确版本报告为准，发布后还需注册表和干净检出复验。
+
+新增公开入口：`node tests/falsification.mjs`（32类×两后端）、`python scripts/generate-large-file-tests.py` 后 `node --max-old-space-size=2048 tests/large-files.mjs`（6类×两后端）、`python scripts/test-license-gate.py`（完整/缺失/损坏/恢复材料共5项）。许可脚本同时检查SDK/Web中保留的实际原文字节；提取后的真实自包含ZIP也由 test-local-release.py 调用同一门禁。原缺失声明的失败样例和相邻合法样例分别验证。
+
+`python scripts/test-package.py` 使用 tests/package-consumer.mbt 的15项公开API工作流，目标包括本机JS/Wasm/Wasm GC及Linux Native。`--registry` 不允许本地路径替代，并直接下载归档、核对注册表SHA/实际安装文件/许可/当前运行时源码。网络取证失败标记 incomplete，不冒用旧报告。
+
+`python scripts/compare-ecosystem.py` 默认消费当前本地候选归档；发布后 `--registry` 安装精确版本。与cf_ocean的三类对照每目标分别运行；netcdfjs默认六项同输入比较，可选真实样本为八项，另有两份编辑CDF5由NetCDF-C独立重读。SDK的源码构建来源和Mooncakes消费者来源单独记录，不能把checkout-built SDK冒充注册表SDK发行物。[详细范围](ACCEPTANCE-MATRIX.md)。
+
+以下为历史已发布版本及此前检查记录，不把旧版本结果自动当成0.1.3发布验证：
+
 2026-12-02 验收自查复跑：严格静态检查、三个本地目标各 83 项、SDK/CLI 20 项、独立对照 148 项、公开样本 28 项、浏览器 15 项、本地归档消费者三个目标各 5 项均通过；另在全新工程从注册表消费 0.1.2，三个目标各 5 项再次通过。本地日志为 `generated/verification/20261202-132401.log`，注册表报告为 `generated/registry-consumer/report.json`。Linux Native 的实际执行证据仍来自下述 GitHub CI，不冒称本机 Windows 已运行 Native。
 
 本轮先复现再修复 Windows PowerShell 5.1 验证脚本对 native stderr 的误判。按 README 的 `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-local.ps1 -Browser -PublicSample` 实际执行完整通过；额外验证成功进程的 stderr 被接受、非零退出与缺失命令仍被拒绝。没有改动已发布的 MoonBit 核心或重发 0.1.2。当前 HEAD 重新 `moon package` 的文档可能与历史发布归档不同；正式发布 checksum 对应的原归档保存在注册表缓存，并另保留于 `generated/published/`。

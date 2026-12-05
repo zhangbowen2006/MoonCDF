@@ -32,11 +32,17 @@ try {
     Invoke-MoonCDFCheck 'node' @('--test','tests/cli.test.mjs','tests/sdk.test.mjs')
     Invoke-MoonCDFCheck 'node' @('examples/scenarios.mjs','js')
     Invoke-MoonCDFCheck 'node' @('examples/scenarios.mjs','wasm-gc')
+    Invoke-MoonCDFCheck 'node' @('tests/falsification.mjs')
+    Invoke-MoonCDFCheck $pythonExecutable @('scripts/verify-distribution-licenses.py')
+    Invoke-MoonCDFCheck $pythonExecutable @('scripts/test-license-gate.py')
     Invoke-MoonCDFCheck $pythonExecutable @('scripts/verify-external.py')
+    Invoke-MoonCDFCheck $pythonExecutable @('scripts/generate-large-file-tests.py')
+    Invoke-MoonCDFCheck 'node' @('--max-old-space-size=2048','tests/large-files.mjs')
     if ($PublicSample) { Invoke-MoonCDFCheck $pythonExecutable @('scripts/verify-public-sample.py') }
     if ($Browser) { Invoke-MoonCDFCheck $pythonExecutable @('tests/browser.py') }
     Invoke-MoonCDFCheck 'moon' @('package')
     Invoke-MoonCDFCheck $pythonExecutable @('scripts/test-package.py')
+    Invoke-MoonCDFCheck $pythonExecutable @('scripts/compare-ecosystem.py')
     Invoke-MoonCDFCheck $pythonExecutable @('scripts/source-metrics.py')
     Write-Output ('Complete: ' + $verificationLog)
 } finally { Pop-Location }

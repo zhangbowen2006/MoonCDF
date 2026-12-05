@@ -1,3 +1,4 @@
 * text=auto eol=lf
 *.nc binary
 *.wasm binary
+docs/licenses/MoonBit-core-NOTICE.txt -text

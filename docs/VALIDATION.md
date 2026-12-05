@@ -2,7 +2,23 @@
 
 ## 0.1.4 修复复验（2026-12-05）
 
-本节为本轮维护候选，正式发布证据在发布后补录，不把本地归档测试当成注册表安装。保留0.1.3的两项CF失败输入及合法对照，修复见 [CF范围说明](CF-VALIDITY.md)。新增22条MoonBit回归，当前JS共105项；宿主/CLI/版本共23项，实际本地源码包消费者每目标17项。最终各目标、发布hash和CI以实际完成记录为准。
+0.1.4 已实际发布，`moon publish`返回200 OK、退出码0。发布源提交为 [`5d0f7f5a287de459f827fd13ddbb3518b3ed553b`](https://github.com/zhangbowen2006/MoonCDF/commit/5d0f7f5a287de459f827fd13ddbb3518b3ed553b)，[普通推送CI](https://github.com/zhangbowen2006/MoonCDF/actions/runs/47511875887)和[发布后精确注册表CI](https://github.com/zhangbowen2006/MoonCDF/actions/runs/47512220859)均实际success。安装：`moon add zhangbowen2006/mooncdf@0.1.4`。
+
+公开ZIP含63文件，SHA-256 `bddd035e045684bb00c0676e8507ae3c86470f03a3ade778d97a91be7d9b23fe`；发布后Linux CI实际直接下载，并核对注册表checksum、完整安装清单和当前运行时代码，版本未撤回。本机直接下载曾多次超时，保留为 `generated/maintenance-014/registry-network-incomplete.json`，没有将本机未完成报告改成通过；完整公开归档的通过证据来自上述独立Linux CI。Moon CLI安装后的本地17项/目标测试和原失败复验另行记录。
+
+保留0.1.3的两项CF失败输入及合法对照，修复见 [CF范围说明](CF-VALIDITY.md)。原 `defects_test.mbt` 源码逐字节未改（SHA-256 `16781cdd5ebc1e417865eefd298cf1d50481789fa6b57b6bbece01567d995c72`），另建下游仅将依赖切换为0.1.4：JS/Wasm/Wasm GC均由原“两失败一通过”变为三项全通过。证据 `generated/maintenance-014/original-failure-retest.json`。
+
+| 本轮实际检查 | 结果和证据 |
+|---|---|
+| 严格检查、105项MoonBit用例 | 本地JS/Wasm/Wasm GC各105通过；上述CI四目标各105通过，含Linux Native。新增22项覆盖两个原缺陷、byte例外、64位、浮点边界、标志及计数语义。 |
+| 宿主、CLI及工作台版本 | Node23项通过；HTML版本由清单生成；实际提取ZIP也断言版本和新CF行为。 |
+| 实际本地归档和公开包消费者 | 本地归档三个目标各17通过；Linux实际公开包四目标各17通过。历史版本消费者保留15项原用例，不向不可变旧包套用新增已知失败断言。 |
+| 既有反例、边界、独立预期 | 64次反例、12次大文件、148项外部对照、公开CCSM28项、浏览器15项及许可负向5项均通过；本地完整日志 `generated/verification/20261205-185407.log`。 |
+| 独立公开入口 | 从GitHub干净克隆5d0f7f5，严格检查、JS105、Node23和三场景两后端通过，结束时无源码改动。见 `generated/maintenance-014/fresh-source.json`。 |
+| 真实编译发行物 | 源码提交5d0f7f5的实际本地ZIP校验144文件，两个SDK后端执行原CF反例、统计和极端幅值；检查HTML版本及完整NOTICE。后续文档补录的最终ZIP单独重建，不冒充Mooncakes源码包。 |
+| 同输入生态比较 | 发布后CI的cf_ocean对照四目标各3类、Node6项和两份改写CDF5独立读回全部通过；本地注册表比较亦通过。 |
+
+本轮关闭两项数值缺陷及页脚显示错误，保持Classic范围和资源上限。运行时代码按原统计口径为5,373行，其中MoonBit4,860行；新增测试、文档、构建脚本不计入该数量。后续文档补录提交不改变不可变0.1.4归档及运行时代码。获批正文逐句覆盖、Windows Native和全部CF仍按未验证范围处理。
 
 本轮独立复核核对NUG/CF规则，并用不导入MoonCDF的IEEE位模式oracle检查Float32共23,570和Float64共48,658个有限样本的首步距离双倍边界；这是算法边界证据，不等于全部CF认证。Windows Native缺MSVC与Windows SDK，未执行；Linux Native在CI单独验证。原有历史测试计数不改写为新版本计数。
 

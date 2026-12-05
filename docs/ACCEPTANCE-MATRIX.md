@@ -1,6 +1,6 @@
 # 已过初审项目的验收复验矩阵
 
-项目身份为张博文 / zhangbowen2006，用户于 2026-12-04 提供的组委会通知已确认十二月初审通过。本轮保持 NetCDF Classic 科学数组读写方向，维护版为 0.1.3；不覆盖已发布的 0.1.2。
+项目身份为张博文 / zhangbowen2006，用户于 2026-12-04 提供的组委会通知已确认十二月初审通过。本轮保持 NetCDF Classic 科学数组读写方向，维护版为 0.1.4；不覆盖已发布的 0.1.2、0.1.3。
 
 本表区分工程实测、失败样例、尚缺证据与官方判断。现有本地申报稿不自动等于飞书最终获批全文；逐句获批承诺覆盖度需本人核对最终正文及已确认变更。
 
@@ -11,6 +11,8 @@
 | SDK/Web/ZIP 未含完整 MoonBit core NOTICE | `python scripts/verify-distribution-licenses.py`、`python scripts/test-license-gate.py`、`python scripts/test-local-release.py` | 固定原文 7,992 字节、SHA-256 `a20a618afc132a32e340f567fc2fb4296cfbefda7284422b6085afcd394e478d`，两套编译输出及提取后的真实 ZIP 均保留；缺失/损坏的样例必须失败 | `generated/license-gate-report.json`、`generated/dist/verification.json`；不能只检查源码目录有同名文件 |
 | 初次查重漏掉 cf_ocean@0.1.4 | `python scripts/compare-ecosystem.py`；发布后加 `--registry` | 对同一批字节承认 CDF-1/2 的能力重合，准确记录固定版本对 CDF-5 的不同表现 | [比较说明](ECOSYSTEM-COMPARISON.md)、`generated/ecosystem-comparison/latest.json` 指向的报告 |
 | 新反例此前仅有本地临时脚本，评委无法公开复跑 | `node tests/falsification.mjs`、大文件生成及检查命令 | 输入、预期、候选构建信息和命令均可追踪，正常结果和失败结果分开 | 公开 tests/ 与 scripts/；报告位于 generated/，不是“本地通过即公开交付” |
+| 后续自审发现CF范围冲突被忽略、缺省范围未推导 | `cf_validity_wbtest.mbt`、`node --test tests/cf-validity.test.mjs`、`python scripts/test-package.py --registry` | 冲突属性报Invalid；原负fill例物理均值为-998；合法对照成立，读/扫描/打包/标志一致 | 0.1.4已修复；原失败测试未改，空白注册表下游三个本地目标各3项通过，发布后CI四目标各17项通过 |
+| 工作台版本显示0.1.2 | `node --test tests/build.test.mjs`、`python scripts/test-local-release.py` | 真实输出HTML、元数据和清单版本相同，不残留占位符 | 0.1.4构建注入版本，23项宿主测试及真实ZIP复验通过 |
 
 ## 核心承诺的实际入口
 
@@ -21,7 +23,7 @@
 | 不静默忽略末尾条件 | CF 末尾 valid_max/missing_value；JSON/CSV 残缺后缀 | 有效末条件改变结论，残缺输入明确报错 | `node tests/falsification.mjs` | 32类×两个后端，共64次；每次之后检查源字节和原业务查询，并有合法编辑对照 |
 | 拒绝非法操作后仍保持原数据 | 非法切片、属性或CSV导入等 | 返回错误且原字节/公开读结果不变；不得仅看错误码或对象数量 | 同上及 `node --test tests/*.test.mjs` | 文件值 API；未声称数据库或外部存储的事务能力 |
 | 有界大文件读取 | 独立NetCDF-C编码20MiB级、精确64MiB、超限4B | 正确读取尾部及跨65,536边界8值，超文件/结果预算明确拒绝 | `python scripts/generate-large-file-tests.py`，`node --max-old-space-size=2048 tests/large-files.mjs` | 6类×两后端，共12次；整体驻内存，没有峰值内存或流式I/O保证 |
-| 精确已发布包可用 | 空白下游、清单指定的发布版本、15项公共API工作流 | 安装无本地覆盖；所测接口均可调用；下载、安装目录及源码候选匹配 | 发布后 `python scripts/test-package.py --registry` | 源码归档模式与注册表模式分别报告；旧0.1.2显式按历史版本复验 |
+| 精确已发布包可用 | 空白下游、清单指定的发布版本、17项公共API工作流 | 安装无本地覆盖；所测接口均可调用；下载、安装目录及源码候选匹配 | 发布后 `python scripts/test-package.py --registry` | 源码归档模式与注册表模式分别报告；0.1.4新增两项，历史包保留15项；本机下载超时与Linux完整通过证据分开 |
 | 真实外部输入可处理 | Unidata CCSM样本及固定SHA | 12变量切片/时间可对照；悬空height引用默认拒绝，修正副本才投影 | `python scripts/verify-public-sample.py` | 可选网络输入、28项；原样本不分发 |
 | 浏览器入口真正运行 | 文件上传、取消、切片、编辑、下载和恢复 | Worker真实执行，文件内容及NetCDF-C下载重读正确 | 启动 `node scripts/serve.mjs` 后 `python tests/browser.py` | Chromium15项；工作台输入8MiB，与SDK64MiB预算分开 |
 | 独立贡献清楚 | 同一CDF-1/2/5与可选CCSM样本 | 承认现有包已有的能力；证明CDF-5精确类型和保类型编辑差异 | `python scripts/compare-ecosystem.py`，可选 `--public-sample` | 不宣称 netcdf4-wasm 不能完成任务；它尚未同输入实测，不比较未测速度/体积 |
@@ -31,7 +33,7 @@
 1. 记录公开 GitHub 默认分支、提交号与工具链；从干净目录检出。
 2. 对源代码做严格检查、目标测试、真实样本和新反例。
 3. `moon package` 后在新的 workspace 中消费**提取的源码包**，报告明确本地模式；不伪装注册表安装。
-4. 实际发布新版本后，从注册表安装精确版本并直接下载校验 SHA；报告包括实际文件清单和15项测试命令。
+4. 实际发布新版本后，从注册表安装精确版本并直接下载校验 SHA；报告包括实际文件清单和17项测试命令。
 5. `node scripts/build.mjs` 记录提交、版本及 dirty 状态；干净源码才能 `python scripts/build-local-release.py`。
 6. `python scripts/test-local-release.py` 检查真实 ZIP 清单/哈希、提取后的 SDK 实际执行及许可材料。生成 ZIP 与 Mooncakes 源码包是不同交付物。
 7. GitHub 手动 `workflow_dispatch` 在发布后运行精确注册表复验；普通 push/PR 验证本地候选归档，避免把尚未发布的版本当作缺包。

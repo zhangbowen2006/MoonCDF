@@ -524,3 +524,27 @@ test "public moments retain extreme magnitudes and empty array reductions" {
   assert_eq(reduced.shape, [0L])
   assert_eq(reduced.values, [])
 }
+
+// 0.1.4 CF validity regressions
+///|
+test "published physical readers reject conflicting CF bounds with a legal control" {
+  let good : Array[@cdf.Attribute] = [{ name: "valid_range", data_type: @cdf.Int16, values: [@cdf.Signed(0L), @cdf.Signed(100L)] }]
+  let doc : @cdf.Document = { format: @cdf.Cdf2, dimensions: [{name: "x", length: 1L, unlimited: false}], attributes: [], variables: [{name: "v", data_type: @cdf.Int16, dimensions: [0], attributes: good, values: [@cdf.Signed(50L)]}] }
+  let legal = @cdf.open_bytes(@cdf.write_bytes(doc))
+  assert_eq(legal.physical_section("v", [0L], [1L]).values, [Some(50.0)])
+  good.push({name: "valid_max", data_type: @cdf.Int16, values: [@cdf.Signed(10L)]})
+  let invalid = @cdf.open_bytes(@cdf.write_bytes(doc))
+  assert_true(try { ignore(invalid.physical_section("v", [0L], [1L])); false } catch { _ => true })
+  assert_eq(invalid.values("v"), [@cdf.Signed(50L)])
+}
+
+///|
+test "published default fill bounds agree across physical read scan and packing" {
+  let attrs : Array[@cdf.Attribute] = [{name: "_FillValue", data_type: @cdf.Int16, values: [@cdf.Signed(-999L)]}]
+  let doc : @cdf.Document = {format: @cdf.Cdf2, dimensions: [{name: "x", length: 3L, unlimited: false}], attributes: [], variables: [{name: "v", data_type: @cdf.Int16, dimensions: [0], attributes: attrs, values: [@cdf.Signed(-1000L), @cdf.Signed(-999L), @cdf.Signed(-998L)]}]}
+  let source = @cdf.open_bytes(@cdf.write_bytes(doc))
+  assert_eq(source.physical_section("v", [0L], [3L]).values, [None,None,Some(-998.0)])
+  assert_eq(source.scan_summary("v", tile_values=1).mean, Some(-998.0))
+  assert_true(try { ignore(@cdf.pack_physical([Some(-1000.0)], @cdf.Int16, attrs)); false } catch { _ => true })
+  assert_eq(@cdf.pack_physical([Some(-997.0),None], @cdf.Int16, attrs), [@cdf.Signed(-997L),@cdf.Signed(-999L)])
+}

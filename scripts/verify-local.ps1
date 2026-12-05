@@ -29,7 +29,7 @@ try {
     }
     Invoke-MoonCDFCheck 'moon' @('run','cmd/demo')
     Invoke-MoonCDFCheck 'node' @('scripts/build.mjs')
-    Invoke-MoonCDFCheck 'node' @('--test','tests/cli.test.mjs','tests/sdk.test.mjs')
+    Invoke-MoonCDFCheck 'node' @('--test','tests/build.test.mjs','tests/cli.test.mjs','tests/sdk.test.mjs','tests/cf-validity.test.mjs')
     Invoke-MoonCDFCheck 'node' @('examples/scenarios.mjs','js')
     Invoke-MoonCDFCheck 'node' @('examples/scenarios.mjs','wasm-gc')
     Invoke-MoonCDFCheck 'node' @('tests/falsification.mjs')

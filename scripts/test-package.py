@@ -126,8 +126,12 @@ try:
 
     (consumer / 'moon.pkg').write_text(f'import {{ "{MODULE}" @cdf }} for "test"\n', encoding='utf-8')
     template = (ROOT / 'tests/package-consumer.mbt').read_text(encoding='utf-8')
+    # Keep historical-package checks meaningful without applying newly fixed
+    # 0.1.4 behavior assertions to immutable older releases.
+    if release_numbers < (0, 1, 4):
+        template = template.split('// 0.1.4 CF validity regressions', 1)[0]
     test_count = len(re.findall(r'^test\s+"', template, re.M))
-    assert test_count == 15, 'review changed test inventory before accepting new counts'
+    assert test_count == (17 if release_numbers >= (0, 1, 4) else 15), 'review changed test inventory before accepting new counts'
     (consumer / 'consumer_test.mbt').write_text(template, encoding='utf-8')
     targets = ['js', 'wasm', 'wasm-gc'] + (['native'] if sys.platform == 'linux' else [])
     checks = []
@@ -181,7 +185,7 @@ try:
                   'files': len(names), 'checks': checks, 'private_and_cache_directories_absent': True,
                   'core_notice_required': True, 'license_files': licenses}
 
-    report['scope'] = '15 public API workflow/regression tests; not every exported API or full NetCDF conformance'
+    report['scope'] = f'{test_count} public API workflow/regression tests; not every exported API or full NetCDF conformance'
     report['status'] = 'passed'
     report['commands'] = commands
     persist_report(report)

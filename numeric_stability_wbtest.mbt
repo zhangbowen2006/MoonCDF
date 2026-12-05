@@ -48,7 +48,18 @@ test "tiled moments match stable whole-array moments across tiny and huge inputs
             name: "v",
             data_type: Float64,
             dimensions: [0],
-            attributes: [],
+            // These fixtures deliberately exercise the entire finite Float64
+            // domain, rather than the smaller CF default-fill validity range.
+            attributes: [
+              {
+                name: "valid_range",
+                data_type: Float64,
+                values: [
+                  Real(-1.7976931348623157e308),
+                  Real(1.7976931348623157e308),
+                ],
+              },
+            ],
             values: [Real(scale), Real(-scale)],
           },
         ],

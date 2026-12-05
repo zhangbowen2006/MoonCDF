@@ -102,11 +102,13 @@ test "CF independent masks and enumerated values use distinct semantics" {
   let meanings = text_attribute("flag_meanings", "a b")
   let bits = decode_flags(block, [
     meanings,
+    { name: "_FillValue", data_type: Int8, values: [Signed(-127L)], },
     { name: "flag_masks", data_type: Int8, values: [Signed(1L), Signed(2L)], },
   ])
   assert_eq(bits.values, [Some(["a"]), Some(["a", "b"]), None])
   let enumeration = decode_flags(block, [
     meanings,
+    { name: "_FillValue", data_type: Int8, values: [Signed(-127L)], },
     { name: "flag_values", data_type: Int8, values: [Signed(1L), Signed(3L)], },
   ])
   assert_eq(enumeration.values, [Some(["a"]), Some(["b"]), None])

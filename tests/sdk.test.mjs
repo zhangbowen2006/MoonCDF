@@ -20,7 +20,7 @@ for(const backend of ['js','wasm-gc']) {
   });
   test(`${backend}: scaled moments and transposed empty arrays stay usable`,()=>{
     for(const scale of [1e-200,1e200,Number.MAX_VALUE]) {
-      const bytes=engine.encode({format:'CDF-2',dimensions:[{name:'x',length:2}],variables:[{name:'v',dtype:'f8',dimensions:['x'],values:[scale,-scale]}]});
+      const bytes=engine.encode({format:'CDF-2',dimensions:[{name:'x',length:2}],variables:[{name:'v',dtype:'f8',dimensions:['x'],values:[scale,-scale],attributes:[{name:'valid_range',dtype:'f8',values:[-Number.MAX_VALUE,Number.MAX_VALUE]}]}]});
       assert.ok(Math.abs(engine.stats(bytes,'v').summary.population_stddev/scale-1)<1e-14);
       assert.ok(Math.abs(engine.scan(bytes,'v',1).population_stddev/scale-1)<1e-14);
       assert.ok(Math.abs(engine.reduce(bytes,'v',[0],'stddev').values[0]/scale-1)<1e-14);

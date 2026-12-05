@@ -75,6 +75,13 @@ fn flag_bounds(
       }
     }
   }
+  if find_attribute(attributes, "valid_range") is Some(_) &&
+    (
+      find_attribute(attributes, "valid_min") is Some(_) ||
+      find_attribute(attributes, "valid_max") is Some(_)
+    ) {
+    raise Invalid("valid_range cannot coexist with valid_min or valid_max")
+  }
   if values("valid_range", 2) is Some(range) {
     return (Some(range[0]), Some(range[1]))
   }
@@ -162,7 +169,10 @@ pub fn decode_flags(
       }
     }
   }
-  let missing = if find_attribute(attributes, "_FillValue") is None {
+  let implicit_byte = (block.data_type == Int8 || block.data_type == UInt8) &&
+    find_attribute(attributes, "_FillValue") is None
+  let missing = if find_attribute(attributes, "_FillValue") is None &&
+    !implicit_byte {
     [block.data_type.fill_value()]
   } else {
     []
@@ -196,6 +206,20 @@ pub fn decode_flags(
       }
     }
   }
+  let (inferred_low, inferred_high) = if low is None &&
+    high is None &&
+    !implicit_byte {
+    let fill = match find_attribute(attributes, "_FillValue") {
+      None => block.data_type.fill_value()
+      Some(attribute) => attribute.values[0]
+    }
+    inferred_bounds(
+      unsigned_storage(fill, block.data_type, unsigned_view),
+      block.data_type,
+    )
+  } else {
+    (None, None)
+  }
   // Bound expanded label output, rather than only the number of raw samples.
   let mut expanded = 0
   let values = block.values.map(raw => {
@@ -205,7 +229,9 @@ pub fn decode_flags(
     }
     let comparable = unsigned_storage(raw, block.data_type, unsigned_view)
     if (low is Some(bound) && flag_less(comparable, bound)) ||
-      (high is Some(bound) && flag_less(bound, comparable)) {
+      (high is Some(bound) && flag_less(bound, comparable)) ||
+      (inferred_low is Some(bound) && flag_less(comparable, bound)) ||
+      (inferred_high is Some(bound) && flag_less(bound, comparable)) {
       return None
     }
     let matched : Array[String] = []

@@ -2,14 +2,14 @@
 
 MoonBit 实现的 NetCDF Classic 科学数组文件库，提供 CDF-1、CDF-2、CDF-5 读写、区域切片、记录追加和 CF 数值解释。面向在 MoonBit、Node 或浏览器中处理气象网格、测站记录与科研数组的开发者。
 
-当前维护版本 **0.1.3**。源码仓库：[zhangbowen2006/MoonCDF](https://github.com/zhangbowen2006/MoonCDF)。[Mooncakes 模块](https://mooncakes.io/docs/zhangbowen2006/mooncdf@0.1.3) 为 `zhangbowen2006/mooncdf`。十二月报名初审已通过，最终验收仍由组委会评估。
+当前维护版本 **0.1.4**。源码仓库：[zhangbowen2006/MoonCDF](https://github.com/zhangbowen2006/MoonCDF)。[Mooncakes 模块](https://mooncakes.io/docs/zhangbowen2006/mooncdf@0.1.4) 为 `zhangbowen2006/mooncdf`，精确发布状态与证据见 [验证记录](docs/VALIDATION.md)。十二月报名初审已通过，最终验收仍由组委会评估。
 
 ## 安装 MoonBit 库
 
 在使用该库的另一个 MoonBit 工程中执行：
 
 ```powershell
-moon add zhangbowen2006/mooncdf@0.1.3
+moon add zhangbowen2006/mooncdf@0.1.4
 ```
 
 在消费者的 `moon.pkg` 中添加测试依赖：
@@ -69,6 +69,8 @@ node scripts/serve.mjs
 
 “流式记录数推断”仅指识别 CDF 文件中的流式记录数标记并在完整文件上推断记录数量；输入文件仍整体驻内存，并未承诺内存流式 I/O。
 
+0.1.4 修正 [CF 有效范围解释](docs/CF-VALIDITY.md)：互斥范围属性报错；未指定范围时从填充值推导存储域有效范围，物理读取、扫描、统计、逆向打包与整数标志一致。signed/unsigned byte 无显式 `_FillValue` 时全部位模式均可表示数据；写入 byte 物理缺失值须声明 `_FillValue`。浮点推导采用朝有效侧首个相邻存储值距离的两倍；非有限填充值不推导有限边界。
+
 ## 三个完整场景
 
 运行 `node examples/scenarios.mjs js` 或 `wasm-gc`，生成五个可独立重读的 `.nc` 文件及 `report.json`。示例输入为自写合成数据，不冒充真实观测。
@@ -114,7 +116,7 @@ python scripts/test-package.py --registry
 - 原始 64 位整数精确，JSON 用十进制字符串；转物理值时，超过 Float64 精确整数范围会报错。
 - 未实现 NetCDF-4/HDF5、压缩、多个无限制维度、超预算大文件、并行 I/O、投影换算或全部 CF 约定。时间不支持闰秒、负年份、自定义日历。
 - 变量投影支持常见 CF 引用，拒绝悬空引用及未支持的扩展 grid_mapping。应用私有属性引用需显式选择。
-- Windows Native 未执行；[Linux CI](https://github.com/zhangbowen2006/MoonCDF/actions/runs/46622038919) 已实际通过，含 Native、JS、Wasm、Wasm GC 各 83 项和独立消费者各 5 项测试。测试结果不能保证初审或验收通过。
+- Windows Native 未执行；Linux Native 的实际执行版本、CI和目标计数见 [验证记录](docs/VALIDATION.md)。测试结果不能保证初审或验收通过。
 
 ## 来源与许可
 

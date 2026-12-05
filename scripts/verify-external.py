@@ -101,6 +101,9 @@ for backend in ['js', 'wasm-gc']:
                 output = engine.file(op='encode', document={
                     'format':'CDF-2','dimensions':[{'name':'x','length':len(values)}],
                     'variables':[{'name':'v','dtype':'f8','dimensions':['x'],
+                                  # Declare the intended full finite domain;
+                                  # keep the independent Decimal oracle unchanged.
+                                  'attributes':[{'name':'valid_range','dtype':'f8','values':[-sys.float_info.max,sys.float_info.max]}],
                                   'values':['NaN' if v is None else v for v in values]}]})
                 source = encoded(output)
                 summaries = [engine.request(op='stats',file=source,variable='v')['summary']]

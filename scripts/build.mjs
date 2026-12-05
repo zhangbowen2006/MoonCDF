@@ -8,6 +8,9 @@ const root=fileURLToPath(new URL('../',import.meta.url));
 const version=readFileSync(path.join(root,'moon.mod'),'utf8').match(/^version\s*=\s*"([^"]+)"/m)[1];
 if(JSON.parse(readFileSync(path.join(root,'package.json'),'utf8')).version!==version) throw Error('MoonBit and host versions differ');
 if(!readFileSync(path.join(root,'sdk/cli.mjs'),'utf8').includes(`MoonCDF ${version} —`)) throw Error('CLI and module versions differ');
+const versionPlaceholder='__MOONCDF_VERSION__';
+const htmlTemplate=readFileSync(path.join(root,'web/index.html'),'utf8');
+if(htmlTemplate.split(versionPlaceholder).length!==2) throw Error('Workbench HTML must contain exactly one version placeholder');
 const notice=readFileSync(path.join(root,'docs/licenses/MoonBit-core-NOTICE.txt'));
 const noticeInfo=JSON.parse(readFileSync(path.join(root,'docs/licenses/MoonBit-core-NOTICE.json'),'utf8'));
 if(notice.length!==noticeInfo.bytes || createHash('sha256').update(notice).digest('hex')!==noticeInfo.sha256) throw Error('Retained MoonBit core NOTICE differs from the documented toolchain original');
@@ -30,7 +33,11 @@ for(const destination of ['generated/sdk','generated/web']) {
   writeFileSync(path.join(output,'build-info.json'),JSON.stringify({version,targets:['js','wasm-gc'],source_commit:sourceCommit,source_dirty:sourceDirty,local:true},null,2)+'\n');
 }
 copyFileSync(path.join(root,'sdk/cli.mjs'),path.join(root,'generated/sdk/cli.mjs'));
-for(const file of ['index.html','app.mjs','worker.mjs','style.css']) {
+for(const file of ['app.mjs','worker.mjs','style.css']) {
   copyFileSync(path.join(root,'web',file),path.join(root,'generated/web',file));
 }
+const htmlOutput=path.join(root,'generated/web/index.html');
+writeFileSync(htmlOutput,htmlTemplate.replace(versionPlaceholder,version));
+const generatedHtml=readFileSync(htmlOutput,'utf8');
+if(generatedHtml.includes(versionPlaceholder) || generatedHtml.match(/<span id="version">([^<]+)<\/span>/)?.[1]!==version) throw Error('Generated workbench version differs from the module manifest');
 console.log(`MoonCDF ${version}: generated/sdk and generated/web`);

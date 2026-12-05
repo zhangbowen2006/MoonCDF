@@ -25,9 +25,87 @@ priv struct Packing {
   unsigned_view : Bool
   scale : Double
   offset : Double
+  fill : Value
+  allow_missing_write : Bool
   missing : Array[Value]
   minimum : Double?
   maximum : Double?
+  inferred_minimum : Value?
+  inferred_maximum : Value?
+}
+
+///|
+// Distance to the next storage value toward the valid side. Using that distance
+// twice also defines the gap unambiguously when crossing a power-of-two binade.
+fn floating_fill_bound(fill : Double, kind : DataType) -> Double {
+  let upward = fill <= 0.0
+  let neighbor = if fill == 0.0 {
+    if kind == Float32 {
+      Float::reinterpret_from_int(1).to_double()
+    } else {
+      1UL.reinterpret_as_double()
+    }
+  } else if kind == Float32 {
+    let bits = Float::from_double(fill)
+      .reinterpret_as_int()
+      .reinterpret_as_uint()
+    let next = if (fill > 0.0) == upward { bits + 1U } else { bits - 1U }
+    Float::reinterpret_from_int(next.reinterpret_as_int()).to_double()
+  } else {
+    let bits = fill.reinterpret_as_uint64()
+    let next = if (fill > 0.0) == upward { bits + 1UL } else { bits - 1UL }
+    next.reinterpret_as_double()
+  }
+  fill + 2.0 * (neighbor - fill)
+}
+
+///|
+fn inferred_bounds(fill : Value, kind : DataType) -> (Value?, Value?) {
+  match fill {
+    Signed(value) =>
+      if value > 0L {
+        (None, Some(Signed(value - 1L)))
+      } else {
+        (Some(Signed(value + 1L)), None)
+      }
+    Unsigned(value) =>
+      if value > 0UL {
+        (None, Some(Unsigned(value - 1UL)))
+      } else {
+        (Some(Unsigned(1UL)), None)
+      }
+    Real(value) => {
+      // Nonfinite fill markers are supported, but do not define a finite bound.
+      // Every nonfinite observation is separately excluded before scaling.
+      if value.is_nan() || value.is_inf() {
+        return (None, None)
+      }
+      let bound = Real(floating_fill_bound(value, kind))
+      if value > 0.0 {
+        (None, Some(bound))
+      } else {
+        (Some(bound), None)
+      }
+    }
+    Character(_) => (None, None)
+  }
+}
+
+///|
+fn storage_less(left : Value, right : Value) -> Bool raise CdfError {
+  match (left, right) {
+    (Signed(a), Signed(b)) => a < b
+    (Unsigned(a), Unsigned(b)) => a < b
+    (Real(a), Real(b)) => a < b
+    _ => raise Invalid("inconsistent inferred validity storage types")
+  }
+}
+
+///|
+fn outside_inferred(raw : Value, model : Packing) -> Bool raise CdfError {
+  let value = unsigned_storage(raw, model.kind, model.unsigned_view)
+  (model.inferred_minimum is Some(low) && storage_less(value, low)) ||
+  (model.inferred_maximum is Some(high) && storage_less(high, value))
 }
 
 ///|
@@ -149,7 +227,8 @@ fn packing(
   }
   let scale = scalar_attribute(attributes, "scale_factor", 1.0)
   let offset = scalar_attribute(attributes, "add_offset", 0.0)
-  let fill = match find_attribute(attributes, "_FillValue") {
+  let fill_attribute = find_attribute(attributes, "_FillValue")
+  let fill = match fill_attribute {
     None => kind.fill_value()
     Some(attribute) => {
       if attribute.data_type != kind || attribute.values.length() != 1 {
@@ -158,7 +237,9 @@ fn packing(
       attribute.values[0]
     }
   }
-  let missing = [fill]
+  // Byte data has no implicit missing sentinel: all bit patterns may be data.
+  let implicit_byte = (kind == Int8 || kind == UInt8) && fill_attribute is None
+  let missing = if implicit_byte { [] } else { [fill] }
   if find_attribute(attributes, "missing_value") is Some(attribute) {
     if attribute.data_type != kind {
       raise Invalid("missing_value must match the variable storage type")
@@ -181,7 +262,13 @@ fn packing(
   }
   let mut minimum : Double? = None
   let mut maximum : Double? = None
-  match find_attribute(attributes, "valid_range") {
+  let range = find_attribute(attributes, "valid_range")
+  let has_minimum = find_attribute(attributes, "valid_min") is Some(_)
+  let has_maximum = find_attribute(attributes, "valid_max") is Some(_)
+  if range is Some(_) && (has_minimum || has_maximum) {
+    raise Invalid("valid_range cannot coexist with valid_min or valid_max")
+  }
+  match range {
     Some(attribute) => {
       if attribute.values.length() != 2 {
         raise Invalid("valid_range must contain exactly two values")
@@ -207,7 +294,27 @@ fn packing(
   if minimum is Some(low) && maximum is Some(high) && low > high {
     raise Invalid("validity minimum exceeds maximum")
   }
-  { kind, unsigned_view, scale, offset, missing, minimum, maximum, }
+  let (inferred_minimum, inferred_maximum) = if range is None &&
+    !has_minimum &&
+    !has_maximum &&
+    !implicit_byte {
+    inferred_bounds(unsigned_storage(fill, kind, unsigned_view), kind)
+  } else {
+    (None, None)
+  }
+  {
+    kind,
+    unsigned_view,
+    scale,
+    offset,
+    fill,
+    allow_missing_write: !implicit_byte,
+    missing,
+    minimum,
+    maximum,
+    inferred_minimum,
+    inferred_maximum,
+  }
 }
 
 ///|
@@ -243,13 +350,18 @@ fn decode_with_packing(
       missing += 1
       return None
     }
-    let number = numeric_value(
-      unsigned_storage(raw, model.kind, model.unsigned_view),
-    )
-    if number.is_nan() || number.is_inf() {
+    if raw is Real(number) && (number.is_nan() || number.is_inf()) {
       nonfinite += 1
       return None
     }
+    // Compare wide integer bounds exactly, before any Float64 conversion.
+    if outside_inferred(raw, model) {
+      outside_valid_range += 1
+      return None
+    }
+    let number = numeric_value(
+      unsigned_storage(raw, model.kind, model.unsigned_view),
+    )
     if out_of_range(number, model) {
       outside_valid_range += 1
       return None
@@ -360,6 +472,9 @@ fn packed_scalar(value : Double, model : Packing) -> Value raise CdfError {
     Char8 => raise Unsupported("cannot pack numeric values as characters")
   }
   checked_value(packed, model.kind)
+  if outside_inferred(packed, model) {
+    raise Invalid("packed value is outside inferred valid range")
+  }
   if model.missing.any(marker => same_value(marker, packed)) {
     raise Invalid("rounded numeric value collides with a missing-value marker")
   }
@@ -384,7 +499,12 @@ pub fn pack_physical(
   }
   values.map(value => {
     match value {
-      None => model.missing[0]
+      None => {
+        if !model.allow_missing_write {
+          raise Invalid("byte missing values require an explicit _FillValue")
+        }
+        model.fill
+      }
       Some(number) => packed_scalar(number, model)
     }
   })

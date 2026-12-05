@@ -2,7 +2,23 @@
 
 ## 0.1.3 维护复验（2026-12-05）
 
-本轮围绕 12 月 4 日自审发现补齐 core NOTICE、公开同输入比较及反例，不改变 NetCDF Classic 核心 API。0.1.2 原包保持不变。源码包与编译发行物分开核验；所有当前结论以精确版本报告为准，发布后还需注册表和干净检出复验。
+本轮围绕 12 月 4 日自审发现补齐 core NOTICE、公开同输入比较及反例，不改变 NetCDF Classic 核心 API。0.1.2 原包保持不变。源码包与编译发行物分开核验，下面记录实际已完成的公开交付复验。
+
+### 已完成的精确交付验证
+
+2026-12-05 核实 GitHub 与 Mooncakes 均为 `zhangbowen2006` 后，推送源码提交 [`eec51619b6ad0f6dbe8e43911c77576d445ba2bc`](https://github.com/zhangbowen2006/MoonCDF/commit/eec51619b6ad0f6dbe8e43911c77576d445ba2bc)。该提交的 [GitHub CI](https://github.com/zhangbowen2006/MoonCDF/actions/runs/47484310065) 实际成功，包含 Linux Native。随后 `moon publish` 返回 `200 OK`、进程退出码 0，发布 [zhangbowen2006/mooncdf@0.1.3](https://mooncakes.io/docs/zhangbowen2006/mooncdf@0.1.3)。
+
+公开源码归档有 61 个文件，直接下载、安装内容及注册表 checksum 核对一致，SHA-256 为 `da1c1f551cbe26bddc538a34b9245a3d00130f280202abf08e4ff93f135faa3f`，版本未撤回。发布后的文档补录提交不改变这个不可变归档；消费者脚本仍核对已发布版本与当前运行时代码，不能把补录后的全部源码说成原上传归档。
+
+| 入口与版本 | 实际结果 | 可追溯证据 |
+|---|---|---|
+| 干净公开 GitHub 克隆，精确 `eec5161` | 格式、全部目标严格检查、JS 83项、SDK/CLI 20项、两后端三场景、实际许可检查通过；结束时工作树干净 | 本地 `generated/acceptance-013-public/`；上述公开 CI 完成四目标各83项 |
+| 0.1.3 公开 Mooncakes，空白下游无本地覆盖 | Windows 的 JS/Wasm/Wasm GC **每目标15项通过**；下载与安装文件一致，核心许可齐全 | `generated/registry-consumer/report.json`；手动 [发布后CI入口](https://github.com/zhangbowen2006/MoonCDF/actions/workflows/ci.yml) 还包含 Linux Native 注册表复验 |
+| `eec5161` 干净 SDK 的反例与边界 | 32类反例×两后端=64次通过；6类大文件×两后端=12次通过；64MiB合法、超限4B拒绝 | `generated/falsification/report.json`、`generated/large-files/report.json`；同样命令已在上述 CI 通过 |
+| 0.1.3 注册表及同提交 SDK 的同输入对照 | cf_ocean 三类对照每本地目标通过；含公开CCSM样本的Node对照8项通过；两份CDF5改写由NetCDF-C独立读回 | `generated/ecosystem-comparison/registry-d8zn6a__/report.json`；可选网络样本不纳入确定性 CI |
+| 源码以外的真实编译交付物 | SDK/Web含完整core NOTICE原字节；缺失/损坏/恢复材料5项通过；提取实际ZIP执行两个SDK后端并检查140文件 | `generated/license-gate-report.json`、`generated/dist/verification.json`；本地ZIP可因平台、换行与构建元数据不同于CI ZIP，不与Mooncakes源码包混淆 |
+
+完整 Windows 验证命令为 `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-local.ps1 -Browser -PublicSample`，本轮通过，日志 `generated/verification/20261205-132816.log`；包含三个目标各83项、SDK20项、外部对照148项、真实公开样本28项、浏览器15项。最终干净提交另重建并复跑64/12及实际ZIP，避免将未提交构建冒充最终源码证据。源码无已知阻断失败；获批申报全文逐句覆盖、当期具体截止和正式验收结论仍须按 [验收矩阵](ACCEPTANCE-MATRIX.md) 的未核实项区分。
 
 新增公开入口：`node tests/falsification.mjs`（32类×两后端）、`python scripts/generate-large-file-tests.py` 后 `node --max-old-space-size=2048 tests/large-files.mjs`（6类×两后端）、`python scripts/test-license-gate.py`（完整/缺失/损坏/恢复材料共5项）。许可脚本同时检查SDK/Web中保留的实际原文字节；提取后的真实自包含ZIP也由 test-local-release.py 调用同一门禁。原缺失声明的失败样例和相邻合法样例分别验证。
 

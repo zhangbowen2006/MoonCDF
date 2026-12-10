@@ -1,0 +1,70 @@
+name: verify Windows Native
+on:
+  push:
+    paths:
+      - '**.mbt'
+      - '**.mbti'
+      - 'moon.mod'
+      - '**/moon.pkg'
+      - 'scripts/test-package.py'
+      - 'scripts/verify-host-evidence.py'
+      - 'scripts/verify-windows-native.ps1'
+      - '.github/workflows/windows-native.yml'
+  pull_request:
+    paths:
+      - '**.mbt'
+      - '**.mbti'
+      - 'moon.mod'
+      - '**/moon.pkg'
+      - 'scripts/test-package.py'
+      - 'scripts/verify-host-evidence.py'
+      - 'scripts/verify-windows-native.ps1'
+      - '.github/workflows/windows-native.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-native:
+    runs-on: windows-2025
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - toolchain: pinned
+            version: '0.10.17+093cb8f9c'
+          - toolchain: current
+            version: latest
+    name: Windows Native (${{ matrix.toolchain }})
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Install MoonBit toolchain
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:MOONBIT_INSTALL_VERSION = '${{ matrix.version }}'
+          if ($env:MOONBIT_INSTALL_VERSION -eq 'latest') { $env:MOONBIT_INSTALL_VERSION = $null }
+          $installerPath = Join-Path $env:RUNNER_TEMP 'install-mooncdf.ps1'
+          Invoke-WebRequest https://cli.moonbitlang.com/install/powershell.ps1 -OutFile $installerPath
+          & $installerPath
+          if ($LASTEXITCODE -ne 0) { throw 'MoonBit installation failed' }
+          (Join-Path $env:USERPROFILE '.moon/bin') | Out-File $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Run Windows Native source and package checks
+        shell: pwsh
+        env:
+          VERIFY_REGISTRY: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          & ./scripts/verify-windows-native.ps1 -Registry:($env:VERIFY_REGISTRY -eq 'true')
+      - name: Upload Windows Native evidence
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: windows-native-${{ matrix.toolchain }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: generated/host-evidence/
+          if-no-files-found: error
+          retention-days: 30

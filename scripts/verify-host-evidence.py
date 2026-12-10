@@ -300,6 +300,28 @@ def commands(group):
             ('registry-package-consumer', [python, 'scripts/test-package.py', '--registry']),
             ('registry-ecosystem-comparison', [python, 'scripts/compare-ecosystem.py', '--registry']),
         ],
+        'windows-native': [
+            ('msvc-identity', ['powershell', '-NoProfile', '-Command',
+                '$ErrorActionPreference="Stop"; $compiler=Get-Item (Get-Command cl.exe -ErrorAction Stop).Source; '
+                'if (-not $env:WindowsSdkDir) { throw "Windows SDK environment missing" }; '
+                '@{compiler=$compiler.FullName; file_version=$compiler.VersionInfo.FileVersion; '
+                'sdk=$env:WindowsSDKVersion; architecture=$env:VSCMD_ARG_TGT_ARCH} | ConvertTo-Json']),
+            ('moon-version', ['moon', 'version', '--all']),
+            ('moon-update', ['moon', 'update']),
+            ('moon-format', ['moon', 'fmt', '--check']),
+            ('native-check', ['moon', 'check', '--target', 'native', '--deny-warn']),
+            ('native-tests', ['moon', 'test', '--target', 'native', '--deny-warn']),
+            ('native-release-tests', ['moon', 'test', '--target', 'native', '--release', '--deny-warn']),
+            ('native-demo', ['moon', 'run', 'cmd/demo', '--target', 'native']),
+            ('native-release-demo', ['moon', 'run', 'cmd/demo', '--target', 'native', '--release']),
+            ('moon-info', ['moon', 'info']),
+            ('interface-diff', ['git', 'diff', '--exit-code', '--', '*.mbti']),
+            ('moon-package', ['moon', 'package']),
+            ('package-native-consumer', [python, 'scripts/test-package.py', '--native']),
+        ],
+        'windows-registry': [
+            ('registry-native-consumer', [python, 'scripts/test-package.py', '--registry', '--native']),
+        ],
     }.get(group, [])
 
 
@@ -347,11 +369,13 @@ def main():
         if hasattr(console, 'reconfigure'):
             console.reconfigure(encoding='utf-8', errors='replace', newline='')
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--group', required=True, choices=['identity', 'moon', 'runtime', 'references', 'distribution', 'registry', 'browser'])
+    parser.add_argument('--group', required=True, choices=['identity', 'moon', 'runtime', 'references', 'distribution', 'registry', 'browser', 'windows-native', 'windows-registry'])
     parser.add_argument('--output-dir', type=Path, default=ROOT / 'generated/host-evidence')
     parser.add_argument('--port', type=int, default=8787)
     parser.add_argument('--install-browser', action='store_true', help='Run the original CI Chromium installation prerequisite')
     args = parser.parse_args()
+    if args.group.startswith('windows-') and platform.system() != 'Windows':
+        parser.error('Windows verification must execute on Windows')
     if not 1 <= args.port <= 65535:
         parser.error('--port must be between 1 and 65535')
     evidence = Evidence(args.group, args.output_dir)

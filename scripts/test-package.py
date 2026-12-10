@@ -41,6 +41,7 @@ def inspect_licenses(source, require_core_notice):
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--registry', action='store_true', help='Install the exact version from Mooncakes without local workspace overrides')
+parser.add_argument('--native', action='store_true', help='Also require Native execution on this host (requires a working system compiler)')
 parser.add_argument('--version', help='Explicit historical version to verify; defaults to the current module manifest')
 args = parser.parse_args()
 current_version = manifest_version((ROOT / 'moon.mod').read_text(encoding='utf-8'))
@@ -71,7 +72,7 @@ download_attempts = []
 
 
 def command(arguments):
-    result = subprocess.run(arguments, cwd=consumer, capture_output=True, text=True, encoding='utf-8')
+    result = subprocess.run(arguments, cwd=consumer, capture_output=True, text=True, encoding='utf-8', errors='replace')
     commands.append({'command': arguments, 'cwd': str(consumer), 'exit_code': result.returncode,
                      'stdout': result.stdout, 'stderr': result.stderr})
     print(result.stdout, end='', flush=True)
@@ -136,7 +137,7 @@ try:
     expected_count = 18 if release_numbers >= (0, 1, 5) else 17 if release_numbers >= (0, 1, 4) else 15
     assert test_count == expected_count, 'review changed test inventory before accepting new counts'
     (consumer / 'consumer_test.mbt').write_text(template, encoding='utf-8')
-    targets = ['js', 'wasm', 'wasm-gc'] + (['native'] if sys.platform == 'linux' else [])
+    targets = ['js', 'wasm', 'wasm-gc'] + (['native'] if args.native or sys.platform == 'linux' else [])
     checks = []
     for target in targets:
         result = command(['moon', 'test', '--target', target, '--deny-warn', '-p', 'mooncdf_release/consumer'])

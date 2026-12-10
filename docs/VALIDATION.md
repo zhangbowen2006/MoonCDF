@@ -2,11 +2,13 @@
 
 ## 0.1.6 数值与计数修复（2026-12-11）
 
+首轮[Linux源码CI](https://github.com/zhangbowen2006/MoonCDF/actions/runs/48589336229)的固定版在日志故障回归末尾用立即bind检查端口时触发TIME_WAIT误判；当次失败保留，未发布。测试改为同时核对真实子进程退出码和连接拒绝，原有日志故障/组失败断言均保留。本地10项重新通过后再推送复验。oracle文本按仓库LF规范写入，修正文档中的平台换行SHA差异，数值预期与已推送Git blob均未变。
+
 先在精确公开0.1.5、没有工作区覆盖的下游，实际复现四项失败，原始日志在 `generated/maintenance-016/baseline.*`：取消误差mean/sum错误、NaN直接汇总抛错、physical与scan的missing不一致。公开原测试文件 `tests/numeric-original-cases.mbt` 的SHA-256为 `4bebe0b1d27b521a38f90298ac53d380994561463a460062135bf8d73f6f8bda`，0.1.6包消费者原样复跑这四项，不改正确预期。核实本机main与远端一致，不存在外部报告中的f9a53cf分叉；没有reset、删分支或强推。
 
 实际修改有限Float64的求和/均值实现，而不是只补文档；整数位模式累加和一次舍入保留取消残差、极值及次正规值。标准差原缩放中心矩路径保留。missing统一为总排除，marked_missing/nonfinite/outside_valid_range为互斥原因；PhysicalData::summarize、SDK read/stats与分块scan保留同一原因计数。保持CF缺省范围推导、物理写入拒绝非有限输入及64位整数精度规则。兼容迁移见 [NUMERIC-SEMANTICS.md](NUMERIC-SEMANTICS.md)。
 
-本地固定工具链严格检查及JS/Wasm/Wasm GC各118项通过；Node29项通过，含两个后端各256组Python Fraction独立预期，覆盖25种最终sum溢出、强取消、排列、次正规、halfway、负零及分组隔离。Python oracle默认只读重算，fixture SHA-256为 `1073b36bd1e53e18229a3f89cc418a9585c306289711b7170b2a1939e373e048`；本地源码归档下游三个目标各25项通过，含原四项失败和整组256向量的公共API复验。旧0.1.5消费者仍按原18项断言通过，不能把旧包改测成新语义。
+本地固定工具链严格检查及JS/Wasm/Wasm GC各118项通过；Node29项通过，含两个后端各256组Python Fraction独立预期，覆盖25种最终sum溢出、强取消、排列、次正规、halfway、负零及分组隔离。Python oracle默认只读重算，fixture SHA-256为 `b203dc41abb215e70aab4960de6aa18a437e25d29dfb37aab3f1b3cd8cb676a7`；本地源码归档下游三个目标各25项通过，含原四项失败和整组256向量的公共API复验。旧0.1.5消费者仍按原18项断言通过，不能把旧包改测成新语义。
 
 本地补充复验：148项外部对照、7个独立浮点文件、64次反例、12次大文件、15项浏览器、许可材料及5项许可负向检查均通过。一次并行证据采集遇到共享日志索引的Windows文件锁，未计作通过；改用独立证据目录重跑浏览器15项通过，原失败记录保留。其余干净跨平台CI、发布、tag和公开归档证据在实际完成后于本节补录；上述本地候选通过不冒充注册表0.1.6已发布。历史不可变包及tag保留，后续发布事实以GitHub main记录为准；不改申报书。
 

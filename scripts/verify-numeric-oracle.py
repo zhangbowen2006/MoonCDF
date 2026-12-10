@@ -197,7 +197,9 @@ def main():
     regenerated = generate_fixture()
     if args.write:
         FIXTURE.parent.mkdir(parents=True, exist_ok=True)
-        FIXTURE.write_text(json.dumps(regenerated, indent=2) + "\n", encoding="utf-8")
+        # Match the repository LF policy on every host; the byte checksum must
+        # not depend on Windows newline translation.
+        FIXTURE.write_bytes((json.dumps(regenerated, indent=2) + "\n").encode("utf-8"))
     try:
         stored = json.loads(FIXTURE.read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:

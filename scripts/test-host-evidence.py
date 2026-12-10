@@ -177,6 +177,8 @@ class HostEvidenceTests(unittest.TestCase):
             port = probe.getsockname()[1]
         original_begin = recorder.Evidence.begin
         original_run = recorder.Evidence.run
+        original_launch = recorder.Evidence.launch
+        server_processes = []
         server_code = ('import http.server; print("server proof", flush=True); '
                        f'http.server.HTTPServer(("127.0.0.1", {port}), http.server.SimpleHTTPRequestHandler).serve_forever()')
 
@@ -190,8 +192,14 @@ class HostEvidenceTests(unittest.TestCase):
                 argv = [sys.executable, '-c', 'print("successful browser-test child")']
             return original_run(evidence, label, argv, **kwargs)
 
+        def launch(evidence, step, *args, **kwargs):
+            result = original_launch(evidence, step, *args, **kwargs)
+            if step['label'] == 'browser-server':
+                server_processes.append(result[0])
+            return result
+
         argv = ['verify-host-evidence.py', '--group', 'browser', '--port', str(port), '--output-dir', str(self.output)]
-        with quiet(), log_fault('write', 'browser-server'), patch.object(recorder.Evidence, 'provenance', lambda evidence: None), patch.object(recorder.Evidence, 'begin', begin), patch.object(recorder.Evidence, 'run', run), patch.object(sys, 'argv', argv):
+        with quiet(), log_fault('write', 'browser-server'), patch.object(recorder.Evidence, 'provenance', lambda evidence: None), patch.object(recorder.Evidence, 'begin', begin), patch.object(recorder.Evidence, 'run', run), patch.object(recorder.Evidence, 'launch', launch), patch.object(sys, 'argv', argv):
             code = recorder.main()
         self.assertNotEqual(code, 0)
         report = json.loads(next(self.output.glob('browser-*/report.json')).read_text(encoding='utf-8'))
@@ -202,8 +210,16 @@ class HostEvidenceTests(unittest.TestCase):
         self.assertTrue(server['stopped_by_recorder'])
         self.assertEqual(server['status'], 'failed')
         self.assertTrue(server['recording_errors'])
+        self.assertEqual(len(server_processes), 1)
+        self.assertIsNotNone(server_processes[0].poll(), 'server child must actually exit')
+        self.assertEqual(server['exit_code'], server_processes[0].returncode)
+        # An immediate bind can fail on Linux TIME_WAIT after a successful HTTP
+        # probe even when the server is dead. Test the lifecycle and listener,
+        # without weakening the recording-failure or child-exit assertions.
         with socket.socket() as probe:
-            probe.bind(('127.0.0.1', port))
+            probe.settimeout(1)
+            self.assertNotEqual(probe.connect_ex(('127.0.0.1', port)), 0,
+                                'terminated server must not accept connections')
 
 
 if __name__ == '__main__':

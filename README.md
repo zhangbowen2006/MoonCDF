@@ -100,6 +100,8 @@ node scripts/serve.mjs
 
 0.1.6 修复取消误差：`summarize`、分块均值和任意轴 sum/mean 先准确累加有限 Float64 的整数位模式，再对和或商作一次舍入，覆盖 `[1e16,1,-1e16]` 等输入。`missing` 现统一表示总排除数，等于 `marked_missing + nonfinite + outside_valid_range`；旧 `PhysicalData.missing` 的标记计数改由 `marked_missing` 取得。对物理结果请用 `physical.summarize()` 保留原因，SDK read/stats/scan 已统一；裸 `summarize(physical.values)` 无法从 None 恢复原因。标准差仍使用缩放中心矩算法。详见 [数值语义及迁移](docs/NUMERIC-SEMANTICS.md)。
 
+`histogram_values` 和 `reduce_physical` 的裸数组输入须为有限的 `Some(value)` 或显式 `None`；未过滤的 `Some(NaN/Infinity)` 会报错。`physical.values` 已完成过滤，但单独传值会丢失排除原因；请优先用 `physical.summarize()` 或文件统计入口。
+
 ## 三个完整场景
 
 运行 `node examples/scenarios.mjs js` 或 `wasm-gc`，生成五个可独立重读的 `.nc` 文件及 `report.json`。示例输入为自写合成数据，不冒充真实观测。

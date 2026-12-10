@@ -8,7 +8,7 @@
 
 | 原发现 | 复验入口 | 预期 | 实测或证据位置 |
 |---|---|---|---|
-| 固定版与当前编译器语法漂移 | `moon fmt --check`、`moon check --target all --deny-warn`、`moon info` 和接口差分 | 两工具链严格通过，公开接口相同；不关闭警告 | 本地两版三目标各109通过；本次Linux CI完成后在VALIDATION.md补录精确链接 |
+| 固定版与当前编译器语法漂移 | `moon fmt --check`、`moon check --target all --deny-warn`、`moon info` 和接口差分 | 两工具链严格通过，公开接口相同；不关闭警告 | 本地两版三目标各109通过；Linux固定版及当前rc2四目标各109通过，实际链接见VALIDATION.md |
 | 浮点合法存储值与CF推导范围混淆 | `python scripts/verify-float-fixtures.py`、`node --test tests/float-validity.test.mjs` | 独立编码7输入；raw保留，显式有效范围对照成立，fill/range/nonfinite计数区分 | [标准依据和控制组](FLOAT-VALIDITY-REVIEW.md)；不将CF筛选误称原数据被修改 |
 | 宿主日志只有作者环境 | `python scripts/verify-host-evidence.py --group runtime` 及 `--group browser` | 精确版本、源码提交、stdout/stderr、退出码进入CI artifact，失败也保留 | GitHub Actions每次作业的host-evidence artifact；发布后的精确运行链接见VALIDATION.md |
 | SDK/Web/ZIP 未含完整 MoonBit core NOTICE | `python scripts/verify-distribution-licenses.py`、`python scripts/test-license-gate.py`、`python scripts/test-local-release.py` | 固定原文 7,992 字节、SHA-256 `a20a618afc132a32e340f567fc2fb4296cfbefda7284422b6085afcd394e478d`，两套编译输出及提取后的真实 ZIP 均保留；缺失/损坏的样例必须失败 | `generated/license-gate-report.json`、`generated/dist/verification.json`；不能只检查源码目录有同名文件 |

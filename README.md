@@ -54,7 +54,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command '$env:MOONBIT_INSTALL_VER
 moon version --all
 ```
 
-0.1.5 另实测兼容 moonc `1.0.0-rc1+3c0520448`，不通过关闭警告来兼容；固定门禁与 current-toolchain 观察任务分别保留版本和输出。SDK正式构建仍使用上面的固定工具链，与随附core许可声明一致。
+0.1.5 本地另实测兼容 moonc `1.0.0-rc1+3c0520448`，Linux CI 的当前版实际为 `1.0.0-rc2+ca74ebe6d`；两者严格门禁均通过，不关闭警告。固定与当前版 CI 分别保留版本和原始输出，详见 [验证记录](docs/VALIDATION.md)。SDK正式构建仍使用上面的固定工具链，与随附core许可声明一致。
 
 ```powershell
 cd D:\CodexProjects\MoonCDF

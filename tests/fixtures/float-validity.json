@@ -1,0 +1,144 @@
+{
+  "basis": [
+    "https://docs.unidata.ucar.edu/netcdf-c/current/attribute_conventions.html",
+    "https://cfconventions.org/Data/cf-conventions/cf-conventions-1.12/cf-conventions.html#missing-data"
+  ],
+  "cases": [
+    {
+      "name": "f4-default",
+      "dtype": "f4",
+      "source": "self-authored synthetic CDF-2 encoded by SciPy netcdf_file, not MoonCDF",
+      "sha256": "9f0ad14f5e1e2265fde53fe802634b046baf423e303993f92e26dfac63f71440",
+      "base64": "Q0RGAgAAAAAAAAAKAAAAAQAAAAF4AAAAAAAAAgAAAAAAAAAAAAAACwAAAAEAAAABdgAAAAAAAAEAAAAAAAAAAAAAAAAAAAAFAAAACAAAAAAAAABUP4AAAH9hseY=",
+      "raw": [
+        1.0,
+        3.0000000054977558e+38
+      ],
+      "fill": null,
+      "explicit_full_range": false,
+      "physical": [
+        1,
+        null
+      ],
+      "outside_valid_range": 1,
+      "nonfinite": 0,
+      "fill_missing": 0
+    },
+    {
+      "name": "f4-default-declared-full-finite",
+      "dtype": "f4",
+      "source": "self-authored synthetic CDF-2 encoded by SciPy netcdf_file, not MoonCDF",
+      "sha256": "19490df914889d24f74f6ce367f21c3794daab176ecf5df2dad06f03572d46c2",
+      "base64": "Q0RGAgAAAAAAAAAKAAAAAQAAAAF4AAAAAAAAAgAAAAAAAAAAAAAACwAAAAEAAAABdgAAAAAAAAEAAAAAAAAADAAAAAEAAAALdmFsaWRfcmFuZ2UAAAAABQAAAAL/f///f3///wAAAAUAAAAIAAAAAAAAAHQ/gAAAf2Gx5g==",
+      "raw": [
+        1.0,
+        3.0000000054977558e+38
+      ],
+      "fill": null,
+      "explicit_full_range": true,
+      "physical": [
+        1,
+        3.0000000054977558e+38
+      ],
+      "outside_valid_range": 0,
+      "nonfinite": 0,
+      "fill_missing": 0
+    },
+    {
+      "name": "f4-positive-fill",
+      "dtype": "f4",
+      "source": "self-authored synthetic CDF-2 encoded by SciPy netcdf_file, not MoonCDF",
+      "sha256": "6fe9876875148e1ee6b7a5a826f9b6ee6c901034d72c9823bf5193df1302c777",
+      "base64": "Q0RGAgAAAAAAAAAKAAAAAQAAAAF4AAAAAAAAAQAAAAAAAAAAAAAACwAAAAEAAAABdgAAAAAAAAEAAAAAAAAADAAAAAEAAAAKX0ZpbGxWYWx1ZQAAAAAABQAAAAFxSfLKAAAABQAAAAQAAAAAAAAAcH9/yZ4=",
+      "raw": [
+        3.3999999521443642e+38
+      ],
+      "fill": 1.0000000150474662e+30,
+      "explicit_full_range": false,
+      "physical": [
+        null
+      ],
+      "outside_valid_range": 1,
+      "nonfinite": 0,
+      "fill_missing": 0
+    },
+    {
+      "name": "f4-positive-fill-declared-full-finite",
+      "dtype": "f4",
+      "source": "self-authored synthetic CDF-2 encoded by SciPy netcdf_file, not MoonCDF",
+      "sha256": "3184f4aec5b2f8e5b26b13f13dadbc457fa738814898ae0655172a6107bd3833",
+      "base64": "Q0RGAgAAAAAAAAAKAAAAAQAAAAF4AAAAAAAAAQAAAAAAAAAAAAAACwAAAAEAAAABdgAAAAAAAAEAAAAAAAAADAAAAAIAAAAKX0ZpbGxWYWx1ZQAAAAAABQAAAAFxSfLKAAAAC3ZhbGlkX3JhbmdlAAAAAAUAAAAC/3///39///8AAAAFAAAABAAAAAAAAACQf3/Jng==",
+      "raw": [
+        3.3999999521443642e+38
+      ],
+      "fill": 1.0000000150474662e+30,
+      "explicit_full_range": true,
+      "physical": [
+        3.3999999521443642e+38
+      ],
+      "outside_valid_range": 0,
+      "nonfinite": 0,
+      "fill_missing": 0
+    },
+    {
+      "name": "f8-subnormal-fill",
+      "dtype": "f8",
+      "source": "self-authored synthetic CDF-2 encoded by SciPy netcdf_file, not MoonCDF",
+      "sha256": "7e5607d61c9a396d39f628aaccbdd186a82f1565000b498b3e7b728a7f935ba8",
+      "base64": "Q0RGAgAAAAAAAAAKAAAAAQAAAAF4AAAAAAAAAQAAAAAAAAAAAAAACwAAAAEAAAABdgAAAAAAAAEAAAAAAAAADAAAAAEAAAAKX0ZpbGxWYWx1ZQAAAAAABgAAAAEAAAAAAAAAAQAAAAYAAAAIAAAAAAAAAHQAAAAAAAAAAA==",
+      "raw": [
+        0.0
+      ],
+      "fill": 5e-324,
+      "explicit_full_range": false,
+      "physical": [
+        null
+      ],
+      "outside_valid_range": 1,
+      "nonfinite": 0,
+      "fill_missing": 0
+    },
+    {
+      "name": "f8-subnormal-fill-declared-full-finite",
+      "dtype": "f8",
+      "source": "self-authored synthetic CDF-2 encoded by SciPy netcdf_file, not MoonCDF",
+      "sha256": "a33ce07519ee7b808eb5fca276e567b196c48e0372e2924308ff3b06e67b960e",
+      "base64": "Q0RGAgAAAAAAAAAKAAAAAQAAAAF4AAAAAAAAAQAAAAAAAAAAAAAACwAAAAEAAAABdgAAAAAAAAEAAAAAAAAADAAAAAIAAAAKX0ZpbGxWYWx1ZQAAAAAABgAAAAEAAAAAAAAAAQAAAAt2YWxpZF9yYW5nZQAAAAAGAAAAAv/v////////f+////////8AAAAGAAAACAAAAAAAAACcAAAAAAAAAAA=",
+      "raw": [
+        0.0
+      ],
+      "fill": 5e-324,
+      "explicit_full_range": true,
+      "physical": [
+        0
+      ],
+      "outside_valid_range": 0,
+      "nonfinite": 0,
+      "fill_missing": 0
+    },
+    {
+      "name": "f4-counters",
+      "dtype": "f4",
+      "source": "self-authored synthetic CDF-2 encoded by SciPy netcdf_file, not MoonCDF",
+      "sha256": "606be037f72b7bb9b5ec75c10de5192775ba44cbfdb3847b0d1687fc4760d84f",
+      "base64": "Q0RGAgAAAAAAAAAKAAAAAQAAAAF4AAAAAAAABAAAAAAAAAAAAAAACwAAAAEAAAABdgAAAAAAAAEAAAAAAAAAAAAAAAAAAAAFAAAAEAAAAAAAAABUP4AAAH9hseZ88AAAf4AAAA==",
+      "raw": [
+        1,
+        3.0000000054977558e+38,
+        9.969209968386869e+36,
+        "Infinity"
+      ],
+      "fill": null,
+      "explicit_full_range": false,
+      "physical": [
+        1,
+        null,
+        null,
+        null
+      ],
+      "outside_valid_range": 1,
+      "nonfinite": 1,
+      "fill_missing": 1
+    }
+  ]
+}

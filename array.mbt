@@ -6,7 +6,7 @@ pub(all) enum Reduction {
   Sum
   Count
   PopulationStddev
-} derive(Eq)
+}
 
 ///|
 pub extend Reduction with Eq::{equal, not_equal}

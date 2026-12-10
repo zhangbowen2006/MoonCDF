@@ -1,5 +1,17 @@
 # 本地验证记录
 
+## 0.1.5 兼容与交付复验（2026-12-10）
+
+本轮保持获批的 NetCDF Classic 读写与处理方向，不扩充无关功能。当前维护源码版本为 0.1.5；公开发布提交、tag、归档校验值和发布后 CI 结果在实际完成后补录于本节。发布归档中的文档冻结于上传时，后续交付事实以 GitHub main 的本文件为准，不将补录文档冒称上传归档的一部分。
+
+已在固定 `moonc 0.10.17+093cb8f9c` 与隔离的 `1.0.0-rc1+3c0520448` 上分别执行格式、全目标严格检查和接口生成；两者 JS/Wasm/Wasm GC 各 109 项通过，生成的接口文件逐字节相同。手写 Eq/Debug 避免不兼容的 derive 语法，没有关闭警告。JSON 仍拒绝重复键、保留原始数字文本并限制 32 层容器嵌套；新增 4 项边界回归。Windows Native 因缺少 C/MSVC 工具链未执行，不能据此算通过。
+
+独立 SciPy 编码的 7 份浮点输入同时经过两个 SDK 后端，核对原始值、物理值、原因计数、统计与源字节不变。原审查中“浮点不能推导范围”的判断与 NUG 明文规则不符，因此保留有标准依据的行为，并增加显式 valid_range 对照；详见 [浮点复核](FLOAT-VALIDITY-REVIEW.md)。`compare-ecosystem.py` 的 `CF_VERSION = '0.1.4'` 固定的是对照包 cf_ocean，并非本项目版本。
+
+0.1.5 下游模板新增浮点存储/CF 对照，本地源码归档的 JS/Wasm/Wasm GC 各 18 项实际通过；历史包仍执行各自适用的旧模板。Node 24.22.3 上宿主 25 项、浏览器 Chromium 15 项、两个后端三场景、64 次反例、12 次大文件边界、148 项外部对照、公开 CCSM 样本 28 项和许可负向 5 项均实际通过。生态同输入对照三个本地目标各 3 类、Node 6 项和两份 CDF-5 独立读回通过。源码归档测试不能冒充发布后的注册表测试。
+
+CI 使用 `scripts/verify-host-evidence.py` 保留真实命令、版本、退出码与完整日志，失败时也上传 artifact；最新工具链有独立兼容作业，发行物仍由固定工具链构建。运行时规模重新按既有脚本统计为 5,554 行，其中 MoonBit 5,041 行；新增显式 trait 实现是双编译器兼容需要，不将行数当作验收条件。后续公开包消费及最终交付链接以本节实际补录为准。
+
 ## 0.1.4 修复复验（2026-12-05）
 
 0.1.4 已实际发布，`moon publish`返回200 OK、退出码0。发布源提交为 [`5d0f7f5a287de459f827fd13ddbb3518b3ed553b`](https://github.com/zhangbowen2006/MoonCDF/commit/5d0f7f5a287de459f827fd13ddbb3518b3ed553b)，[普通推送CI](https://github.com/zhangbowen2006/MoonCDF/actions/runs/47511875887)和[发布后精确注册表CI](https://github.com/zhangbowen2006/MoonCDF/actions/runs/47512220859)均实际success。安装：`moon add zhangbowen2006/mooncdf@0.1.4`。

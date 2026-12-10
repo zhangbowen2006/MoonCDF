@@ -22,6 +22,7 @@ try {
         if ($commandExitCode -ne 0) { throw ('Failed: ' + $executable + ' ' + ($commandArgs -join ' ')) }
     }
     $pythonExecutable = if (Test-Path generated/venv/Scripts/python.exe) { Join-Path $projectRoot 'generated/venv/Scripts/python.exe' } else { 'python' }
+    Invoke-MoonCDFCheck $pythonExecutable @('scripts/test-host-evidence.py')
     Invoke-MoonCDFCheck 'moon' @('fmt','--check')
     Invoke-MoonCDFCheck 'moon' @('check','--target','all','--deny-warn')
     foreach ($target in @('js','wasm','wasm-gc')) {
@@ -29,13 +30,14 @@ try {
     }
     Invoke-MoonCDFCheck 'moon' @('run','cmd/demo')
     Invoke-MoonCDFCheck 'node' @('scripts/build.mjs')
-    Invoke-MoonCDFCheck 'node' @('--test','tests/build.test.mjs','tests/cli.test.mjs','tests/sdk.test.mjs','tests/cf-validity.test.mjs')
+    Invoke-MoonCDFCheck 'node' @('--test','tests/build.test.mjs','tests/cli.test.mjs','tests/sdk.test.mjs','tests/cf-validity.test.mjs','tests/float-validity.test.mjs')
     Invoke-MoonCDFCheck 'node' @('examples/scenarios.mjs','js')
     Invoke-MoonCDFCheck 'node' @('examples/scenarios.mjs','wasm-gc')
     Invoke-MoonCDFCheck 'node' @('tests/falsification.mjs')
     Invoke-MoonCDFCheck $pythonExecutable @('scripts/verify-distribution-licenses.py')
     Invoke-MoonCDFCheck $pythonExecutable @('scripts/test-license-gate.py')
     Invoke-MoonCDFCheck $pythonExecutable @('scripts/verify-external.py')
+    Invoke-MoonCDFCheck $pythonExecutable @('scripts/verify-float-fixtures.py')
     Invoke-MoonCDFCheck $pythonExecutable @('scripts/generate-large-file-tests.py')
     Invoke-MoonCDFCheck 'node' @('--max-old-space-size=2048','tests/large-files.mjs')
     if ($PublicSample) { Invoke-MoonCDFCheck $pythonExecutable @('scripts/verify-public-sample.py') }

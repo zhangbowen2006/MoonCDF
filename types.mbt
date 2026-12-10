@@ -4,14 +4,14 @@ pub(all) suberror CdfError {
   Truncated(String)
   Unsupported(String)
   ResourceLimit(String)
-} derive(Debug)
+}
 
 ///|
 pub(all) enum Format {
   Cdf1
   Cdf2
   Cdf5
-} derive(Eq, Debug)
+}
 
 ///|
 pub(all) enum DataType {
@@ -26,7 +26,7 @@ pub(all) enum DataType {
   UInt32
   Int64
   UInt64
-} derive(Eq, Debug)
+}
 
 ///|
 pub(all) enum Value {
@@ -34,21 +34,21 @@ pub(all) enum Value {
   Unsigned(UInt64)
   Real(Double)
   Character(Byte)
-} derive(Eq, Debug)
+}
 
 ///|
 pub(all) struct Attribute {
   name : String
   data_type : DataType
   values : Array[Value]
-} derive(Debug)
+}
 
 ///|
 pub(all) struct Dimension {
   name : String
   length : Int64
   unlimited : Bool
-} derive(Eq, Debug)
+}
 
 ///|
 pub(all) struct Variable {
@@ -57,7 +57,7 @@ pub(all) struct Variable {
   dimensions : Array[Int32]
   attributes : Array[Attribute]
   values : Array[Value]
-} derive(Debug)
+}
 
 ///|
 pub(all) struct Document {
@@ -65,7 +65,7 @@ pub(all) struct Document {
   dimensions : Array[Dimension]
   attributes : Array[Attribute]
   variables : Array[Variable]
-} derive(Debug)
+}
 
 ///|
 pub(all) struct Limits {
@@ -74,7 +74,7 @@ pub(all) struct Limits {
   result_values : Int32
   rank : Int32
   name_bytes : Int32
-} derive(Debug)
+}
 
 ///|
 pub fn default_limits() -> Limits {

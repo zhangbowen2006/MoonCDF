@@ -548,3 +548,21 @@ test "published default fill bounds agree across physical read scan and packing"
   assert_true(try { ignore(@cdf.pack_physical([Some(-1000.0)], @cdf.Int16, attrs)); false } catch { _ => true })
   assert_eq(@cdf.pack_physical([Some(-997.0),None], @cdf.Int16, attrs), [@cdf.Signed(-997L),@cdf.Signed(-999L)])
 }
+
+// 0.1.5 floating storage and CF validity controls
+///|
+test "published floating raw values survive CF filtering and explicit valid ranges" {
+  let attrs : Array[@cdf.Attribute] = []
+  let doc : @cdf.Document = {format: @cdf.Cdf2, dimensions: [{name: "x", length: 2L, unlimited: false}], attributes: [], variables: [{name: "v", data_type: @cdf.Float32, dimensions: [0], attributes: attrs, values: [@cdf.Real(1.0), @cdf.Real(3.0e38)]}]}
+  let source = @cdf.open_bytes(@cdf.write_bytes(doc))
+  let raw = [@cdf.Real(1.0), @cdf.Real(3.0000000054977558e38)]
+  assert_eq(source.values("v"), raw)
+  let filtered = source.physical_section("v", [0L], [2L])
+  assert_eq(filtered.values, [Some(1.0), None])
+  assert_eq(filtered.missing, 0)
+  assert_eq(filtered.outside_valid_range, 1)
+  attrs.push({name: "valid_range", data_type: @cdf.Float32, values: [@cdf.Real(-3.4028234663852886e38), @cdf.Real(3.4028234663852886e38)]})
+  let explicit = @cdf.open_bytes(@cdf.write_bytes(doc))
+  assert_eq(explicit.physical_section("v", [0L], [2L]).values, [Some(1.0), Some(3.0000000054977558e38)])
+  assert_eq(source.values("v"), raw)
+}

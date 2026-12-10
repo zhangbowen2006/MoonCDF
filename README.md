@@ -2,14 +2,18 @@
 
 MoonBit 实现的 NetCDF Classic 科学数组文件库，提供 CDF-1、CDF-2、CDF-5 读写、区域切片、记录追加和 CF 数值解释。面向在 MoonBit、Node 或浏览器中处理气象网格、测站记录与科研数组的开发者。
 
-当前维护版本 **0.1.4**。源码仓库：[zhangbowen2006/MoonCDF](https://github.com/zhangbowen2006/MoonCDF)。[Mooncakes 模块](https://mooncakes.io/docs/zhangbowen2006/mooncdf@0.1.4) 为 `zhangbowen2006/mooncdf`，精确发布状态与证据见 [验证记录](docs/VALIDATION.md)。十二月报名初审已通过，最终验收仍由组委会评估。
+已有 `cf_ocean@0.1.4` 和 `netcdfjs@4.0.0` 能完成一批 Classic 读取任务，这部分能力与本项目重合。本项目的已验证区别是 MoonBit 原生 CDF-5 精确整数模型及保类型编辑写回工作流，支持在 MoonBit、Node 与浏览器中复用。版本化同输入对照见 [比较说明](docs/ECOSYSTEM-COMPARISON.md)，不宣称生态唯一或比成熟 C/Wasm 库更全面。
+
+当前维护版本 **0.1.5**。源码仓库：[zhangbowen2006/MoonCDF](https://github.com/zhangbowen2006/MoonCDF)。[Mooncakes 模块](https://mooncakes.io/docs/zhangbowen2006/mooncdf@0.1.5) 为 `zhangbowen2006/mooncdf`，精确发布状态与证据见 [验证记录](docs/VALIDATION.md)。十二月报名初审已通过，最终验收仍由组委会评估。
+
+源码包内文档随发布提交冻结；包版本以 `moon.mod` 为准。后续发布状态和验收证据追加在 [main 的验证记录](https://github.com/zhangbowen2006/MoonCDF/blob/main/docs/VALIDATION.md)，不能把历史记录中的旧版本号当成当前包版本。
 
 ## 安装 MoonBit 库
 
 在使用该库的另一个 MoonBit 工程中执行：
 
 ```powershell
-moon add zhangbowen2006/mooncdf@0.1.4
+moon add zhangbowen2006/mooncdf@0.1.5
 ```
 
 在消费者的 `moon.pkg` 中添加测试依赖：
@@ -32,6 +36,25 @@ Mooncakes 包提供 MoonBit 库和 `cmd/demo` 示例。JS SDK、CLI 与浏览器
 ## 运行
 
 开发环境：MoonBit CLI `0.1.20261021` / moonc `0.10.17+093cb8f9c`、Node `24`。运行核心和工作台无需 Python 或 NetCDF-C；Python 只用于独立验证。
+
+可复验的固定工具链安装方式（Linux/macOS）：
+
+```sh
+curl -fsSL https://cli.moonbitlang.com/install/unix.sh -o /tmp/install-mooncdf.sh
+bash /tmp/install-mooncdf.sh '0.10.17+093cb8f9c'
+moon version --all
+```
+
+Windows 的[官方安装脚本](https://cli.moonbitlang.com/install/powershell.ps1)使用 `MOONBIT_INSTALL_VERSION` 指定版本：
+
+```powershell
+New-Item -ItemType Directory -Force generated | Out-Null
+Invoke-WebRequest https://cli.moonbitlang.com/install/powershell.ps1 -OutFile generated/install-mooncdf.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -Command '$env:MOONBIT_INSTALL_VERSION="0.10.17+093cb8f9c"; & ./generated/install-mooncdf.ps1'
+moon version --all
+```
+
+0.1.5 另实测兼容 moonc `1.0.0-rc1+3c0520448`，不通过关闭警告来兼容；固定门禁与 current-toolchain 观察任务分别保留版本和输出。SDK正式构建仍使用上面的固定工具链，与随附core许可声明一致。
 
 ```powershell
 cd D:\CodexProjects\MoonCDF
@@ -70,6 +93,8 @@ node scripts/serve.mjs
 “流式记录数推断”仅指识别 CDF 文件中的流式记录数标记并在完整文件上推断记录数量；输入文件仍整体驻内存，并未承诺内存流式 I/O。
 
 0.1.4 修正 [CF 有效范围解释](docs/CF-VALIDITY.md)：互斥范围属性报错；未指定范围时从填充值推导存储域有效范围，物理读取、扫描、统计、逆向打包与整数标志一致。signed/unsigned byte 无显式 `_FillValue` 时全部位模式均可表示数据；写入 byte 物理缺失值须声明 `_FillValue`。浮点推导采用朝有效侧首个相邻存储值距离的两倍；非有限填充值不推导有限边界。
+
+浮点可被CDF存储不等于它在缺省CF范围内有效。要保留全部存储值，可使用原始读取；已知完整有效域时，应在文件中明确声明相应 `valid_min` / `valid_max` / `valid_range`。`outside_valid_range`、`nonfinite`和显式缺失标记的计数语义见[报告输入的对照](docs/FLOAT-VALIDITY-REVIEW.md)。
 
 ## 三个完整场景
 

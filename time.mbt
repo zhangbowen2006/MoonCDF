@@ -6,7 +6,7 @@ pub(all) enum Calendar {
   NoLeap
   AllLeap
   Days360
-} derive(Eq)
+}
 
 ///|
 pub extend Calendar with Eq::{equal, not_equal}
@@ -20,7 +20,7 @@ pub(all) struct CivilTime {
   minute : Int32
   second : Int32
   microsecond : Int32
-} derive(Eq)
+}
 
 ///|
 pub extend CivilTime with Eq::{equal, not_equal}

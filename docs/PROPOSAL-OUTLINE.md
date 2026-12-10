@@ -2,14 +2,14 @@
 
 这是事实材料，不是正式申报书。请先核对十二月表单与组委会答复，不把本文件当作报名成功证明。
 
-- 名称 MoonCDF；初审阶段已发布基线 0.1.2，验收维护版 0.1.3。张博文 / zhangbowen2006、个人参赛；用户提供的组委会通知已确认十二月初审通过。本文件是事实与空白提纲，不替代实际获批正文。
+- 名称 MoonCDF；初审阶段已发布基线 0.1.2，当前维护源码版 0.1.5。张博文 / zhangbowen2006、个人参赛；用户提供的组委会通知已确认十二月初审通过。本文件是事实与空白提纲，不替代实际获批正文。发布状态与精确提交见 VALIDATION.md。
 - 独立 NetCDF Classic 文件与科学数组库，主要实现为 MoonBit，附 JS/Wasm GC SDK、CLI、工作台。
 - 功能、三个完整场景、真实期望值见 README；验证命令、版本与结果见 VALIDATION.md。
 - 标准和成熟生态已存在类似科学数据能力。本项目贡献为 MoonBit 可嵌入实现及验证工作流，不宣称独家发明或整个生态绝无同类。
 - 明确比较 cf_ocean@0.1.4 已有 CDF-1/2/CF/切片，与本项目 CDF-5 精确类型及保类型写回的实测差异。比较结果、版本和未验证项见 ECOSYSTEM-COMPARISON.md，不隐去已发现同类。
-- 未支持范围、内存边界及公开样本的元数据问题须披露。Linux Native 已通过实际 CI；Windows Native 未运行，不能由此声称所有平台均已验证。
+- 未支持范围、内存边界及公开样本的元数据问题须披露。历史0.1.4的Linux Native已通过实际CI，0.1.5以本次CI结果为准；Windows Native未运行，不能由此声称所有平台均已验证。
 - Apache-2.0，依赖和旧项目关系见 PROVENANCE.md、NOTICE。
-- 真实 GitHub 仓库：[zhangbowen2006/MoonCDF](https://github.com/zhangbowen2006/MoonCDF)；已发布 [Mooncakes 0.1.2](https://mooncakes.io/docs/zhangbowen2006/mooncdf@0.1.2)，安装命令 `moon add zhangbowen2006/mooncdf@0.1.2`。发布与注册表消费证据见 VALIDATION.md，不等于已报名或验收。
+- 真实 GitHub 仓库：[zhangbowen2006/MoonCDF](https://github.com/zhangbowen2006/MoonCDF)；当前版本安装入口 `moon add zhangbowen2006/mooncdf@0.1.5`。使用前按 VALIDATION.md 核实该版实际发布与注册表消费证据，不能把源码版本号当作已发布或验收证明。
 - 提交数量以 `git log --oneline` 为准；规模以 `python scripts/source-metrics.py` 为准，不把测试、生成文件和依赖计作自写运行时。
 
 一页 Markdown 空白提纲：

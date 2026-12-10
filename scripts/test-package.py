@@ -128,10 +128,13 @@ try:
     template = (ROOT / 'tests/package-consumer.mbt').read_text(encoding='utf-8')
     # Keep historical-package checks meaningful without applying newly fixed
     # 0.1.4 behavior assertions to immutable older releases.
+    if release_numbers < (0, 1, 5):
+        template = template.split('// 0.1.5 floating storage and CF validity controls', 1)[0]
     if release_numbers < (0, 1, 4):
         template = template.split('// 0.1.4 CF validity regressions', 1)[0]
     test_count = len(re.findall(r'^test\s+"', template, re.M))
-    assert test_count == (17 if release_numbers >= (0, 1, 4) else 15), 'review changed test inventory before accepting new counts'
+    expected_count = 18 if release_numbers >= (0, 1, 5) else 17 if release_numbers >= (0, 1, 4) else 15
+    assert test_count == expected_count, 'review changed test inventory before accepting new counts'
     (consumer / 'consumer_test.mbt').write_text(template, encoding='utf-8')
     targets = ['js', 'wasm', 'wasm-gc'] + (['native'] if sys.platform == 'linux' else [])
     checks = []

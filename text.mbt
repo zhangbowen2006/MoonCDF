@@ -2,7 +2,7 @@
 pub(all) enum TextEncoding {
   Utf8
   Latin1
-} derive(Eq)
+}
 
 ///|
 pub extend TextEncoding with Eq::{equal, not_equal}

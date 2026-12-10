@@ -454,11 +454,7 @@ pub fn run_json(text : String) -> String {
   if text.length() > 100663296 {
     return "{\"ok\":false,\"error\":{\"code\":\"LIMIT\",\"message\":\"request exceeds 96 MiB\"}}"
   }
-  let value = @json.parse(
-    text,
-    max_nesting_depth=32,
-    reject_duplicate_keys=true,
-  ) catch {
+  let value = parse_request_json(text) catch {
     _ =>
       return "{\"ok\":false,\"error\":{\"code\":\"INVALID_JSON\",\"message\":\"malformed, duplicate-key or deeply nested JSON\"}}"
   }

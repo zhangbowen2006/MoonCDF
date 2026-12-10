@@ -58,16 +58,18 @@ pub(all) suberror CdfError {
   Truncated(String)
   Unsupported(String)
   ResourceLimit(String)
-} derive(@debug.Debug)
+}
 pub fn CdfError::to_repr(Self) -> @debug.Repr
+pub impl @debug.Debug for CdfError
 
 // Types and methods
 pub(all) struct Attribute {
   name : String
   data_type : DataType
   values : Array[Value]
-} derive(@debug.Debug)
+}
 pub fn Attribute::to_repr(Self) -> @debug.Repr
+pub impl @debug.Debug for Attribute
 
 pub(all) struct AxisSelection {
   dimension : String
@@ -83,9 +85,10 @@ pub(all) enum Calendar {
   NoLeap
   AllLeap
   Days360
-} derive(Eq)
+}
 pub fn Calendar::equal(Self, Self) -> Bool
 pub fn Calendar::not_equal(Self, Self) -> Bool
+pub impl Eq for Calendar
 
 pub(all) struct CivilTime {
   year : Int32
@@ -95,10 +98,11 @@ pub(all) struct CivilTime {
   minute : Int32
   second : Int32
   microsecond : Int32
-} derive(Eq)
+}
 pub fn CivilTime::equal(Self, Self) -> Bool
 pub fn CivilTime::format(Self) -> String
 pub fn CivilTime::not_equal(Self, Self) -> Bool
+pub impl Eq for CivilTime
 
 pub struct DataBlock {
   data_type : DataType
@@ -118,12 +122,14 @@ pub(all) enum DataType {
   UInt32
   Int64
   UInt64
-} derive(Eq, @debug.Debug)
+}
 pub fn DataType::equal(Self, Self) -> Bool
 pub fn DataType::fill_value(Self) -> Value
 pub fn DataType::not_equal(Self, Self) -> Bool
 pub fn DataType::to_repr(Self) -> @debug.Repr
 pub fn DataType::width(Self) -> Int32
+pub impl Eq for DataType
+pub impl @debug.Debug for DataType
 
 pub struct Dataset {
   format : Format
@@ -164,18 +170,21 @@ pub(all) struct Dimension {
   name : String
   length : Int64
   unlimited : Bool
-} derive(Eq, @debug.Debug)
+}
 pub fn Dimension::equal(Self, Self) -> Bool
 pub fn Dimension::not_equal(Self, Self) -> Bool
 pub fn Dimension::to_repr(Self) -> @debug.Repr
+pub impl Eq for Dimension
+pub impl @debug.Debug for Dimension
 
 pub(all) struct Document {
   format : Format
   dimensions : Array[Dimension]
   attributes : Array[Attribute]
   variables : Array[Variable]
-} derive(@debug.Debug)
+}
 pub fn Document::to_repr(Self) -> @debug.Repr
+pub impl @debug.Debug for Document
 
 pub struct FlagData {
   shape : Array[Int64]
@@ -187,10 +196,12 @@ pub(all) enum Format {
   Cdf1
   Cdf2
   Cdf5
-} derive(Eq, @debug.Debug)
+}
 pub fn Format::equal(Self, Self) -> Bool
 pub fn Format::not_equal(Self, Self) -> Bool
 pub fn Format::to_repr(Self) -> @debug.Repr
+pub impl Eq for Format
+pub impl @debug.Debug for Format
 
 pub struct Histogram {
   edges : Array[Double]
@@ -207,8 +218,9 @@ pub(all) struct Limits {
   result_values : Int32
   rank : Int32
   name_bytes : Int32
-} derive(@debug.Debug)
+}
 pub fn Limits::to_repr(Self) -> @debug.Repr
+pub impl @debug.Debug for Limits
 
 pub struct NumericSummary {
   count : Int32
@@ -247,9 +259,10 @@ pub(all) enum Reduction {
   Sum
   Count
   PopulationStddev
-} derive(Eq)
+}
 pub fn Reduction::equal(Self, Self) -> Bool
 pub fn Reduction::not_equal(Self, Self) -> Bool
+pub impl Eq for Reduction
 
 pub struct TextData {
   shape : Array[Int64]
@@ -260,9 +273,10 @@ pub struct TextData {
 pub(all) enum TextEncoding {
   Utf8
   Latin1
-} derive(Eq)
+}
 pub fn TextEncoding::equal(Self, Self) -> Bool
 pub fn TextEncoding::not_equal(Self, Self) -> Bool
+pub impl Eq for TextEncoding
 
 pub struct TilePlan {
   variable : String
@@ -286,10 +300,12 @@ pub(all) enum Value {
   Unsigned(UInt64)
   Real(Double)
   Character(Byte)
-} derive(Eq, @debug.Debug)
+}
 pub fn Value::equal(Self, Self) -> Bool
 pub fn Value::not_equal(Self, Self) -> Bool
 pub fn Value::to_repr(Self) -> @debug.Repr
+pub impl Eq for Value
+pub impl @debug.Debug for Value
 
 pub(all) struct Variable {
   name : String
@@ -297,8 +313,9 @@ pub(all) struct Variable {
   dimensions : Array[Int32]
   attributes : Array[Attribute]
   values : Array[Value]
-} derive(@debug.Debug)
+}
 pub fn Variable::to_repr(Self) -> @debug.Repr
+pub impl @debug.Debug for Variable
 
 pub struct VariableInfo {
   name : String

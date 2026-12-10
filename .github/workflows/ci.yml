@@ -13,57 +13,62 @@ jobs:
       - uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.13'
+      - name: Initialize verification evidence
+        run: python scripts/verify-host-evidence.py --group identity
       - name: Install pinned MoonBit toolchain
         run: |
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh -o /tmp/install-mooncdf.sh
           bash /tmp/install-mooncdf.sh '0.10.17+093cb8f9c'
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
       - name: Check and execute MoonBit
-        run: |
-          moon version --all
-          moon update
-          moon fmt --check
-          moon check --target all --deny-warn
-          moon test --target all --deny-warn
-          moon run cmd/demo
-          moon info
-          git diff --exit-code -- '*.mbti'
+        run: python scripts/verify-host-evidence.py --group moon
       - name: Runtime examples and host interfaces
-        run: |
-          node scripts/build.mjs
-          node --test tests/*.test.mjs
-          node examples/scenarios.mjs js
-          node examples/scenarios.mjs wasm-gc
-          node tests/falsification.mjs
-          python scripts/verify-distribution-licenses.py
-          python scripts/test-license-gate.py
+        run: python scripts/verify-host-evidence.py --group runtime
       - name: Independent format and numerical references
-        run: |
-          python -m pip install -r requirements-dev.txt
-          python scripts/generate-reference-tests.py
-          moon fmt
-          git diff --exit-code -- reference_wbtest.mbt
-          python scripts/verify-external.py
-          python scripts/source-metrics.py
-          python scripts/generate-large-file-tests.py
-          node --max-old-space-size=2048 tests/large-files.mjs
-          moon package
-          python scripts/test-package.py
-          python scripts/compare-ecosystem.py
+        run: python scripts/verify-host-evidence.py --group references
       - name: Verify the actual self-contained distribution
-        run: |
-          node scripts/build.mjs
-          python scripts/build-local-release.py
-          python scripts/test-local-release.py
+        run: python scripts/verify-host-evidence.py --group distribution
       - name: Verify the exact published package (manual post-publication run)
         if: github.event_name == 'workflow_dispatch'
-        run: |
-          python scripts/test-package.py --registry
-          python scripts/compare-ecosystem.py --registry
+        run: python scripts/verify-host-evidence.py --group registry
       - name: Browser integration
-        run: |
-          python -m playwright install --with-deps chromium
-          node scripts/serve.mjs > generated/browser-server.log 2>&1 &
-          python tests/browser.py
+        run: python scripts/verify-host-evidence.py --group browser --install-browser --port 8787
+      - name: Upload verification evidence
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: host-evidence-${{ github.job }}-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: generated/host-evidence/
+          if-no-files-found: error
+          retention-days: 30
       # Public CCSM download is optional, outside the deterministic CI gate.
       # Reproduce with: python scripts/verify-public-sample.py
+  current-toolchain:
+    # Compatibility signal only; the distribution remains built by verify's pin.
+    continue-on-error: true
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Initialize current-toolchain evidence
+        run: python scripts/verify-host-evidence.py --group identity
+      - name: Install current MoonBit toolchain
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh -o /tmp/install-mooncdf-current.sh
+          bash /tmp/install-mooncdf-current.sh
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - name: Check current MoonBit source compatibility
+        run: python scripts/verify-host-evidence.py --group moon
+      - name: Upload current-toolchain compatibility evidence
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: host-evidence-${{ github.job }}-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: generated/host-evidence/
+          if-no-files-found: error
+          retention-days: 30

@@ -139,7 +139,7 @@ python scripts/test-package.py --registry
 
 大文件为 NetCDF-C 生成的独立合成输入，验证 20 MiB 级、精确 64 MiB、超限 4 字节及跨块/末尾值；没有据此声称测得峰值内存或流式处理。注册表命令安装当前清单的精确版本，不使用本地源码覆盖。固定第三方 core NOTICE 随源码、SDK、工作台及自包含 ZIP 保留，并按 SHA-256 验证。
 
-Windows Native 的历史0.1.5已在干净的 Windows Server 2025 / MSVC CI 中实际运行，[原始CI及artifact](https://github.com/zhangbowen2006/MoonCDF/actions/runs/48526081220)保留；0.1.6具体覆盖以本轮[验证记录](docs/VALIDATION.md)为准。在已安装Visual Studio C++工具、Windows SDK及PowerShell 7的Windows环境复跑：`pwsh -NoProfile -File scripts/verify-windows-native.ps1 -Registry`。脚本只在当前进程导入编译环境，不输出完整环境变量。
+0.1.6已在干净的 Windows Server 2025 / MSVC CI 中实际运行，固定及当前工具链Native默认/Release各118项、公开包四目标各25项通过，[原始CI及artifact](https://github.com/zhangbowen2006/MoonCDF/actions/runs/48590890226)和完整[验证记录](docs/VALIDATION.md)可查。在已安装Visual Studio C++工具、Windows SDK及PowerShell 7的Windows环境复跑：`pwsh -NoProfile -File scripts/verify-windows-native.ps1 -Registry`。脚本只在当前进程导入编译环境，不输出完整环境变量。
 
 - 单文件 64 MiB；秩 16；名称最多 256 个 UTF-8 字节；头部条目总数 4,096、属性值合计 1,000,000。
 - 单次结果及完整重写的变量值合计最多 1,000,000。分块扫描可超过此值，但仍受文件大小和 65,536 个分块限制。文件本身仍整体驻内存。

@@ -8,7 +8,7 @@
 
 | 原发现 | 复验入口 | 预期 | 实测或证据位置 |
 |---|---|---|---|
-| 公开0.1.5取消误差与排除原因不一致 | 原四项测试、256组独立有理数位模式、公共下游及SDK | mean=1/3、sum=1，NaN计数后排除；read/stats/scan总missing及三个原因一致；写入拒绝规则不变 | 0.1.5四失败已实际复现；0.1.6本地unit118、Node29和包消费者各25通过，公开交付以VALIDATION.md补录为准 |
+| 公开0.1.5取消误差与排除原因不一致 | 原四项测试、256组独立有理数位模式、公共下游及SDK | mean=1/3、sum=1，NaN计数后排除；read/stats/scan总missing及三个原因一致；写入拒绝规则不变 | 0.1.5四失败实际复现；公开0.1.6原4项全过；Linux四目标118、Windows Native默认/Release118、两平台四目标包消费者25及Node29通过，精确交付见VALIDATION.md |
 | Windows Native此前缺真实运行证据 | `pwsh -File scripts/verify-windows-native.ps1 -Registry` | 固定及当前工具链真实Native默认/Release测试与公开包消费；不得只执行另外三个目标 | [Windows CI](https://github.com/zhangbowen2006/MoonCDF/actions/runs/48526081220)：两版两模式各109，公开0.1.5四目标各18；原始artifact已核对，本机未安装MSVC |
 | 固定版与当前编译器语法漂移 | `moon fmt --check`、`moon check --target all --deny-warn`、`moon info` 和接口差分 | 两工具链严格通过，公开接口相同；不关闭警告 | 本地两版三目标各109通过；Linux固定版及当前rc2四目标各109通过，实际链接见VALIDATION.md |
 | 浮点合法存储值与CF推导范围混淆 | `python scripts/verify-float-fixtures.py`、`node --test tests/float-validity.test.mjs` | 独立编码7输入；raw保留，显式有效范围对照成立，fill/range/nonfinite计数区分 | [标准依据和控制组](FLOAT-VALIDITY-REVIEW.md)；不将CF筛选误称原数据被修改 |

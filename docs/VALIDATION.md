@@ -2,6 +2,12 @@
 
 ## 0.1.6 数值与计数修复（2026-12-11）
 
+0.1.6 已实际发布：`moon publish`返回 `200 OK`、退出码0。实际发布源提交为 [`a5e4039a77ab3010ea6f5696ff2708050149bcdb`](https://github.com/zhangbowen2006/MoonCDF/commit/a5e4039a77ab3010ea6f5696ff2708050149bcdb)，[v0.1.6注解tag](https://github.com/zhangbowen2006/MoonCDF/tree/v0.1.6)指向同一提交，tag对象为 `2e58a1cbdb097b2e114781c1b2528df4c1d33635`。安装：`moon add zhangbowen2006/mooncdf@0.1.6`。旧0.1.5及其tag不变。
+
+实际公开归档71文件，SHA-256 `5f858d55d4e8c3311fa007cd9ec12d1f07d54032af79d27294a384e675ed8d57`。本机直接下载与注册表checksum、安装清单、当前运行时代码一致，版本未撤回、无本地覆盖，三个目标各25项通过；首次下载超时后第二次成功，真实尝试保留。原四项失败用同一份未改测试文件在公开0.1.6的JS/Wasm/Wasm GC各4/4通过，对照公开0.1.5原4/4失败。发布后同输入生态比较亦通过，CF竞品仍为hrwqe/cf_ocean@0.1.4。
+
+[发布前Linux复验](https://github.com/zhangbowen2006/MoonCDF/actions/runs/48590239066)、[发布后Linux注册表复验](https://github.com/zhangbowen2006/MoonCDF/actions/runs/48590879557)、[发布后Windows注册表复验](https://github.com/zhangbowen2006/MoonCDF/actions/runs/48590890226)均实际成功，包括两个平台的固定及当前工具链各作业真实success。Linux四目标各118项，宿主29项、浏览器15项、日志故障回归10项通过；Windows Native默认/Release各118项，两个demo输出正确。两平台公开注册表消费者四目标各25项，均包括原四项失败及256组精确有理数向量，71文件和公开SHA一致、无本地覆盖且未撤回。原始stdout/stderr及身份来自各CI自己的artifact，未将本机结果代入远端结果。
+
 首轮[Linux源码CI](https://github.com/zhangbowen2006/MoonCDF/actions/runs/48589336229)的固定版在日志故障回归末尾用立即bind检查端口时触发TIME_WAIT误判；当次失败保留，未发布。测试改为同时核对真实子进程退出码和连接拒绝，原有日志故障/组失败断言均保留。本地10项重新通过后再推送复验。oracle文本按仓库LF规范写入，修正文档中的平台换行SHA差异，数值预期与已推送Git blob均未变。
 
 先在精确公开0.1.5、没有工作区覆盖的下游，实际复现四项失败，原始日志在 `generated/maintenance-016/baseline.*`：取消误差mean/sum错误、NaN直接汇总抛错、physical与scan的missing不一致。公开原测试文件 `tests/numeric-original-cases.mbt` 的SHA-256为 `4bebe0b1d27b521a38f90298ac53d380994561463a460062135bf8d73f6f8bda`，0.1.6包消费者原样复跑这四项，不改正确预期。核实本机main与远端一致，不存在外部报告中的f9a53cf分叉；没有reset、删分支或强推。
@@ -10,7 +16,7 @@
 
 本地固定工具链严格检查及JS/Wasm/Wasm GC各118项通过；Node29项通过，含两个后端各256组Python Fraction独立预期，覆盖25种最终sum溢出、强取消、排列、次正规、halfway、负零及分组隔离。Python oracle默认只读重算，fixture SHA-256为 `b203dc41abb215e70aab4960de6aa18a437e25d29dfb37aab3f1b3cd8cb676a7`；本地源码归档下游三个目标各25项通过，含原四项失败和整组256向量的公共API复验。旧0.1.5消费者仍按原18项断言通过，不能把旧包改测成新语义。
 
-本地补充复验：148项外部对照、7个独立浮点文件、64次反例、12次大文件、15项浏览器、许可材料及5项许可负向检查均通过。一次并行证据采集遇到共享日志索引的Windows文件锁，未计作通过；改用独立证据目录重跑浏览器15项通过，原失败记录保留。其余干净跨平台CI、发布、tag和公开归档证据在实际完成后于本节补录；上述本地候选通过不冒充注册表0.1.6已发布。历史不可变包及tag保留，后续发布事实以GitHub main记录为准；不改申报书。
+本地补充复验：148项外部对照、7个独立浮点文件、64次反例、12次大文件、公开CCSM28项、15项浏览器、许可材料及5项许可负向检查均通过。一次并行证据采集遇到共享日志索引的Windows文件锁，未计作通过；改用独立证据目录重跑浏览器15项通过，原失败记录保留。发布源a5e4039的本地自包含ZIP实际提取、校验163文件、执行两个SDK后端及许可通过，SHA-256 `59fe8d62c286102205ed106de53dee0b7f3a91cc7b356a1d961352677a55bc6d`；它不是Mooncakes源码ZIP。历史不可变包及tag保留，后续文档补录不改变库实现或上传归档，发布事实以GitHub main记录为准；不改申报书。
 
 ## Windows Native 补验（2026-12-10，公开包0.1.5）
 

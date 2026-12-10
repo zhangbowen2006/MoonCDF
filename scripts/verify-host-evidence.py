@@ -284,6 +284,7 @@ def commands(group):
             ('reference-diff', ['git', 'diff', '--exit-code', '--', 'reference_wbtest.mbt']),
             ('external-references', [python, 'scripts/verify-external.py']),
             ('independent-float-fixtures', [python, 'scripts/verify-float-fixtures.py']),
+            ('independent-numeric-oracle', [python, 'scripts/verify-numeric-oracle.py']),
             ('source-metrics', [python, 'scripts/source-metrics.py']),
             ('large-file-generation', [python, 'scripts/generate-large-file-tests.py']),
             ('large-file-tests', ['node', '--max-old-space-size=2048', 'tests/large-files.mjs']),

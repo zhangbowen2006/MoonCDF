@@ -2,9 +2,11 @@
 
 MoonBit 实现的 NetCDF Classic 科学数组文件库，提供 CDF-1、CDF-2、CDF-5 读写、区域切片、记录追加和 CF 数值解释。面向在 MoonBit、Node 或浏览器中处理气象网格、测站记录与科研数组的开发者。
 
+缺省有效范围按 NUG 从填充值推导；若业务要求该范围之外的存储值有效，请明确声明相应 `valid_*` 属性，或使用原始读取。
+
 已有 `cf_ocean@0.1.4` 和 `netcdfjs@4.0.0` 能完成一批 Classic 读取任务，这部分能力与本项目重合。本项目的已验证区别是 MoonBit 原生 CDF-5 精确整数模型及保类型编辑写回工作流，支持在 MoonBit、Node 与浏览器中复用。版本化同输入对照见 [比较说明](docs/ECOSYSTEM-COMPARISON.md)，不宣称生态唯一或比成熟 C/Wasm 库更全面。
 
-当前维护版本 **0.1.5**。源码仓库：[zhangbowen2006/MoonCDF](https://github.com/zhangbowen2006/MoonCDF)。[Mooncakes 模块](https://mooncakes.io/docs/zhangbowen2006/mooncdf@0.1.5) 为 `zhangbowen2006/mooncdf`，精确发布状态与证据见 [验证记录](docs/VALIDATION.md)。十二月报名初审已通过，最终验收仍由组委会评估。
+当前维护版本 **0.1.6**。源码仓库：[zhangbowen2006/MoonCDF](https://github.com/zhangbowen2006/MoonCDF)。[Mooncakes 模块](https://mooncakes.io/docs/zhangbowen2006/mooncdf@0.1.6) 为 `zhangbowen2006/mooncdf`，精确发布状态与证据见 [验证记录](docs/VALIDATION.md)。十二月报名初审已通过，最终验收仍由组委会评估。
 
 源码包内文档随发布提交冻结；包版本以 `moon.mod` 为准。后续发布状态和验收证据追加在 [main 的验证记录](https://github.com/zhangbowen2006/MoonCDF/blob/main/docs/VALIDATION.md)，不能把历史记录中的旧版本号当成当前包版本。
 
@@ -13,7 +15,7 @@ MoonBit 实现的 NetCDF Classic 科学数组文件库，提供 CDF-1、CDF-2、
 在使用该库的另一个 MoonBit 工程中执行：
 
 ```powershell
-moon add zhangbowen2006/mooncdf@0.1.5
+moon add zhangbowen2006/mooncdf@0.1.6
 ```
 
 在消费者的 `moon.pkg` 中添加测试依赖：
@@ -54,7 +56,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command '$env:MOONBIT_INSTALL_VER
 moon version --all
 ```
 
-0.1.5 本地另实测兼容 moonc `1.0.0-rc1+3c0520448`，Linux CI 的当前版实际为 `1.0.0-rc2+ca74ebe6d`；两者严格门禁均通过，不关闭警告。固定与当前版 CI 分别保留版本和原始输出，详见 [验证记录](docs/VALIDATION.md)。SDK正式构建仍使用上面的固定工具链，与随附core许可声明一致。
+固定与当前版工具链分别验证，不关闭警告；各版本实际门禁、工具链号和原始输出见 [验证记录](docs/VALIDATION.md)。SDK正式构建使用上面的固定工具链，与随附core许可声明一致。
 
 ```powershell
 cd D:\CodexProjects\MoonCDF
@@ -96,6 +98,8 @@ node scripts/serve.mjs
 
 浮点可被CDF存储不等于它在缺省CF范围内有效。要保留全部存储值，可使用原始读取；已知完整有效域时，应在文件中明确声明相应 `valid_min` / `valid_max` / `valid_range`。`outside_valid_range`、`nonfinite`和显式缺失标记的计数语义见[报告输入的对照](docs/FLOAT-VALIDITY-REVIEW.md)。
 
+0.1.6 修复取消误差：`summarize`、分块均值和任意轴 sum/mean 先准确累加有限 Float64 的整数位模式，再对和或商作一次舍入，覆盖 `[1e16,1,-1e16]` 等输入。`missing` 现统一表示总排除数，等于 `marked_missing + nonfinite + outside_valid_range`；旧 `PhysicalData.missing` 的标记计数改由 `marked_missing` 取得。对物理结果请用 `physical.summarize()` 保留原因，SDK read/stats/scan 已统一；裸 `summarize(physical.values)` 无法从 None 恢复原因。标准差仍使用缩放中心矩算法。详见 [数值语义及迁移](docs/NUMERIC-SEMANTICS.md)。
+
 ## 三个完整场景
 
 运行 `node examples/scenarios.mjs js` 或 `wasm-gc`，生成五个可独立重读的 `.nc` 文件及 `report.json`。示例输入为自写合成数据，不冒充真实观测。
@@ -135,7 +139,7 @@ python scripts/test-package.py --registry
 
 大文件为 NetCDF-C 生成的独立合成输入，验证 20 MiB 级、精确 64 MiB、超限 4 字节及跨块/末尾值；没有据此声称测得峰值内存或流式处理。注册表命令安装当前清单的精确版本，不使用本地源码覆盖。固定第三方 core NOTICE 随源码、SDK、工作台及自包含 ZIP 保留，并按 SHA-256 验证。
 
-Windows Native 已在干净的 Windows Server 2025 / MSVC CI 中实际运行，固定与当前工具链的默认/Release 各109项通过，公开0.1.5包的Native消费者18项通过。[原始CI及artifact](https://github.com/zhangbowen2006/MoonCDF/actions/runs/48526081220)。在已安装Visual Studio C++工具、Windows SDK及PowerShell 7的Windows环境复跑：`pwsh -NoProfile -File scripts/verify-windows-native.ps1 -Registry`。脚本只在当前进程导入编译环境，不输出完整环境变量。
+Windows Native 的历史0.1.5已在干净的 Windows Server 2025 / MSVC CI 中实际运行，[原始CI及artifact](https://github.com/zhangbowen2006/MoonCDF/actions/runs/48526081220)保留；0.1.6具体覆盖以本轮[验证记录](docs/VALIDATION.md)为准。在已安装Visual Studio C++工具、Windows SDK及PowerShell 7的Windows环境复跑：`pwsh -NoProfile -File scripts/verify-windows-native.ps1 -Registry`。脚本只在当前进程导入编译环境，不输出完整环境变量。
 
 - 单文件 64 MiB；秩 16；名称最多 256 个 UTF-8 字节；头部条目总数 4,096、属性值合计 1,000,000。
 - 单次结果及完整重写的变量值合计最多 1,000,000。分块扫描可超过此值，但仍受文件大小和 65,536 个分块限制。文件本身仍整体驻内存。

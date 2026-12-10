@@ -3,7 +3,7 @@ import {readFile,open,stat} from 'node:fs/promises';
 import path from 'node:path';
 import {createMoonCDF,MoonCDFError} from './client.mjs';
 
-const help=`MoonCDF 0.1.5 — local NetCDF Classic operations
+const help=`MoonCDF 0.1.6 — local NetCDF Classic operations
   inspect INPUT.nc
   read INPUT.nc VARIABLE [--section slice.json] [--physical]
   stats INPUT.nc VARIABLE [--section slice.json]

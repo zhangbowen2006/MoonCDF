@@ -26,6 +26,9 @@ function decode(encoded) {
 function serialize(request) {
   try {
     const text=JSON.stringify(request,function(key,value){
+      // JSON.stringify normally erases the sign of -0. Keep its finite value
+      // through an explicit token understood by the MoonBit numeric boundary.
+      if(Object.is(value,-0)) return '-0';
       if(typeof value==='number' && !Number.isFinite(value)) {
         throw new MoonCDFError('INVALID','Nonfinite numbers require explicit raw strings; use null for intentional missing values');
       }

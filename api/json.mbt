@@ -130,6 +130,7 @@ fn real(value : Json, nonfinite~ : Bool = false) -> Double raise @cdf.CdfError {
     String("NaN") if nonfinite => @double.not_a_number
     String("Infinity") if nonfinite => @double.infinity
     String("-Infinity") if nonfinite => @double.neg_infinity
+    String("-0") => 0x8000000000000000UL.reinterpret_as_double()
     _ => raise @cdf.Invalid("expected numeric JSON value")
   }
 }
@@ -229,8 +230,18 @@ fn scalar_json(value : @cdf.Value) -> Json {
       } else if number == @double.neg_infinity {
         Json::string("-Infinity")
       } else {
-        Json::number(number)
+        real_json(number)
       }
+  }
+}
+
+///|
+// Preserve signed zero across the JSON transport as an actual numeric -0.
+fn real_json(number : Double) -> Json {
+  if number == 0.0 && number.reinterpret_as_uint64() >> 63 != 0UL {
+    Json::number(number, repr="-0")
+  } else {
+    Json::number(number)
   }
 }
 
@@ -397,7 +408,7 @@ fn physical_json(values : Array[Double?]) -> Json {
     values.map(v => {
       match v {
         None => Json::null()
-        Some(n) => Json::number(n)
+        Some(n) => real_json(n)
       }
     }),
   )
@@ -408,12 +419,15 @@ fn summary_json(summary : @cdf.NumericSummary) -> Json {
   fn nullable(number : Double?) -> Json {
     match number {
       None => Json::null()
-      Some(n) => Json::number(n)
+      Some(n) => real_json(n)
     }
   }
   {
     "count": Json::number(summary.count.to_double()),
     "missing": Json::number(summary.missing.to_double()),
+    "marked_missing": Json::number(summary.marked_missing.to_double()),
+    "outside_valid_range": Json::number(summary.outside_valid_range.to_double()),
+    "nonfinite": Json::number(summary.nonfinite.to_double()),
     "minimum": nullable(summary.minimum),
     "maximum": nullable(summary.maximum),
     "mean": nullable(summary.mean),

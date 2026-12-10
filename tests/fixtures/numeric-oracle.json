@@ -1,0 +1,4585 @@
+{
+  "schemaVersion": 1,
+  "seed": 16017,
+  "caseCount": 256,
+  "oracle": "Python stdlib fractions.Fraction.from_float; exact rational sum and mean",
+  "rounding": "IEEE 754 binary64 round to nearest, ties to even; overflow explicitly marked",
+  "cases": [
+    {
+      "id": "crafted-positive-zero",
+      "inputBits": [
+        "0000000000000000"
+      ],
+      "divisor": 1,
+      "sum": {
+        "bits": "0000000000000000"
+      },
+      "mean": {
+        "bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "crafted-negative-zero",
+      "inputBits": [
+        "8000000000000000"
+      ],
+      "divisor": 1,
+      "sum": {
+        "bits": "0000000000000000"
+      },
+      "mean": {
+        "bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "crafted-mixed-zero",
+      "inputBits": [
+        "0000000000000000",
+        "8000000000000000",
+        "0000000000000000",
+        "8000000000000000"
+      ],
+      "divisor": 4,
+      "sum": {
+        "bits": "0000000000000000"
+      },
+      "mean": {
+        "bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "crafted-minimum-subnormal",
+      "inputBits": [
+        "0000000000000001"
+      ],
+      "divisor": 1,
+      "sum": {
+        "bits": "0000000000000001"
+      },
+      "mean": {
+        "bits": "0000000000000001"
+      }
+    },
+    {
+      "id": "crafted-negative-minimum-subnormal",
+      "inputBits": [
+        "8000000000000001"
+      ],
+      "divisor": 1,
+      "sum": {
+        "bits": "8000000000000001"
+      },
+      "mean": {
+        "bits": "8000000000000001"
+      }
+    },
+    {
+      "id": "crafted-subnormal-half-even-zero",
+      "inputBits": [
+        "0000000000000001",
+        "0000000000000000"
+      ],
+      "divisor": 2,
+      "sum": {
+        "bits": "0000000000000001"
+      },
+      "mean": {
+        "bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "crafted-negative-subnormal-half-even-zero",
+      "inputBits": [
+        "8000000000000001",
+        "0000000000000000"
+      ],
+      "divisor": 2,
+      "sum": {
+        "bits": "8000000000000001"
+      },
+      "mean": {
+        "bits": "8000000000000000"
+      }
+    },
+    {
+      "id": "crafted-subnormal-two-thirds",
+      "inputBits": [
+        "0000000000000001",
+        "0000000000000001",
+        "0000000000000000"
+      ],
+      "divisor": 3,
+      "sum": {
+        "bits": "0000000000000002"
+      },
+      "mean": {
+        "bits": "0000000000000001"
+      }
+    },
+    {
+      "id": "crafted-subnormal-half-even-up",
+      "inputBits": [
+        "0000000000000001",
+        "0000000000000002"
+      ],
+      "divisor": 2,
+      "sum": {
+        "bits": "0000000000000003"
+      },
+      "mean": {
+        "bits": "0000000000000002"
+      }
+    },
+    {
+      "id": "crafted-negative-subnormal-half-even-up",
+      "inputBits": [
+        "8000000000000001",
+        "8000000000000002"
+      ],
+      "divisor": 2,
+      "sum": {
+        "bits": "8000000000000003"
+      },
+      "mean": {
+        "bits": "8000000000000002"
+      }
+    },
+    {
+      "id": "crafted-subnormal-half-even-down",
+      "inputBits": [
+        "0000000000000002",
+        "0000000000000003"
+      ],
+      "divisor": 2,
+      "sum": {
+        "bits": "0000000000000005"
+      },
+      "mean": {
+        "bits": "0000000000000002"
+      }
+    },
+    {
+      "id": "crafted-subnormal-cancellation",
+      "inputBits": [
+        "0000000000000001",
+        "0000000000000001",
+        "0000000000000001",
+        "0000000000000001",
+        "0000000000000001",
+        "0000000000000001",
+        "0000000000000001",
+        "0000000000000001",
+        "0000000000000001",
+        "8000000000000001",
+        "8000000000000001",
+        "8000000000000001",
+        "8000000000000001"
+      ],
+      "divisor": 13,
+      "sum": {
+        "bits": "0000000000000005"
+      },
+      "mean": {
+        "bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "crafted-normal-subnormal-half-even",
+      "inputBits": [
+        "000fffffffffffff",
+        "0010000000000000"
+      ],
+      "divisor": 2,
+      "sum": {
+        "bits": "001fffffffffffff"
+      },
+      "mean": {
+        "bits": "0010000000000000"
+      }
+    },
+    {
+      "id": "crafted-normal-subnormal-cancellation",
+      "inputBits": [
+        "0010000000000000",
+        "800fffffffffffff"
+      ],
+      "divisor": 2,
+      "sum": {
+        "bits": "0000000000000001"
+      },
+      "mean": {
+        "bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "crafted-maximum-finite",
+      "inputBits": [
+        "7fefffffffffffff"
+      ],
+      "divisor": 1,
+      "sum": {
+        "bits": "7fefffffffffffff"
+      },
+      "mean": {
+        "bits": "7fefffffffffffff"
+      }
+    },
+    {
+      "id": "crafted-negative-maximum-finite",
+      "inputBits": [
+        "ffefffffffffffff"
+      ],
+      "divisor": 1,
+      "sum": {
+        "bits": "ffefffffffffffff"
+      },
+      "mean": {
+        "bits": "ffefffffffffffff"
+      }
+    },
+    {
+      "id": "crafted-sum-overflow-finite-mean",
+      "inputBits": [
+        "7fefffffffffffff",
+        "7fefffffffffffff"
+      ],
+      "divisor": 2,
+      "sum": {
+        "overflow": true
+      },
+      "mean": {
+        "bits": "7fefffffffffffff"
+      }
+    },
+    {
+      "id": "crafted-negative-sum-overflow-finite-mean",
+      "inputBits": [
+        "ffefffffffffffff",
+        "ffefffffffffffff"
+      ],
+      "divisor": 2,
+      "sum": {
+        "overflow": true
+      },
+      "mean": {
+        "bits": "ffefffffffffffff"
+      }
+    },
+    {
+      "id": "crafted-intermediate-overflow-cancellation",
+      "inputBits": [
+        "7fefffffffffffff",
+        "7fefffffffffffff",
+        "ffefffffffffffff"
+      ],
+      "divisor": 3,
+      "sum": {
+        "bits": "7fefffffffffffff"
+      },
+      "mean": {
+        "bits": "7fd5555555555555"
+      }
+    },
+    {
+      "id": "crafted-negative-intermediate-overflow-cancellation",
+      "inputBits": [
+        "ffefffffffffffff",
+        "ffefffffffffffff",
+        "7fefffffffffffff"
+      ],
+      "divisor": 3,
+      "sum": {
+        "bits": "ffefffffffffffff"
+      },
+      "mean": {
+        "bits": "ffd5555555555555"
+      }
+    },
+    {
+      "id": "crafted-intermediate-overflow-exact-zero",
+      "inputBits": [
+        "7fefffffffffffff",
+        "7fefffffffffffff",
+        "ffefffffffffffff",
+        "ffefffffffffffff"
+      ],
+      "divisor": 4,
+      "sum": {
+        "bits": "0000000000000000"
+      },
+      "mean": {
+        "bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "crafted-overflow-quarter-ulp",
+      "inputBits": [
+        "7fefffffffffffff",
+        "7c80000000000000"
+      ],
+      "divisor": 2,
+      "sum": {
+        "bits": "7fefffffffffffff"
+      },
+      "mean": {
+        "bits": "7fdfffffffffffff"
+      }
+    },
+    {
+      "id": "crafted-overflow-half-ulp",
+      "inputBits": [
+        "7fefffffffffffff",
+        "7c90000000000000"
+      ],
+      "divisor": 2,
+      "sum": {
+        "overflow": true
+      },
+      "mean": {
+        "bits": "7fe0000000000000"
+      }
+    },
+    {
+      "id": "crafted-negative-overflow-half-ulp",
+      "inputBits": [
+        "ffefffffffffffff",
+        "fc90000000000000"
+      ],
+      "divisor": 2,
+      "sum": {
+        "overflow": true
+      },
+      "mean": {
+        "bits": "ffe0000000000000"
+      }
+    },
+    {
+      "id": "crafted-normal-half-even-down",
+      "inputBits": [
+        "3ff0000000000000",
+        "3ca0000000000000"
+      ],
+      "divisor": 2,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fe0000000000000"
+      }
+    },
+    {
+      "id": "crafted-normal-half-even-up",
+      "inputBits": [
+        "3ff0000000000000",
+        "3cb8000000000000"
+      ],
+      "divisor": 2,
+      "sum": {
+        "bits": "3ff0000000000002"
+      },
+      "mean": {
+        "bits": "3fe0000000000002"
+      }
+    },
+    {
+      "id": "crafted-normal-half-sticky-up",
+      "inputBits": [
+        "3ff0000000000000",
+        "3ca0000000000000",
+        "0000000000000001"
+      ],
+      "divisor": 3,
+      "sum": {
+        "bits": "3ff0000000000001"
+      },
+      "mean": {
+        "bits": "3fd5555555555556"
+      }
+    },
+    {
+      "id": "crafted-mean-single-rounding",
+      "inputBits": [
+        "3ff0000000000000",
+        "3ca0000000000000",
+        "0000000000000000"
+      ],
+      "divisor": 3,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fd5555555555556"
+      }
+    },
+    {
+      "id": "crafted-negative-mean-single-rounding",
+      "inputBits": [
+        "bff0000000000000",
+        "bca0000000000000",
+        "0000000000000000"
+      ],
+      "divisor": 3,
+      "sum": {
+        "bits": "bff0000000000000"
+      },
+      "mean": {
+        "bits": "bfd5555555555556"
+      }
+    },
+    {
+      "id": "crafted-opposite-extremes",
+      "inputBits": [
+        "7fefffffffffffff",
+        "ffefffffffffffff"
+      ],
+      "divisor": 2,
+      "sum": {
+        "bits": "0000000000000000"
+      },
+      "mean": {
+        "bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "crafted-opposite-extremes-subnormal-residue",
+      "inputBits": [
+        "7fefffffffffffff",
+        "0000000000000001",
+        "ffefffffffffffff"
+      ],
+      "divisor": 3,
+      "sum": {
+        "bits": "0000000000000001"
+      },
+      "mean": {
+        "bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "crafted-wide-exponent-residue",
+      "inputBits": [
+        "7fe1ccf385ebc8a0",
+        "000730d67819e8d2",
+        "ffe1ccf385ebc8a0"
+      ],
+      "divisor": 3,
+      "sum": {
+        "bits": "000730d67819e8d2"
+      },
+      "mean": {
+        "bits": "0002659cd2b34d9b"
+      }
+    },
+    {
+      "id": "permutation-cancel-1e16-000",
+      "inputBits": [
+        "4341c37937e08000",
+        "3ff0000000000000",
+        "c341c37937e08000"
+      ],
+      "divisor": 3,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fd5555555555555"
+      }
+    },
+    {
+      "id": "permutation-cancel-1e16-001",
+      "inputBits": [
+        "4341c37937e08000",
+        "c341c37937e08000",
+        "3ff0000000000000"
+      ],
+      "divisor": 3,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fd5555555555555"
+      }
+    },
+    {
+      "id": "permutation-cancel-1e16-002",
+      "inputBits": [
+        "3ff0000000000000",
+        "4341c37937e08000",
+        "c341c37937e08000"
+      ],
+      "divisor": 3,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fd5555555555555"
+      }
+    },
+    {
+      "id": "permutation-cancel-1e16-003",
+      "inputBits": [
+        "3ff0000000000000",
+        "c341c37937e08000",
+        "4341c37937e08000"
+      ],
+      "divisor": 3,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fd5555555555555"
+      }
+    },
+    {
+      "id": "permutation-cancel-1e16-004",
+      "inputBits": [
+        "c341c37937e08000",
+        "4341c37937e08000",
+        "3ff0000000000000"
+      ],
+      "divisor": 3,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fd5555555555555"
+      }
+    },
+    {
+      "id": "permutation-cancel-1e16-005",
+      "inputBits": [
+        "c341c37937e08000",
+        "3ff0000000000000",
+        "4341c37937e08000"
+      ],
+      "divisor": 3,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fd5555555555555"
+      }
+    },
+    {
+      "id": "permutation-cancel-tiny-000",
+      "inputBits": [
+        "7fe1ccf385ebc8a0",
+        "000730d67819e8d2",
+        "ffe1ccf385ebc8a0"
+      ],
+      "divisor": 3,
+      "sum": {
+        "bits": "000730d67819e8d2"
+      },
+      "mean": {
+        "bits": "0002659cd2b34d9b"
+      }
+    },
+    {
+      "id": "permutation-cancel-tiny-001",
+      "inputBits": [
+        "7fe1ccf385ebc8a0",
+        "ffe1ccf385ebc8a0",
+        "000730d67819e8d2"
+      ],
+      "divisor": 3,
+      "sum": {
+        "bits": "000730d67819e8d2"
+      },
+      "mean": {
+        "bits": "0002659cd2b34d9b"
+      }
+    },
+    {
+      "id": "permutation-cancel-tiny-002",
+      "inputBits": [
+        "000730d67819e8d2",
+        "7fe1ccf385ebc8a0",
+        "ffe1ccf385ebc8a0"
+      ],
+      "divisor": 3,
+      "sum": {
+        "bits": "000730d67819e8d2"
+      },
+      "mean": {
+        "bits": "0002659cd2b34d9b"
+      }
+    },
+    {
+      "id": "permutation-cancel-tiny-003",
+      "inputBits": [
+        "000730d67819e8d2",
+        "ffe1ccf385ebc8a0",
+        "7fe1ccf385ebc8a0"
+      ],
+      "divisor": 3,
+      "sum": {
+        "bits": "000730d67819e8d2"
+      },
+      "mean": {
+        "bits": "0002659cd2b34d9b"
+      }
+    },
+    {
+      "id": "permutation-cancel-tiny-004",
+      "inputBits": [
+        "ffe1ccf385ebc8a0",
+        "7fe1ccf385ebc8a0",
+        "000730d67819e8d2"
+      ],
+      "divisor": 3,
+      "sum": {
+        "bits": "000730d67819e8d2"
+      },
+      "mean": {
+        "bits": "0002659cd2b34d9b"
+      }
+    },
+    {
+      "id": "permutation-cancel-tiny-005",
+      "inputBits": [
+        "ffe1ccf385ebc8a0",
+        "000730d67819e8d2",
+        "7fe1ccf385ebc8a0"
+      ],
+      "divisor": 3,
+      "sum": {
+        "bits": "000730d67819e8d2"
+      },
+      "mean": {
+        "bits": "0002659cd2b34d9b"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-000",
+      "inputBits": [
+        "7fe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "3ff0000000000000",
+        "ffe1ccf385ebc8a0",
+        "d4b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-001",
+      "inputBits": [
+        "7fe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "3ff0000000000000",
+        "d4b249ad2594c37d",
+        "ffe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-002",
+      "inputBits": [
+        "7fe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "d4b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-003",
+      "inputBits": [
+        "7fe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "3ff0000000000000"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-004",
+      "inputBits": [
+        "7fe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "d4b249ad2594c37d",
+        "3ff0000000000000",
+        "ffe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-005",
+      "inputBits": [
+        "7fe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "d4b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "3ff0000000000000"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-006",
+      "inputBits": [
+        "7fe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "54b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "d4b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-007",
+      "inputBits": [
+        "7fe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "54b249ad2594c37d",
+        "d4b249ad2594c37d",
+        "ffe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-008",
+      "inputBits": [
+        "7fe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "ffe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "d4b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-009",
+      "inputBits": [
+        "7fe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "ffe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "54b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-010",
+      "inputBits": [
+        "7fe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "d4b249ad2594c37d",
+        "54b249ad2594c37d",
+        "ffe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-011",
+      "inputBits": [
+        "7fe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "d4b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "54b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-012",
+      "inputBits": [
+        "7fe1ccf385ebc8a0",
+        "ffe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "3ff0000000000000",
+        "d4b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-013",
+      "inputBits": [
+        "7fe1ccf385ebc8a0",
+        "ffe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "d4b249ad2594c37d",
+        "3ff0000000000000"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-014",
+      "inputBits": [
+        "7fe1ccf385ebc8a0",
+        "ffe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "54b249ad2594c37d",
+        "d4b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-015",
+      "inputBits": [
+        "7fe1ccf385ebc8a0",
+        "ffe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "d4b249ad2594c37d",
+        "54b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-016",
+      "inputBits": [
+        "7fe1ccf385ebc8a0",
+        "ffe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "54b249ad2594c37d",
+        "3ff0000000000000"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-017",
+      "inputBits": [
+        "7fe1ccf385ebc8a0",
+        "ffe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "3ff0000000000000",
+        "54b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-018",
+      "inputBits": [
+        "7fe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "54b249ad2594c37d",
+        "3ff0000000000000",
+        "ffe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-019",
+      "inputBits": [
+        "7fe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "54b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "3ff0000000000000"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-020",
+      "inputBits": [
+        "7fe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "3ff0000000000000",
+        "54b249ad2594c37d",
+        "ffe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-021",
+      "inputBits": [
+        "7fe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "3ff0000000000000",
+        "ffe1ccf385ebc8a0",
+        "54b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-022",
+      "inputBits": [
+        "7fe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "3ff0000000000000"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-023",
+      "inputBits": [
+        "7fe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "54b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-024",
+      "inputBits": [
+        "54b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "ffe1ccf385ebc8a0",
+        "d4b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-025",
+      "inputBits": [
+        "54b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "d4b249ad2594c37d",
+        "ffe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-026",
+      "inputBits": [
+        "54b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "ffe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "d4b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-027",
+      "inputBits": [
+        "54b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "ffe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "3ff0000000000000"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-028",
+      "inputBits": [
+        "54b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "3ff0000000000000",
+        "ffe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-029",
+      "inputBits": [
+        "54b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "3ff0000000000000"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-030",
+      "inputBits": [
+        "54b249ad2594c37d",
+        "3ff0000000000000",
+        "7fe1ccf385ebc8a0",
+        "ffe1ccf385ebc8a0",
+        "d4b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-031",
+      "inputBits": [
+        "54b249ad2594c37d",
+        "3ff0000000000000",
+        "7fe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "ffe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-032",
+      "inputBits": [
+        "54b249ad2594c37d",
+        "3ff0000000000000",
+        "ffe1ccf385ebc8a0",
+        "7fe1ccf385ebc8a0",
+        "d4b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-033",
+      "inputBits": [
+        "54b249ad2594c37d",
+        "3ff0000000000000",
+        "ffe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "7fe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-034",
+      "inputBits": [
+        "54b249ad2594c37d",
+        "3ff0000000000000",
+        "d4b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "ffe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-035",
+      "inputBits": [
+        "54b249ad2594c37d",
+        "3ff0000000000000",
+        "d4b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "7fe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-036",
+      "inputBits": [
+        "54b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "7fe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "d4b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-037",
+      "inputBits": [
+        "54b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "7fe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "3ff0000000000000"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-038",
+      "inputBits": [
+        "54b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "7fe1ccf385ebc8a0",
+        "d4b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-039",
+      "inputBits": [
+        "54b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "d4b249ad2594c37d",
+        "7fe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-040",
+      "inputBits": [
+        "54b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "3ff0000000000000"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-041",
+      "inputBits": [
+        "54b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "3ff0000000000000",
+        "7fe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-042",
+      "inputBits": [
+        "54b249ad2594c37d",
+        "d4b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "ffe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-043",
+      "inputBits": [
+        "54b249ad2594c37d",
+        "d4b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "ffe1ccf385ebc8a0",
+        "3ff0000000000000"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-044",
+      "inputBits": [
+        "54b249ad2594c37d",
+        "d4b249ad2594c37d",
+        "3ff0000000000000",
+        "7fe1ccf385ebc8a0",
+        "ffe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-045",
+      "inputBits": [
+        "54b249ad2594c37d",
+        "d4b249ad2594c37d",
+        "3ff0000000000000",
+        "ffe1ccf385ebc8a0",
+        "7fe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-046",
+      "inputBits": [
+        "54b249ad2594c37d",
+        "d4b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "7fe1ccf385ebc8a0",
+        "3ff0000000000000"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-047",
+      "inputBits": [
+        "54b249ad2594c37d",
+        "d4b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "7fe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-048",
+      "inputBits": [
+        "3ff0000000000000",
+        "7fe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "d4b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-049",
+      "inputBits": [
+        "3ff0000000000000",
+        "7fe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "d4b249ad2594c37d",
+        "ffe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-050",
+      "inputBits": [
+        "3ff0000000000000",
+        "7fe1ccf385ebc8a0",
+        "ffe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "d4b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-051",
+      "inputBits": [
+        "3ff0000000000000",
+        "7fe1ccf385ebc8a0",
+        "ffe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "54b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-052",
+      "inputBits": [
+        "3ff0000000000000",
+        "7fe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "54b249ad2594c37d",
+        "ffe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-053",
+      "inputBits": [
+        "3ff0000000000000",
+        "7fe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "54b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-054",
+      "inputBits": [
+        "3ff0000000000000",
+        "54b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "ffe1ccf385ebc8a0",
+        "d4b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-055",
+      "inputBits": [
+        "3ff0000000000000",
+        "54b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "ffe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-056",
+      "inputBits": [
+        "3ff0000000000000",
+        "54b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "7fe1ccf385ebc8a0",
+        "d4b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-057",
+      "inputBits": [
+        "3ff0000000000000",
+        "54b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "7fe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-058",
+      "inputBits": [
+        "3ff0000000000000",
+        "54b249ad2594c37d",
+        "d4b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "ffe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-059",
+      "inputBits": [
+        "3ff0000000000000",
+        "54b249ad2594c37d",
+        "d4b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "7fe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-060",
+      "inputBits": [
+        "3ff0000000000000",
+        "ffe1ccf385ebc8a0",
+        "7fe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "d4b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-061",
+      "inputBits": [
+        "3ff0000000000000",
+        "ffe1ccf385ebc8a0",
+        "7fe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "54b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-062",
+      "inputBits": [
+        "3ff0000000000000",
+        "ffe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "d4b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-063",
+      "inputBits": [
+        "3ff0000000000000",
+        "ffe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "d4b249ad2594c37d",
+        "7fe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-064",
+      "inputBits": [
+        "3ff0000000000000",
+        "ffe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "54b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-065",
+      "inputBits": [
+        "3ff0000000000000",
+        "ffe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "54b249ad2594c37d",
+        "7fe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-066",
+      "inputBits": [
+        "3ff0000000000000",
+        "d4b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "ffe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-067",
+      "inputBits": [
+        "3ff0000000000000",
+        "d4b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "ffe1ccf385ebc8a0",
+        "54b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-068",
+      "inputBits": [
+        "3ff0000000000000",
+        "d4b249ad2594c37d",
+        "54b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "ffe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-069",
+      "inputBits": [
+        "3ff0000000000000",
+        "d4b249ad2594c37d",
+        "54b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "7fe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-070",
+      "inputBits": [
+        "3ff0000000000000",
+        "d4b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "7fe1ccf385ebc8a0",
+        "54b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-071",
+      "inputBits": [
+        "3ff0000000000000",
+        "d4b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "7fe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-072",
+      "inputBits": [
+        "ffe1ccf385ebc8a0",
+        "7fe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "3ff0000000000000",
+        "d4b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-073",
+      "inputBits": [
+        "ffe1ccf385ebc8a0",
+        "7fe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "d4b249ad2594c37d",
+        "3ff0000000000000"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-074",
+      "inputBits": [
+        "ffe1ccf385ebc8a0",
+        "7fe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "54b249ad2594c37d",
+        "d4b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-075",
+      "inputBits": [
+        "ffe1ccf385ebc8a0",
+        "7fe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "d4b249ad2594c37d",
+        "54b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-076",
+      "inputBits": [
+        "ffe1ccf385ebc8a0",
+        "7fe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "54b249ad2594c37d",
+        "3ff0000000000000"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-077",
+      "inputBits": [
+        "ffe1ccf385ebc8a0",
+        "7fe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "3ff0000000000000",
+        "54b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-078",
+      "inputBits": [
+        "ffe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "d4b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-079",
+      "inputBits": [
+        "ffe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "3ff0000000000000"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-080",
+      "inputBits": [
+        "ffe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "3ff0000000000000",
+        "7fe1ccf385ebc8a0",
+        "d4b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-081",
+      "inputBits": [
+        "ffe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "3ff0000000000000",
+        "d4b249ad2594c37d",
+        "7fe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-082",
+      "inputBits": [
+        "ffe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "d4b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "3ff0000000000000"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-083",
+      "inputBits": [
+        "ffe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "d4b249ad2594c37d",
+        "3ff0000000000000",
+        "7fe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-084",
+      "inputBits": [
+        "ffe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "7fe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "d4b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-085",
+      "inputBits": [
+        "ffe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "7fe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "54b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-086",
+      "inputBits": [
+        "ffe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "54b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "d4b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-087",
+      "inputBits": [
+        "ffe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "54b249ad2594c37d",
+        "d4b249ad2594c37d",
+        "7fe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-088",
+      "inputBits": [
+        "ffe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "d4b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "54b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-089",
+      "inputBits": [
+        "ffe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "d4b249ad2594c37d",
+        "54b249ad2594c37d",
+        "7fe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-090",
+      "inputBits": [
+        "ffe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "3ff0000000000000"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-091",
+      "inputBits": [
+        "ffe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "54b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-092",
+      "inputBits": [
+        "ffe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "54b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "3ff0000000000000"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-093",
+      "inputBits": [
+        "ffe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "54b249ad2594c37d",
+        "3ff0000000000000",
+        "7fe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-094",
+      "inputBits": [
+        "ffe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "3ff0000000000000",
+        "7fe1ccf385ebc8a0",
+        "54b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-095",
+      "inputBits": [
+        "ffe1ccf385ebc8a0",
+        "d4b249ad2594c37d",
+        "3ff0000000000000",
+        "54b249ad2594c37d",
+        "7fe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-096",
+      "inputBits": [
+        "d4b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "3ff0000000000000",
+        "ffe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-097",
+      "inputBits": [
+        "d4b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "3ff0000000000000"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-098",
+      "inputBits": [
+        "d4b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "54b249ad2594c37d",
+        "ffe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-099",
+      "inputBits": [
+        "d4b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "ffe1ccf385ebc8a0",
+        "54b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-100",
+      "inputBits": [
+        "d4b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "ffe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "3ff0000000000000"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-101",
+      "inputBits": [
+        "d4b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "ffe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "54b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-102",
+      "inputBits": [
+        "d4b249ad2594c37d",
+        "54b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "ffe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-103",
+      "inputBits": [
+        "d4b249ad2594c37d",
+        "54b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "ffe1ccf385ebc8a0",
+        "3ff0000000000000"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-104",
+      "inputBits": [
+        "d4b249ad2594c37d",
+        "54b249ad2594c37d",
+        "3ff0000000000000",
+        "7fe1ccf385ebc8a0",
+        "ffe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-105",
+      "inputBits": [
+        "d4b249ad2594c37d",
+        "54b249ad2594c37d",
+        "3ff0000000000000",
+        "ffe1ccf385ebc8a0",
+        "7fe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-106",
+      "inputBits": [
+        "d4b249ad2594c37d",
+        "54b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "7fe1ccf385ebc8a0",
+        "3ff0000000000000"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-107",
+      "inputBits": [
+        "d4b249ad2594c37d",
+        "54b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "7fe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-108",
+      "inputBits": [
+        "d4b249ad2594c37d",
+        "3ff0000000000000",
+        "7fe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "ffe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-109",
+      "inputBits": [
+        "d4b249ad2594c37d",
+        "3ff0000000000000",
+        "7fe1ccf385ebc8a0",
+        "ffe1ccf385ebc8a0",
+        "54b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-110",
+      "inputBits": [
+        "d4b249ad2594c37d",
+        "3ff0000000000000",
+        "54b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "ffe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-111",
+      "inputBits": [
+        "d4b249ad2594c37d",
+        "3ff0000000000000",
+        "54b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "7fe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-112",
+      "inputBits": [
+        "d4b249ad2594c37d",
+        "3ff0000000000000",
+        "ffe1ccf385ebc8a0",
+        "7fe1ccf385ebc8a0",
+        "54b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-113",
+      "inputBits": [
+        "d4b249ad2594c37d",
+        "3ff0000000000000",
+        "ffe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "7fe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-114",
+      "inputBits": [
+        "d4b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "7fe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "3ff0000000000000"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-115",
+      "inputBits": [
+        "d4b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "7fe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "54b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-116",
+      "inputBits": [
+        "d4b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "7fe1ccf385ebc8a0",
+        "3ff0000000000000"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-117",
+      "inputBits": [
+        "d4b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "54b249ad2594c37d",
+        "3ff0000000000000",
+        "7fe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-118",
+      "inputBits": [
+        "d4b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "7fe1ccf385ebc8a0",
+        "54b249ad2594c37d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "permutation-cancel-five-scales-119",
+      "inputBits": [
+        "d4b249ad2594c37d",
+        "ffe1ccf385ebc8a0",
+        "3ff0000000000000",
+        "54b249ad2594c37d",
+        "7fe1ccf385ebc8a0"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "3ff0000000000000"
+      },
+      "mean": {
+        "bits": "3fc999999999999a"
+      }
+    },
+    {
+      "id": "crafted-power--1022-subnormal-residue",
+      "inputBits": [
+        "0010000000000000",
+        "0000000000000001",
+        "8010000000000000"
+      ],
+      "divisor": 3,
+      "sum": {
+        "bits": "0000000000000001"
+      },
+      "mean": {
+        "bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "crafted-power--500-subnormal-residue",
+      "inputBits": [
+        "20b0000000000000",
+        "0000000000000001",
+        "a0b0000000000000"
+      ],
+      "divisor": 3,
+      "sum": {
+        "bits": "0000000000000001"
+      },
+      "mean": {
+        "bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "crafted-power-0-subnormal-residue",
+      "inputBits": [
+        "3ff0000000000000",
+        "0000000000000001",
+        "bff0000000000000"
+      ],
+      "divisor": 3,
+      "sum": {
+        "bits": "0000000000000001"
+      },
+      "mean": {
+        "bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "crafted-power-500-subnormal-residue",
+      "inputBits": [
+        "5f30000000000000",
+        "0000000000000001",
+        "df30000000000000"
+      ],
+      "divisor": 3,
+      "sum": {
+        "bits": "0000000000000001"
+      },
+      "mean": {
+        "bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "crafted-power-1023-subnormal-residue",
+      "inputBits": [
+        "7fe0000000000000",
+        "0000000000000001",
+        "ffe0000000000000"
+      ],
+      "divisor": 3,
+      "sum": {
+        "bits": "0000000000000001"
+      },
+      "mean": {
+        "bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "random-000-mode-0",
+      "inputBits": [
+        "9b0d87aeed7a45e0",
+        "0f2fef9711475307",
+        "1e82fe81a3d1e815",
+        "6f3459e1550b76a2"
+      ],
+      "divisor": 4,
+      "sum": {
+        "bits": "6f3459e1550b76a2"
+      },
+      "mean": {
+        "bits": "6f1459e1550b76a2"
+      }
+    },
+    {
+      "id": "random-001-mode-1",
+      "inputBits": [
+        "cd37a9d8204a0efb",
+        "4c858d6bba2143d2",
+        "eb18b91cadcb13e6",
+        "6b18b91cadcb13e6",
+        "cc858d6bba2143d2",
+        "4d37a9d8204a0efb",
+        "97672e48b614d03a",
+        "890b795b80f73ed4",
+        "17672e48b614d03a",
+        "5a763c2bd4c4bb17",
+        "da763c2bd4c4bb17"
+      ],
+      "divisor": 11,
+      "sum": {
+        "bits": "890b795b80f73ed4"
+      },
+      "mean": {
+        "bits": "88d3fb2b468544f7"
+      }
+    },
+    {
+      "id": "random-002-mode-2",
+      "inputBits": [
+        "800dc83f2322deb6",
+        "8000247773ebd79c",
+        "0005db4691ca8bff",
+        "0009dedd68904613",
+        "0000c4da5edee71e",
+        "00066e6cab2de03b",
+        "0002204782615f38"
+      ],
+      "divisor": 7,
+      "sum": {
+        "bits": "000b20fbefba4251"
+      },
+      "mean": {
+        "bits": "000196ff6b63c055"
+      }
+    },
+    {
+      "id": "random-003-mode-3",
+      "inputBits": [
+        "ffed3cd738feafcc",
+        "ffe22fac02be4566"
+      ],
+      "divisor": 2,
+      "sum": {
+        "overflow": true
+      },
+      "mean": {
+        "bits": "ffe7b6419dde7a99"
+      }
+    },
+    {
+      "id": "random-004-mode-0",
+      "inputBits": [
+        "df9790ca52439a4e",
+        "34ae2e13c29b6412",
+        "fa945a848dd2de15",
+        "8d9ccd9ce7e1ffab",
+        "56215c24334a1949",
+        "66c5b305c9e2d01f"
+      ],
+      "divisor": 6,
+      "sum": {
+        "bits": "fa945a848dd2de15"
+      },
+      "mean": {
+        "bits": "fa6b235b67c3d2c7"
+      }
+    },
+    {
+      "id": "random-005-mode-1",
+      "inputBits": [
+        "78caf944ad5b951a",
+        "f8caf944ad5b951a",
+        "3ff331e37b3a8ea2",
+        "bff331e37b3a8ea2",
+        "80e64fc3b4cd71a8",
+        "7d374927abf4f85a",
+        "253afadf065481a8",
+        "c9976c0fd2ede567",
+        "713fc8a3cb78327d",
+        "c524c273da9d9514",
+        "f13fc8a3cb78327d",
+        "00e64fc3b4cd71a8",
+        "a53afadf065481a8",
+        "4524c273da9d9514",
+        "fd374927abf4f85a"
+      ],
+      "divisor": 15,
+      "sum": {
+        "bits": "c9976c0fd2ede567"
+      },
+      "mean": {
+        "bits": "c958fbcc9cb97d3b"
+      }
+    },
+    {
+      "id": "random-006-mode-2",
+      "inputBits": [
+        "00002770bcafa102",
+        "0004d6c54a78c260",
+        "000c1b9887261f06",
+        "00054dab7b9475e0",
+        "0006052051e112a6",
+        "8004097db4298851",
+        "8007f66d085032c3",
+        "8004da3cd1880f12",
+        "800471bf31d1a3d9",
+        "000c9da1d7326cec",
+        "0007a938b9875589",
+        "000fa228040df0fc",
+        "800f82dd42d11b47"
+      ],
+      "divisor": 13,
+      "sum": {
+        "bits": "001b86d8ede73519"
+      },
+      "mean": {
+        "bits": "00021e10afd6b551"
+      }
+    },
+    {
+      "id": "random-007-mode-3",
+      "inputBits": [
+        "7fecd0b94eb182a7",
+        "7fe4dbdba1c8a47c",
+        "7fec6a5a801ba3fd",
+        "7fe2dd808660a15a",
+        "7fefa85aa434d1b1",
+        "7feffd274961fb46",
+        "7fe00b48bebcf797"
+      ],
+      "divisor": 7,
+      "sum": {
+        "overflow": true
+      },
+      "mean": {
+        "bits": "7fe93c2cf2c174b8"
+      }
+    },
+    {
+      "id": "random-008-mode-0",
+      "inputBits": [
+        "b8d8f4f7b41f931f",
+        "a0852f76b963f591",
+        "ee7b6de12188c3e5",
+        "99daf6bef498fe9a",
+        "456cb68991267ef5"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "ee7b6de12188c3e5"
+      },
+      "mean": {
+        "bits": "ee55f180e7a09cb7"
+      }
+    },
+    {
+      "id": "random-009-mode-1",
+      "inputBits": [
+        "643bb37ba0bbe68b",
+        "4db3f47711b2f111",
+        "85fc6de38ffff0a1",
+        "e43bb37ba0bbe68b",
+        "56f6853cc2f730a4",
+        "cdb3f47711b2f111",
+        "05fc6de38ffff0a1"
+      ],
+      "divisor": 7,
+      "sum": {
+        "bits": "56f6853cc2f730a4"
+      },
+      "mean": {
+        "bits": "56c9bcd7ba3f1305"
+      }
+    },
+    {
+      "id": "random-010-mode-2",
+      "inputBits": [
+        "0002f6f72bae4f66",
+        "80017b2c04ea4392",
+        "800ebfb660302ac8",
+        "0003a7d1d9979f4d",
+        "800df36e78efe5ee",
+        "0005dbe8be7a1141",
+        "8004a89960b29c0e",
+        "800af3a955d3348b",
+        "000d52060372d560",
+        "800bd52cddd50349",
+        "8008dbc75b43a778",
+        "8005166a562c8f6a",
+        "8009e3ae94d74048",
+        "00095f0e03ebce76"
+      ],
+      "divisor": 14,
+      "sum": {
+        "bits": "802724ed76c6fdc5"
+      },
+      "mean": {
+        "bits": "80034e6b10f7db1c"
+      }
+    },
+    {
+      "id": "random-011-mode-3",
+      "inputBits": [
+        "7fe4740a0e441b9c",
+        "7fee62e6d2fc24e3",
+        "7fe7c0c991a0812a",
+        "7fe594d898307d01",
+        "7fe60b9a620f794f",
+        "7fea1ba352137405",
+        "7fe780144da3dff8",
+        "7fe81aedf8e24be0",
+        "7fe0ca845921e18b"
+      ],
+      "divisor": 9,
+      "sum": {
+        "overflow": true
+      },
+      "mean": {
+        "bits": "7fe73109b534e9ee"
+      }
+    },
+    {
+      "id": "random-012-mode-0",
+      "inputBits": [
+        "0dc992e47750ddb3",
+        "df1c35e6c8b7596a",
+        "4767b799ea4adf4d",
+        "6992619bdd18804b",
+        "cb85dbe211d372bf",
+        "eee99eecb8204471",
+        "58358cc565de2dbb",
+        "bd0e3dafbd802862",
+        "c20e48dfac37a61f",
+        "4a29291e44e0c6ec",
+        "61a67a8517d7a3b5",
+        "a6b1905fd00b2df3",
+        "5bc1ad36fa30f95d",
+        "7812c1a519413d52",
+        "aee0e2d7c7fcbc6a",
+        "661bca1e033606a2"
+      ],
+      "divisor": 16,
+      "sum": {
+        "bits": "7812c1a519413d52"
+      },
+      "mean": {
+        "bits": "77d2c1a519413d52"
+      }
+    },
+    {
+      "id": "random-013-mode-1",
+      "inputBits": [
+        "67fc46a50a93d04f",
+        "2756f9b456ac206d",
+        "e7fc46a50a93d04f"
+      ],
+      "divisor": 3,
+      "sum": {
+        "bits": "2756f9b456ac206d"
+      },
+      "mean": {
+        "bits": "273ea245c8e58091"
+      }
+    },
+    {
+      "id": "random-014-mode-2",
+      "inputBits": [
+        "800855e864d10f32",
+        "0002b9d13addf81b",
+        "000f707dafc640c5",
+        "80094d40f7844bdc",
+        "800ab7a1a3351f49",
+        "800d656e614bf54c",
+        "8001d4d451d8b0b5",
+        "800b15e14df691bb",
+        "0006c43bbbb08c07",
+        "0004c650dd326f46",
+        "800d001a094cdfaa",
+        "8006cfbce3c20967",
+        "800ca389a3e3d344",
+        "8004beed80de340a",
+        "8006ac813734504d",
+        "000d4637bd1c7bb8"
+      ],
+      "divisor": 16,
+      "sum": {
+        "bits": "802bc7558483a16d"
+      },
+      "mean": {
+        "bits": "800378eab090742e"
+      }
+    },
+    {
+      "id": "random-015-mode-3",
+      "inputBits": [
+        "ffe80caa2e08b781",
+        "ffebdd040907ac4c",
+        "ffe56d6cb4cf2992",
+        "ffef609527a6b70a",
+        "ffee20df574c01a0",
+        "ffe863b68d9cccfa",
+        "ffec37c27a6817e4",
+        "ffeb5efa7469f900",
+        "ffefc965beb2e43d"
+      ],
+      "divisor": 9,
+      "sum": {
+        "overflow": true
+      },
+      "mean": {
+        "bits": "ffeb66b64b5400e8"
+      }
+    },
+    {
+      "id": "random-016-mode-0",
+      "inputBits": [
+        "5029d2aa960fe627",
+        "2cb991f31b2c3575",
+        "06e8c6c4c7c77b04",
+        "6a6cb9dc60cfbea5",
+        "76c42964a7ea29ab",
+        "e930ffa9107f071e",
+        "40cbaa32e24a49db",
+        "2662812c0e591dd9"
+      ],
+      "divisor": 8,
+      "sum": {
+        "bits": "76c42964a7ea29ab"
+      },
+      "mean": {
+        "bits": "76942964a7ea29ab"
+      }
+    },
+    {
+      "id": "random-017-mode-1",
+      "inputBits": [
+        "4cea5e4c09293b3c",
+        "fe209a3db6f03903",
+        "b4818e5be7a707b7",
+        "4d6b9041d46c74c5",
+        "21c6089b3eb56d45",
+        "34818e5be7a707b7",
+        "ccea5e4c09293b3c",
+        "c081991204c383ac",
+        "a1c6089b3eb56d45",
+        "4081991204c383ac",
+        "cd6b9041d46c74c5"
+      ],
+      "divisor": 11,
+      "sum": {
+        "bits": "fe209a3db6f03903"
+      },
+      "mean": {
+        "bits": "fde8262b38a33ba7"
+      }
+    },
+    {
+      "id": "random-018-mode-2",
+      "inputBits": [
+        "00078c801bbcaf48",
+        "000eb8e81f3fa6a4",
+        "800bba1106ca1e30",
+        "800c1b4f22af4a85",
+        "0001e48499e57d0e",
+        "000aef201654bd70",
+        "0000c4eb3b1ae534",
+        "800bf8e4703623a3",
+        "0000f2ddf593fe4f",
+        "8001cb7598d02511",
+        "0002a9fafc9cee6e",
+        "000616756112126f",
+        "800de557244259e4",
+        "80027c037a3376c3",
+        "8006a652d66fcd16",
+        "0006cb73d02d3fd4",
+        "000784608cb915c2",
+        "80015f7387c5e07d",
+        "8003bbb7df261f73"
+      ],
+      "divisor": 19,
+      "sum": {
+        "bits": "8005db7837d684b6"
+      },
+      "mean": {
+        "bits": "80004eeb61412f68"
+      }
+    },
+    {
+      "id": "random-019-mode-3",
+      "inputBits": [
+        "ffe350edfb28b832",
+        "ffecd38b45fe1cd8",
+        "ffe998f58e4ce2ad",
+        "ffe978adf0fb23ab",
+        "ffe498d1ae2dd69e",
+        "ffe1594aada63e58",
+        "ffe1fc8dabcc6f2b",
+        "ffe3d691fe1211a1",
+        "ffe2c9ca3cd78a6c"
+      ],
+      "divisor": 9,
+      "sum": {
+        "overflow": true
+      },
+      "mean": {
+        "bits": "ffe587ae8e8d7149"
+      }
+    },
+    {
+      "id": "random-020-mode-0",
+      "inputBits": [
+        "73844e42629f8751",
+        "55b197eddd9da655",
+        "ca182dda3580072f",
+        "928f79fcf148f9b9",
+        "865fb7e1cb6f3d0e",
+        "08fcb9c8cbc0ef93"
+      ],
+      "divisor": 6,
+      "sum": {
+        "bits": "73844e42629f8751"
+      },
+      "mean": {
+        "bits": "735b13032e2a09c1"
+      }
+    },
+    {
+      "id": "random-021-mode-1",
+      "inputBits": [
+        "1e2d18bae2685180",
+        "880d2f3ef4bbd3ef",
+        "46c0b3ec453eee6e",
+        "ad5b9cf85af4dfb7",
+        "02a0f2b7b72c91b3",
+        "3fd1912dd5f2dcda",
+        "080d2f3ef4bbd3ef",
+        "bfd1912dd5f2dcda",
+        "c6c0b3ec453eee6e",
+        "82a0f2b7b72c91b3",
+        "9e2d18bae2685180"
+      ],
+      "divisor": 11,
+      "sum": {
+        "bits": "ad5b9cf85af4dfb7"
+      },
+      "mean": {
+        "bits": "ad241511b6838b6e"
+      }
+    },
+    {
+      "id": "random-022-mode-2",
+      "inputBits": [
+        "000e3e6956aaefcd",
+        "800c8c44ba159b72",
+        "000b6de964820890",
+        "000c8c0f876de61c",
+        "000f00b3b520d5fa",
+        "00036dd2692499e8"
+      ],
+      "divisor": 6,
+      "sum": {
+        "bits": "00260d51d3655974"
+      },
+      "mean": {
+        "bits": "000759c5f121c87c"
+      }
+    },
+    {
+      "id": "random-023-mode-3",
+      "inputBits": [
+        "7fe392cd35f92353",
+        "7fec8ccecc8f212f"
+      ],
+      "divisor": 2,
+      "sum": {
+        "overflow": true
+      },
+      "mean": {
+        "bits": "7fe80fce01442241"
+      }
+    },
+    {
+      "id": "random-024-mode-0",
+      "inputBits": [
+        "8cd398e1cef9b743",
+        "e323b7a82c46a7fa",
+        "f151cba57bd50d95",
+        "9e073edd60578a49",
+        "da1855333e6137b9",
+        "95e012b3f6d70551",
+        "2597e11bae014d09",
+        "dd4ca62feaaa50a1",
+        "470a00c8cf945e3a",
+        "a189d99e76bcdd21",
+        "a0530a24c4feefe3"
+      ],
+      "divisor": 11,
+      "sum": {
+        "bits": "f151cba57bd50d95"
+      },
+      "mean": {
+        "bits": "f119e2651135e536"
+      }
+    },
+    {
+      "id": "random-025-mode-1",
+      "inputBits": [
+        "4136c751759bd1bb",
+        "4d24d1938c56cee0",
+        "cd24d1938c56cee0",
+        "d03f40a61628c400",
+        "1a5bc44c25a7ea1f",
+        "3c4975d7d779dbc8",
+        "503f40a61628c400",
+        "9a5bc44c25a7ea1f",
+        "bc4975d7d779dbc8",
+        "ba1f83799b4e0310",
+        "3777697f699de623",
+        "c136c751759bd1bb",
+        "32a7438b50cac6d2",
+        "b777697f699de623",
+        "52f3685218067547",
+        "b2a7438b50cac6d2",
+        "3a1f83799b4e0310"
+      ],
+      "divisor": 17,
+      "sum": {
+        "bits": "52f3685218067547"
+      },
+      "mean": {
+        "bits": "52b24411078d9b8e"
+      }
+    },
+    {
+      "id": "random-026-mode-2",
+      "inputBits": [
+        "800fc266a10a7402",
+        "800cdfd1a4133af5"
+      ],
+      "divisor": 2,
+      "sum": {
+        "bits": "801ca238451daef7"
+      },
+      "mean": {
+        "bits": "800e511c228ed77c"
+      }
+    },
+    {
+      "id": "random-027-mode-3",
+      "inputBits": [
+        "7fe97407e60055d4",
+        "7fe1ecc42016b0f2",
+        "7fecda0ecd42af85",
+        "7fefb072e76536f8",
+        "7fe26fcf30192828",
+        "7fe74fadbdb02755",
+        "7fe0ca31c1820669",
+        "7feb8b20f2f93e3d",
+        "7fe61f03b923591a",
+        "7fecee800eb413b6"
+      ],
+      "divisor": 10,
+      "sum": {
+        "overflow": true
+      },
+      "mean": {
+        "bits": "7fe81af683af7e39"
+      }
+    },
+    {
+      "id": "random-028-mode-0",
+      "inputBits": [
+        "116a8956ebf31598",
+        "9d1ee14ee5dc43f1",
+        "8c22b8394aa77b9b",
+        "f278f865538b3670",
+        "d72bd15b9711e287",
+        "5d342828dce7a303",
+        "3f326620806dd579",
+        "c0e54b4e1d18877f"
+      ],
+      "divisor": 8,
+      "sum": {
+        "bits": "f278f865538b3670"
+      },
+      "mean": {
+        "bits": "f248f865538b3670"
+      }
+    },
+    {
+      "id": "random-029-mode-1",
+      "inputBits": [
+        "25f9ffabf30825d5",
+        "a5f9ffabf30825d5",
+        "0e99fad8cf661ae9",
+        "49c2b1b2de4b2a05",
+        "6ffa18bc69a858f7",
+        "c9c2b1b2de4b2a05",
+        "8e99fad8cf661ae9"
+      ],
+      "divisor": 7,
+      "sum": {
+        "bits": "6ffa18bc69a858f7"
+      },
+      "mean": {
+        "bits": "6fcdd32078c065ad"
+      }
+    },
+    {
+      "id": "random-030-mode-2",
+      "inputBits": [
+        "000e62b64fd55ef3",
+        "000fccf7b61465af",
+        "800a0c2d2ef5ee68",
+        "80069d6059cb169d",
+        "80045699f697985c",
+        "800cc013e6effc5c",
+        "800218d2d4b1931c",
+        "8007f3202db52881",
+        "0006ae7d76439812",
+        "800658621602ebbd"
+      ],
+      "divisor": 10,
+      "sum": {
+        "bits": "800d46650284e463"
+      },
+      "mean": {
+        "bits": "800153d6e6a6e3a4"
+      }
+    },
+    {
+      "id": "random-031-mode-3",
+      "inputBits": [
+        "7feca404542992fe",
+        "7fee79822085a4fe"
+      ],
+      "divisor": 2,
+      "sum": {
+        "overflow": true
+      },
+      "mean": {
+        "bits": "7fed8ec33a579bfe"
+      }
+    },
+    {
+      "id": "random-032-mode-0",
+      "inputBits": [
+        "03bf712f3dec7699",
+        "c877cc899dfb85bb",
+        "5b9a1d2ae0a003c9",
+        "7ccae3d411d7209f",
+        "044f8f2af19b1a27",
+        "c47a293b1b5d64d6",
+        "cc472b6370fcaeb7",
+        "2c158c6e9691fbd4",
+        "5b108790ef87094f",
+        "7305fbd9d816c1ba",
+        "ebea5babd8f42eeb",
+        "eb1abb2e36c03e3e",
+        "020776d6fc0a3cdb",
+        "81df6d9074e58282",
+        "5f6ed456982e1896",
+        "33a35739c612bc60"
+      ],
+      "divisor": 16,
+      "sum": {
+        "bits": "7ccae3d411d7209f"
+      },
+      "mean": {
+        "bits": "7c8ae3d411d7209f"
+      }
+    },
+    {
+      "id": "random-033-mode-1",
+      "inputBits": [
+        "7d61667af21b35c2",
+        "485ff48119bb8cc9",
+        "2bbf481502c1039f",
+        "fd61667af21b35c2",
+        "e61906a37628a74a",
+        "cbecdc14c9385b2c",
+        "4becdc14c9385b2c",
+        "abbf481502c1039f",
+        "8b214d66be28d9cf",
+        "edb9b54794c40e1d",
+        "f5661b6ee3de11a0",
+        "6db9b54794c40e1d",
+        "1819e925e565a619",
+        "99836ef8274dc2fd",
+        "19836ef8274dc2fd",
+        "75661b6ee3de11a0",
+        "9819e925e565a619",
+        "0b214d66be28d9cf",
+        "c85ff48119bb8cc9"
+      ],
+      "divisor": 19,
+      "sum": {
+        "bits": "e61906a37628a74a"
+      },
+      "mean": {
+        "bits": "e5d5131063808ce0"
+      }
+    },
+    {
+      "id": "random-034-mode-2",
+      "inputBits": [
+        "80079dff58932b20",
+        "8004ddb4c2b31791",
+        "800873911491d033",
+        "0008c7fbd54ed5bd",
+        "000c0710be8982d3",
+        "800eb8f89106b21c",
+        "00089b6bf73eef67",
+        "0007ec596f1320d2",
+        "0001f2f514cfedfe",
+        "800d6031ae11a428",
+        "0001d23e7eabcdae",
+        "8006c010623362dd",
+        "00064dc564994f4e",
+        "800607b3f914b0ba",
+        "000e82f9b59ab545",
+        "00034dfcec973ebd",
+        "8005a8e9b37379da",
+        "000d240aaac62d5a",
+        "0007301277cac226"
+      ],
+      "divisor": 19,
+      "sum": {
+        "bits": "001215c1395660ac"
+      },
+      "mean": {
+        "bits": "0000f3abda98c1b8"
+      }
+    },
+    {
+      "id": "random-035-mode-3",
+      "inputBits": [
+        "ffedd6c27cdf11f5",
+        "ffeeebe0bc17377f",
+        "ffee5f50522a5eb8",
+        "ffecac19089e5de3",
+        "ffe89453c2f4e54b",
+        "ffe0fc104d64eeb4",
+        "ffe2b8e091599a62",
+        "ffeb57c319f37ac5"
+      ],
+      "divisor": 8,
+      "sum": {
+        "overflow": true
+      },
+      "mean": {
+        "bits": "ffe9ede289ecbde7"
+      }
+    },
+    {
+      "id": "random-036-mode-0",
+      "inputBits": [
+        "80c74d1422f4ed7a",
+        "c134a12a6d311fed",
+        "caedd6de4b29d2e7",
+        "4f44b7bfc782514f"
+      ],
+      "divisor": 4,
+      "sum": {
+        "bits": "4f44b7bfc782514f"
+      },
+      "mean": {
+        "bits": "4f24b7bfc782514f"
+      }
+    },
+    {
+      "id": "random-037-mode-1",
+      "inputBits": [
+        "98a56c10c99ec826",
+        "18a56c10c99ec826",
+        "eb4a9092da7764f2",
+        "10930bee388d5171",
+        "6b4a9092da7764f2"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "10930bee388d5171"
+      },
+      "mean": {
+        "bits": "106e797d2748824e"
+      }
+    },
+    {
+      "id": "random-038-mode-2",
+      "inputBits": [
+        "000688e3a36f386f",
+        "00034ca3c0f3c826",
+        "800a2623f3a6a1f0",
+        "000a4481f5a36fb7",
+        "800ad6b51923e965"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "8000e2cfb2c41b09"
+      },
+      "mean": {
+        "bits": "80002d5cbd5a6bcf"
+      }
+    },
+    {
+      "id": "random-039-mode-3",
+      "inputBits": [
+        "7feff7f83c375e9c",
+        "7fed59b943fb0a35",
+        "7fefad58af0a2a1e",
+        "7fe101f1b5b969b7",
+        "7fe73760133e3e3e",
+        "7fe74e0d706d9737",
+        "7fe7cd886796df90"
+      ],
+      "divisor": 7,
+      "sum": {
+        "overflow": true
+      },
+      "mean": {
+        "bits": "7fe9c2d966e38718"
+      }
+    },
+    {
+      "id": "random-040-mode-0",
+      "inputBits": [
+        "679b97a33091bb31",
+        "b5742a18df322fb7",
+        "cc80735e3cae7135",
+        "2cadab1c7bbef4f7"
+      ],
+      "divisor": 4,
+      "sum": {
+        "bits": "679b97a33091bb31"
+      },
+      "mean": {
+        "bits": "677b97a33091bb31"
+      }
+    },
+    {
+      "id": "random-041-mode-1",
+      "inputBits": [
+        "142ca40a6b7d5de6",
+        "ec37f5123e5ed573",
+        "61fb63f09e5f7d97",
+        "26f0c69c34bffcc6",
+        "e1fb63f09e5f7d97",
+        "a6f0c69c34bffcc6",
+        "7e9f3f7a63d9570b",
+        "fe9f3f7a63d9570b",
+        "942ca40a6b7d5de6"
+      ],
+      "divisor": 9,
+      "sum": {
+        "bits": "ec37f5123e5ed573"
+      },
+      "mean": {
+        "bits": "ec054b9e70544bf4"
+      }
+    },
+    {
+      "id": "random-042-mode-2",
+      "inputBits": [
+        "0000a3d1a63a3854",
+        "000a1f0275abddde",
+        "8000e82176abb409"
+      ],
+      "divisor": 3,
+      "sum": {
+        "bits": "0009dab2a53a6229"
+      },
+      "mean": {
+        "bits": "000348e63713760e"
+      }
+    },
+    {
+      "id": "random-043-mode-3",
+      "inputBits": [
+        "7fe7b5e4cb42cbdc",
+        "7fe95dca7b41cebf",
+        "7fe4ccc1cf931635",
+        "7fe613b7acee79df",
+        "7feb873e0f974941",
+        "7fe32eb4eb98e58b",
+        "7fe8b1b157a7b40d",
+        "7fe770de858c56e2",
+        "7fe1bb3ec0202ee3"
+      ],
+      "divisor": 9,
+      "sum": {
+        "overflow": true
+      },
+      "mean": {
+        "bits": "7fe6b9c4b4d68225"
+      }
+    },
+    {
+      "id": "random-044-mode-0",
+      "inputBits": [
+        "0043b7358f61b47d",
+        "4482225216992786"
+      ],
+      "divisor": 2,
+      "sum": {
+        "bits": "4482225216992786"
+      },
+      "mean": {
+        "bits": "4472225216992786"
+      }
+    },
+    {
+      "id": "random-045-mode-1",
+      "inputBits": [
+        "99cf9acf72f2db57",
+        "c1875ebe0d150e1c",
+        "41875ebe0d150e1c"
+      ],
+      "divisor": 3,
+      "sum": {
+        "bits": "99cf9acf72f2db57"
+      },
+      "mean": {
+        "bits": "99b511dfa1f73ce5"
+      }
+    },
+    {
+      "id": "random-046-mode-2",
+      "inputBits": [
+        "8008e1791355d315",
+        "0003d819f3f86395",
+        "0004aa9f4ca87a8e"
+      ],
+      "divisor": 3,
+      "sum": {
+        "bits": "80005ebfd2b4f4f2"
+      },
+      "mean": {
+        "bits": "80001f95463c51a6"
+      }
+    },
+    {
+      "id": "random-047-mode-3",
+      "inputBits": [
+        "ffe36432da55caba",
+        "ffed324862c38822",
+        "ffeb2e0d1139b576",
+        "ffebf95cc0f58dc2",
+        "ffefc6a9acee2fcb",
+        "ffee37f2eb0e7d99",
+        "ffe8359442086323",
+        "ffe30cd1928334f2"
+      ],
+      "divisor": 8,
+      "sum": {
+        "overflow": true
+      },
+      "mean": {
+        "bits": "ffea1fdcef7a1b72"
+      }
+    },
+    {
+      "id": "random-048-mode-0",
+      "inputBits": [
+        "d4d34f6276c0dbb5",
+        "5737ea9c8b178fa9",
+        "f2fd5013eaad8b67",
+        "8a7a234fdfc69f11",
+        "6d1e83eefa066885",
+        "fdb5f59afe24efed",
+        "f7aec2b63cedd679",
+        "f46a58a6bb189f1d",
+        "4ec8b72826c64dc4",
+        "ad2341000dfb9da0",
+        "427550e823f71129",
+        "5ef877d2c1556321",
+        "f68cff164645967d",
+        "0a0b42c97a5924b2",
+        "6e8f1041e165291c",
+        "cb78cc9b245c0e73"
+      ],
+      "divisor": 16,
+      "sum": {
+        "bits": "fdb5f59afe24efed"
+      },
+      "mean": {
+        "bits": "fd75f59afe24efed"
+      }
+    },
+    {
+      "id": "random-049-mode-1",
+      "inputBits": [
+        "f107f691afeceec4",
+        "259bd96317d79c94",
+        "c3b4f1535ff8a2dd",
+        "a59bd96317d79c94",
+        "6037b1074aeb22b0",
+        "43b4f1535ff8a2dd",
+        "e037b1074aeb22b0",
+        "7107f691afeceec4",
+        "254a7d6c45c42461"
+      ],
+      "divisor": 9,
+      "sum": {
+        "bits": "254a7d6c45c42461"
+      },
+      "mean": {
+        "bits": "25178bee76e73cc8"
+      }
+    },
+    {
+      "id": "random-050-mode-2",
+      "inputBits": [
+        "000eaf4f7fb5dd71",
+        "8002626715c695b6",
+        "000c7293637de6ea",
+        "0006d299b058fcf4",
+        "000600f4219a26a6",
+        "0007504c083646ac",
+        "0006213ba2c7060e",
+        "000e0213903279f7",
+        "8006f1d846bb6e43",
+        "8004bb1d94304bf0",
+        "8004ee00da858e94",
+        "8007d09d98008344",
+        "00030b49e2386858",
+        "800dd3a2b8b50586",
+        "0009ee2250e9f89a",
+        "0002b9c57ad5c244",
+        "800f29dda083311f"
+      ],
+      "divisor": 17,
+      "sum": {
+        "bits": "001b50c1e1de3976"
+      },
+      "mean": {
+        "bits": "00019b56b2eef452"
+      }
+    },
+    {
+      "id": "random-051-mode-3",
+      "inputBits": [
+        "ffef6a92e7327892",
+        "ffe3a6866e3e8104",
+        "ffe073fc6178e1fe"
+      ],
+      "divisor": 3,
+      "sum": {
+        "overflow": true
+      },
+      "mean": {
+        "bits": "ffe681b1e7a34931"
+      }
+    },
+    {
+      "id": "random-052-mode-0",
+      "inputBits": [
+        "bdf5132b6f9cc74a",
+        "28e64c1afbaf92ae",
+        "5508205a9e725497",
+        "ae0e1ce447699614",
+        "e57062f272f2a550",
+        "a694fd0cd1093ef5",
+        "1ea370c50c6c91ae",
+        "ddf865e81c9bf2e3",
+        "609f15dc59cd7a4c"
+      ],
+      "divisor": 9,
+      "sum": {
+        "bits": "e57062f272f2a550"
+      },
+      "mean": {
+        "bits": "e53d21af053d97ab"
+      }
+    },
+    {
+      "id": "random-053-mode-1",
+      "inputBits": [
+        "e6d7a75a33648ff2",
+        "66d7a75a33648ff2",
+        "4827ca38735715d2",
+        "1834b5cd3a1e23e5",
+        "cc5b619c1b7f965e",
+        "452db4d93c17b433",
+        "e5df7c86af979538",
+        "9834b5cd3a1e23e5",
+        "65df7c86af979538",
+        "c827ca38735715d2",
+        "c52db4d93c17b433"
+      ],
+      "divisor": 11,
+      "sum": {
+        "bits": "cc5b619c1b7f965e"
+      },
+      "mean": {
+        "bits": "cc23e9e5e5741044"
+      }
+    },
+    {
+      "id": "random-054-mode-2",
+      "inputBits": [
+        "800e7a69958de9e9",
+        "80041c2b6bf3a9d5",
+        "000c10e097dd4280",
+        "000e3440f1457a29",
+        "800f9361907cddda",
+        "0001e68dc08eaa2a",
+        "00094976f9ff30f2",
+        "800433640babc973",
+        "000f19ee9eaec1a5",
+        "0000a1568bde9770",
+        "800e38df4a89fd6f",
+        "8002006496afc11f",
+        "000820438f54e47d",
+        "80093aa45cec4a9f",
+        "00093438fc164b22"
+      ],
+      "divisor": 15,
+      "sum": {
+        "bits": "0006b3a51dd8dc41"
+      },
+      "mean": {
+        "bits": "000072605752b95a"
+      }
+    },
+    {
+      "id": "random-055-mode-3",
+      "inputBits": [
+        "ffe68c663645e132",
+        "ffe95c91b37e85fa",
+        "ffec196f56db7c34",
+        "ffe5797e0ae68a90",
+        "ffea364945d2c4cd",
+        "ffedf192da6cd2f9",
+        "ffe3788a3623cdb9",
+        "ffec693de36e9b67"
+      ],
+      "divisor": 8,
+      "sum": {
+        "overflow": true
+      },
+      "mean": {
+        "bits": "ffe930b130ab0ddb"
+      }
+    },
+    {
+      "id": "random-056-mode-0",
+      "inputBits": [
+        "956ce546018b41d0",
+        "068bbb1ae6972507",
+        "e4eb2eb969506af0",
+        "c6a0eae72dabfeaf",
+        "7ad47a0fab305599",
+        "0d884c36772947e0",
+        "66dceff182deb66c",
+        "9e08ce03681cd13d"
+      ],
+      "divisor": 8,
+      "sum": {
+        "bits": "7ad47a0fab305599"
+      },
+      "mean": {
+        "bits": "7aa47a0fab305599"
+      }
+    },
+    {
+      "id": "random-057-mode-1",
+      "inputBits": [
+        "d34c4961c664a345",
+        "06cde27c765cab83",
+        "7b63bc3e5df7340a",
+        "325389a95f0ac7d7",
+        "534c4961c664a345",
+        "eff01c4a457f800d",
+        "6ff01c4a457f800d",
+        "b25389a95f0ac7d7",
+        "acb23f36747794dc",
+        "fb63bc3e5df7340a",
+        "2cb23f36747794dc"
+      ],
+      "divisor": 11,
+      "sum": {
+        "bits": "06cde27c765cab83"
+      },
+      "mean": {
+        "bits": "0695bbfd6d5aab48"
+      }
+    },
+    {
+      "id": "random-058-mode-2",
+      "inputBits": [
+        "800139a53a4a637f",
+        "000d0f76beef692e",
+        "800dcbe7cae17742",
+        "0009e3f171222f5e",
+        "000ad5a266878190",
+        "8001f95bd7f83a1a",
+        "000a04535e1cbd81",
+        "800e46c80956a797",
+        "0006770b0918bb8a",
+        "000a562ddae5f690",
+        "000d2ae9f01ded55"
+      ],
+      "divisor": 11,
+      "sum": {
+        "bits": "00253fe7f12bdd4d"
+      },
+      "mean": {
+        "bits": "0003dd12e607f9b1"
+      }
+    },
+    {
+      "id": "random-059-mode-3",
+      "inputBits": [
+        "7fe85aca8067a8fa",
+        "7fe1514f5de58117",
+        "7fe875773dc00742",
+        "7fe290cbf6ef26b1",
+        "7fec098c44546e90",
+        "7fed539e8f9af1d9"
+      ],
+      "divisor": 6,
+      "sum": {
+        "overflow": true
+      },
+      "mean": {
+        "bits": "7fe7ad4151274968"
+      }
+    },
+    {
+      "id": "random-060-mode-0",
+      "inputBits": [
+        "68d0fd01b78af441",
+        "db144b163e9d2e5e",
+        "e2184d90418bc704"
+      ],
+      "divisor": 3,
+      "sum": {
+        "bits": "68d0fd01b78af441"
+      },
+      "mean": {
+        "bits": "68b6a6acf4b945ac"
+      }
+    },
+    {
+      "id": "random-061-mode-1",
+      "inputBits": [
+        "b5c09ed3f08c9947",
+        "1a909037cd5b383e",
+        "35c09ed3f08c9947"
+      ],
+      "divisor": 3,
+      "sum": {
+        "bits": "1a909037cd5b383e"
+      },
+      "mean": {
+        "bits": "1a76159fbc79a053"
+      }
+    },
+    {
+      "id": "random-062-mode-2",
+      "inputBits": [
+        "0001f1aa544d685a",
+        "0007c63ce1db6fde",
+        "0003b19ade1da3ae",
+        "000893941006a147",
+        "000453f5d84e1ead",
+        "000d2f7741713d4b",
+        "00009dce77306ddf",
+        "00042a73261a2146",
+        "8007716356b1eee6",
+        "8009eadfc4e4ee77",
+        "800fe908855a311a",
+        "800d82dc80a0511c",
+        "80025333012b785c",
+        "000c148832c963bf",
+        "0001bfc7bf726752",
+        "800bb74870bc1328"
+      ],
+      "divisor": 16,
+      "sum": {
+        "bits": "8002b58ec5e617bc"
+      },
+      "mean": {
+        "bits": "80002b58ec5e617c"
+      }
+    },
+    {
+      "id": "random-063-mode-3",
+      "inputBits": [
+        "ffe2a2ffedc5087d",
+        "ffe251122086579d",
+        "ffed863d12880653",
+        "ffe616e1e405f7b4",
+        "ffeab38cdf339cf0",
+        "ffefd96ba6d03413",
+        "ffeb3fca563ac937",
+        "ffed964c3043ba86"
+      ],
+      "divisor": 8,
+      "sum": {
+        "overflow": true
+      },
+      "mean": {
+        "bits": "ffe97e88022b765c"
+      }
+    },
+    {
+      "id": "random-064-mode-0",
+      "inputBits": [
+        "080b75b07b0c2802",
+        "6fad78a938101d5c"
+      ],
+      "divisor": 2,
+      "sum": {
+        "bits": "6fad78a938101d5c"
+      },
+      "mean": {
+        "bits": "6f9d78a938101d5c"
+      }
+    },
+    {
+      "id": "random-065-mode-1",
+      "inputBits": [
+        "799b58ec540a36b0",
+        "c0405cbca6b62cac",
+        "c0f1fff48417232c",
+        "f99b58ec540a36b0",
+        "40405cbca6b62cac"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "c0f1fff48417232c"
+      },
+      "mean": {
+        "bits": "c0ccccba6cf1d1e0"
+      }
+    },
+    {
+      "id": "random-066-mode-2",
+      "inputBits": [
+        "00040c0a191504c8",
+        "800a59a7c2218f99",
+        "000f42aa15023b3a",
+        "8006232f30bec3b1",
+        "8005beb3c40a7c1d",
+        "80045ba029a6f860",
+        "000c163ca0206d46",
+        "0006aacf8245bb11",
+        "000bd426b07ce2a3",
+        "8008a4f4b6fb1e29",
+        "000c56d17b18821b",
+        "800b9a978ee55cd0"
+      ],
+      "divisor": 12,
+      "sum": {
+        "bits": "000f640155a08a57"
+      },
+      "mean": {
+        "bits": "0001485571cd60dd"
+      }
+    },
+    {
+      "id": "random-067-mode-3",
+      "inputBits": [
+        "7fe5abbaa4b5afda",
+        "7fe8471fc1df0c52",
+        "7fe86ae5ed2c6e65",
+        "7feabc5961d14e83",
+        "7fe99409c80871dd",
+        "7fe49e9fa0c3b206",
+        "7feac2a71715fd57",
+        "7fe44efb06ef9ba8",
+        "7fe419adc7e3eced",
+        "7feba5d6d12d61a8",
+        "7fe9acecd5d4b3fc"
+      ],
+      "divisor": 11,
+      "sum": {
+        "overflow": true
+      },
+      "mean": {
+        "bits": "7fe7fb2ac9c0edde"
+      }
+    },
+    {
+      "id": "random-068-mode-0",
+      "inputBits": [
+        "8d731522843cccb3",
+        "8430eb414f52a605",
+        "2e361daa4417ee1c",
+        "0a0349cc7dbd416f",
+        "e819181f736145dc",
+        "dc4191fb0ecc7d0d",
+        "ad55a21c5c7b2dc8",
+        "b6d2c6a24746b3ab"
+      ],
+      "divisor": 8,
+      "sum": {
+        "bits": "e819181f736145dc"
+      },
+      "mean": {
+        "bits": "e7e9181f736145dc"
+      }
+    },
+    {
+      "id": "random-069-mode-1",
+      "inputBits": [
+        "12574bfcabd5e535",
+        "ad1433c80bc3523e",
+        "92574bfcabd5e535",
+        "3bc3f6c10a11b0a9",
+        "49f2b04182d7420a",
+        "bbc3f6c10a11b0a9",
+        "2d1433c80bc3523e",
+        "9d4e603aed3d3e16",
+        "1d4e603aed3d3e16",
+        "fd19ca9186231238",
+        "2ac4a1b28a20656f",
+        "7d19ca9186231238",
+        "c9f2b04182d7420a"
+      ],
+      "divisor": 13,
+      "sum": {
+        "bits": "2ac4a1b28a20656f"
+      },
+      "mean": {
+        "bits": "2a89648cf8c56926"
+      }
+    },
+    {
+      "id": "random-070-mode-2",
+      "inputBits": [
+        "800cc78474e21b6b",
+        "0002809366cc6fed",
+        "800ddd4375cba4c8",
+        "00067e3cc320dc32",
+        "00002b1dfdd9b0d3",
+        "800ae389da3c4730",
+        "0001259b5a140673",
+        "8002066b6775b949",
+        "8008ec5ff5829142",
+        "00093163f14fddb5",
+        "000771822742faec"
+      ],
+      "divisor": 11,
+      "sum": {
+        "bits": "801588ad877475e8"
+      },
+      "mean": {
+        "bits": "8001f5270c5067cf"
+      }
+    },
+    {
+      "id": "random-071-mode-3",
+      "inputBits": [
+        "7fe7709747aa7333",
+        "7fea1d0b78345723",
+        "7fe876ec81b9ab8d",
+        "7fe08096836dfeb5",
+        "7fe53d37ff0aeccd",
+        "7fed9a859c25ce6b",
+        "7fe9f6901794a76a",
+        "7fe8a03ab2a72a0a",
+        "7fe3e01ff1eec5b0"
+      ],
+      "divisor": 9,
+      "sum": {
+        "overflow": true
+      },
+      "mean": {
+        "bits": "7fe7894fca43c0c6"
+      }
+    },
+    {
+      "id": "random-072-mode-0",
+      "inputBits": [
+        "84c1db9463c50a80",
+        "2a7e4f87ad8675bd"
+      ],
+      "divisor": 2,
+      "sum": {
+        "bits": "2a7e4f87ad8675bd"
+      },
+      "mean": {
+        "bits": "2a6e4f87ad8675bd"
+      }
+    },
+    {
+      "id": "random-073-mode-1",
+      "inputBits": [
+        "cfe671c733fdf44b",
+        "4fe671c733fdf44b",
+        "ea3a2a0a5270250a",
+        "6a3a2a0a5270250a",
+        "f84030cc6d6938fd",
+        "9682e63d223dd6ae",
+        "1682e63d223dd6ae"
+      ],
+      "divisor": 7,
+      "sum": {
+        "bits": "f84030cc6d6938fd"
+      },
+      "mean": {
+        "bits": "f81280e9a19cd36a"
+      }
+    },
+    {
+      "id": "random-074-mode-2",
+      "inputBits": [
+        "80045a8bfa1dd23e",
+        "0005e450b0550b26",
+        "800756ad331fc6f8",
+        "0005af5298db14b5",
+        "8009e6dfed05c9f3",
+        "0001259842822faf",
+        "8006945e8f917b2b",
+        "800868f82ad398e1",
+        "0009b82ab88cf1dc",
+        "80074f12c32bfd42",
+        "800819b846215ef7",
+        "00089e792fa3ff4c",
+        "000031937d4ab105",
+        "000aa0e887093076",
+        "0001b4adc6fc6eb7",
+        "800a4988261e6da2"
+      ],
+      "divisor": 16,
+      "sum": {
+        "bits": "8012b0b9c4e0b02c"
+      },
+      "mean": {
+        "bits": "80012b0b9c4e0b03"
+      }
+    },
+    {
+      "id": "random-075-mode-3",
+      "inputBits": [
+        "7fe484bdf70bd834",
+        "7feb6fadd8543072",
+        "7fe681a9221b439f",
+        "7fed9a54a9fe15f8",
+        "7fe0748bea5c7fdf",
+        "7fe46118b056a2ae",
+        "7fe744a815af4ee8",
+        "7fe4608f99e37c90",
+        "7fee6ae68941727b",
+        "7fe6a936619b704d",
+        "7fe73043300bbf52"
+      ],
+      "divisor": 11,
+      "sum": {
+        "overflow": true
+      },
+      "mean": {
+        "bits": "7fe758b2000f4494"
+      }
+    },
+    {
+      "id": "random-076-mode-0",
+      "inputBits": [
+        "3a9ad9584e41f98d",
+        "ca5d53c177226268",
+        "9c6d772b23991e15",
+        "4bb943797bc4205f",
+        "72f630d4351d2162",
+        "5d3a0ad9e190f63d",
+        "bc564e771d5feafb"
+      ],
+      "divisor": 7,
+      "sum": {
+        "bits": "72f630d4351d2162"
+      },
+      "mean": {
+        "bits": "72c95c603cb393de"
+      }
+    },
+    {
+      "id": "random-077-mode-1",
+      "inputBits": [
+        "090f370321b83340",
+        "82efdbcfd5a72ec0",
+        "810fff13d2778e05",
+        "b16382ae680bd31f",
+        "3dd4ddda4449e801",
+        "59776332937de1a4",
+        "882ff8a81f157ae3",
+        "010fff13d2778e05",
+        "3f8cc06d33bd2f91",
+        "d9776332937de1a4",
+        "02efdbcfd5a72ec0",
+        "1df34326fcb8c080",
+        "316382ae680bd31f",
+        "890f370321b83340",
+        "bf8cc06d33bd2f91",
+        "bdd4ddda4449e801",
+        "9df34326fcb8c080"
+      ],
+      "divisor": 17,
+      "sum": {
+        "bits": "882ff8a81f157ae3"
+      },
+      "mean": {
+        "bits": "87ee1734d1f6194e"
+      }
+    },
+    {
+      "id": "random-078-mode-2",
+      "inputBits": [
+        "8008b78c629cc117",
+        "800070d29e75ab69",
+        "000ef7e88d6d4f98",
+        "000bc60d9cec4422",
+        "00057a1bf3a06874",
+        "0006d71622ba609d",
+        "00020a777b0f6f4c",
+        "80058246be5e0523",
+        "8004a4dc7188136f",
+        "800fe14af2f09a02"
+      ],
+      "divisor": 10,
+      "sum": {
+        "bits": "0005e8d297daad03"
+      },
+      "mean": {
+        "bits": "000097484262aae7"
+      }
+    },
+    {
+      "id": "random-079-mode-3",
+      "inputBits": [
+        "7fe434af852078fe",
+        "7feb7b918a5e399e",
+        "7fe1546f672624aa"
+      ],
+      "divisor": 3,
+      "sum": {
+        "overflow": true
+      },
+      "mean": {
+        "bits": "7fe5ac3ad236f26d"
+      }
+    },
+    {
+      "id": "random-080-mode-0",
+      "inputBits": [
+        "ef7878e2afa3121e",
+        "5d1e1f2bf138d129",
+        "7ab4f89b7dc9b4bd",
+        "e3e151edb9ef46b1",
+        "d07aa6f7168168b6",
+        "735b8483352f4fc7",
+        "fb160fe125af459e",
+        "0a8ea595f0f0129a",
+        "d6d7753d2e677ee8"
+      ],
+      "divisor": 9,
+      "sum": {
+        "bits": "fb15bbfeb7b81ecb"
+      },
+      "mean": {
+        "bits": "fae351c5f8a3a998"
+      }
+    },
+    {
+      "id": "random-081-mode-1",
+      "inputBits": [
+        "64c10b0ea6bee638",
+        "d84622a6c6d7d010",
+        "6c9bbccbf3d7c4c7",
+        "201471a680a1ae46",
+        "672440c12897499c",
+        "ec9bbccbf3d7c4c7",
+        "a01471a680a1ae46",
+        "63e1d160859c97aa",
+        "e72440c12897499c",
+        "6dfc76c6ee752acd",
+        "e3e1d160859c97aa",
+        "e4c10b0ea6bee638",
+        "edfc76c6ee752acd"
+      ],
+      "divisor": 13,
+      "sum": {
+        "bits": "d84622a6c6d7d010"
+      },
+      "mean": {
+        "bits": "d80b3e571c1d4ed9"
+      }
+    },
+    {
+      "id": "random-082-mode-2",
+      "inputBits": [
+        "800804b5e3db6cc1",
+        "000125be89787b63",
+        "00003cddc0f96988",
+        "0003029f72cc8f19",
+        "800e984645cf1c48"
+      ],
+      "divisor": 5,
+      "sum": {
+        "bits": "801237c06c6c1505"
+      },
+      "mean": {
+        "bits": "8003a4c015af3767"
+      }
+    },
+    {
+      "id": "random-083-mode-3",
+      "inputBits": [
+        "7fe645e668ad11f5",
+        "7fea0d2e83c6f0d6",
+        "7feea8869d179b8d",
+        "7fe83b8937941d73",
+        "7fe9fa58063d9a9d"
+      ],
+      "divisor": 5,
+      "sum": {
+        "overflow": true
+      },
+      "mean": {
+        "bits": "7fe9d6b28e45de15"
+      }
+    },
+    {
+      "id": "random-084-mode-0",
+      "inputBits": [
+        "ee0927a6c917ef51",
+        "df1df80ee3fc8cc9",
+        "5e7b9c1ce51c7d3f",
+        "c5a2472292a827a9",
+        "17e38185fe54a409",
+        "32ab46cce1021747",
+        "dec9c8552a0464bd",
+        "93b96635155150c2",
+        "8c3119ee63ff629d"
+      ],
+      "divisor": 9,
+      "sum": {
+        "bits": "ee0927a6c917ef51"
+      },
+      "mean": {
+        "bits": "edd65c2279dc62f3"
+      }
+    },
+    {
+      "id": "random-085-mode-1",
+      "inputBits": [
+        "5b04502efac05968",
+        "ca6c421d9df56b5b",
+        "334bfa7036568cfc",
+        "d24fb2c2de30d54a",
+        "b2423d8173383e66",
+        "32423d8173383e66",
+        "524fb2c2de30d54a",
+        "026dbb626d3245e2",
+        "db04502efac05968",
+        "4a6c421d9df56b5b",
+        "826dbb626d3245e2"
+      ],
+      "divisor": 11,
+      "sum": {
+        "bits": "334bfa7036568cfc"
+      },
+      "mean": {
+        "bits": "3314590bca6d7dcf"
+      }
+    },
+    {
+      "id": "random-086-mode-2",
+      "inputBits": [
+        "800769e83a336670",
+        "800513cb4112e332",
+        "000f28d99e756cbd",
+        "0003c8f244186fdb",
+        "80060e907cb46b8a",
+        "0006eea2d8f989f9",
+        "00045c3da04ddb01",
+        "000c78603dd32a40",
+        "8006a87623d0e14a",
+        "00073fa4dec4d160",
+        "00008f863f357ac7",
+        "000f63e6f2da63d1",
+        "0007d15e6b0e805f",
+        "000261f11d48aa45",
+        "8004819e34aeedf0"
+      ],
+      "divisor": 15,
+      "sum": {
+        "bits": "0027328af12ce104"
+      },
+      "mean": {
+        "bits": "000317ce424a4023"
+      }
+    }
+  ]
+}

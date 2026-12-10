@@ -423,7 +423,7 @@ fn dispatch(value : Json) -> Json raise @cdf.CdfError {
   let shape = Json::array(block.shape.map(n => Json::string(n.to_string())))
   if is_physical || op == "stats" {
     let physical = @cdf.decode_physical(block, info.attributes)
-    let stats = summary_json(@cdf.summarize(physical.values))
+    let stats = summary_json(physical.summarize())
     return {
       "ok": true,
       "shape": shape,

@@ -30,7 +30,7 @@ try {
     }
     Invoke-MoonCDFCheck 'moon' @('run','cmd/demo')
     Invoke-MoonCDFCheck 'node' @('scripts/build.mjs')
-    Invoke-MoonCDFCheck 'node' @('--test','tests/build.test.mjs','tests/cli.test.mjs','tests/sdk.test.mjs','tests/cf-validity.test.mjs','tests/float-validity.test.mjs')
+    Invoke-MoonCDFCheck 'node' @('--test','tests/build.test.mjs','tests/cli.test.mjs','tests/sdk.test.mjs','tests/cf-validity.test.mjs','tests/float-validity.test.mjs','tests/numeric-016.test.mjs')
     Invoke-MoonCDFCheck 'node' @('examples/scenarios.mjs','js')
     Invoke-MoonCDFCheck 'node' @('examples/scenarios.mjs','wasm-gc')
     Invoke-MoonCDFCheck 'node' @('tests/falsification.mjs')
@@ -38,6 +38,7 @@ try {
     Invoke-MoonCDFCheck $pythonExecutable @('scripts/test-license-gate.py')
     Invoke-MoonCDFCheck $pythonExecutable @('scripts/verify-external.py')
     Invoke-MoonCDFCheck $pythonExecutable @('scripts/verify-float-fixtures.py')
+    Invoke-MoonCDFCheck $pythonExecutable @('scripts/verify-numeric-oracle.py')
     Invoke-MoonCDFCheck $pythonExecutable @('scripts/generate-large-file-tests.py')
     Invoke-MoonCDFCheck 'node' @('--max-old-space-size=2048','tests/large-files.mjs')
     if ($PublicSample) { Invoke-MoonCDFCheck $pythonExecutable @('scripts/verify-public-sample.py') }

@@ -559,10 +559,43 @@ test "published floating raw values survive CF filtering and explicit valid rang
   assert_eq(source.values("v"), raw)
   let filtered = source.physical_section("v", [0L], [2L])
   assert_eq(filtered.values, [Some(1.0), None])
-  assert_eq(filtered.missing, 0)
+  assert_eq(filtered.missing, 1) // total-missing-since-0.1.6
   assert_eq(filtered.outside_valid_range, 1)
   attrs.push({name: "valid_range", data_type: @cdf.Float32, values: [@cdf.Real(-3.4028234663852886e38), @cdf.Real(3.4028234663852886e38)]})
   let explicit = @cdf.open_bytes(@cdf.write_bytes(doc))
   assert_eq(explicit.physical_section("v", [0L], [2L]).values, [Some(1.0), Some(3.0000000054977558e38)])
   assert_eq(source.values("v"), raw)
+}
+
+// 0.1.6 precise reductions and exclusion provenance
+///|
+test "published mean keeps finite extrema and subnormal results" {
+  let tiny = 1UL.reinterpret_as_double()
+  let maximum = 1.7976931348623157e308
+  assert_eq(@cdf.summarize([Some(maximum),Some(maximum)]).mean, Some(maximum))
+  assert_eq(@cdf.summarize([Some(tiny),Some(tiny),Some(0.0)]).mean, Some(tiny))
+  assert_eq(@cdf.summarize([Some(tiny),Some(0.0)]).mean, Some(0.0))
+  let values = [Some(1.0e308),Some(1.0e100),Some(1.0),Some(-1.0e308),Some(-1.0e100)]
+  assert_eq(@cdf.reduce_physical([5L], values, [0], @cdf.Sum).values,[Some(1.0)])
+}
+
+///|
+test "published physical summary preserves three disjoint exclusion reasons" {
+  let source = @cdf.open_bytes(@cdf.write_bytes({format:@cdf.Cdf2,
+    dimensions:[{name:"x",length:6L,unlimited:false}],attributes:[],
+    variables:[{name:"v",data_type:@cdf.Float64,dimensions:[0],
+      attributes:[{name:"_FillValue",data_type:@cdf.Float64,values:[@cdf.Real(-999.0)]},
+        {name:"valid_range",data_type:@cdf.Float64,values:[@cdf.Real(0.0),@cdf.Real(10.0)]}],
+      values:[@cdf.Real(1),@cdf.Real(0.0/0.0),@cdf.Real(1.0/0.0),@cdf.Real(-1.0/0.0),@cdf.Real(-999),@cdf.Real(20)]}]}))
+  let physical=source.physical_section("v",[0L],[6L])
+  for result in [physical.summarize(),source.scan_summary("v",tile_values=1)] {
+    assert_eq(result.count,1)
+    assert_eq(result.missing,5)
+    assert_eq(result.marked_missing,1)
+    assert_eq(result.nonfinite,3)
+    assert_eq(result.outside_valid_range,1)
+    assert_eq(result.mean,Some(1.0))
+  }
+  assert_eq(physical.missing,5)
+  assert_eq(physical.marked_missing,1)
 }

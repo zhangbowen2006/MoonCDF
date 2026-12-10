@@ -68,7 +68,11 @@ test "missing and validity checks precede scaling and offset" {
   }
   let physical = decode_physical(block, attrs)
   assert_eq(physical.values, [Some(274.15), None, None, Some(275.15)])
-  assert_eq(physical.missing, 1)
+  assert_eq(physical.marked_missing, 1)
+  assert_eq(
+    physical.missing,
+    physical.marked_missing + physical.outside_valid_range + physical.nonfinite,
+  )
   assert_eq(physical.outside_valid_range, 1)
   assert_eq(pack_physical([Some(274.15), None, Some(275.15)], Int16, attrs), [
     Signed(10L),

@@ -17,6 +17,9 @@ for(const backend of ['js','wasm-gc']) {
       assert.equal(result.outside_valid_range,vector.outside_valid_range);
       assert.equal(result.nonfinite,vector.nonfinite);
       assert.equal(result.summary.missing,result.outside_valid_range+result.nonfinite+vector.fill_missing);
+      assert.equal(result.summary.marked_missing,vector.fill_missing);
+      assert.equal(result.summary.nonfinite,vector.nonfinite);
+      assert.equal(result.summary.outside_valid_range,vector.outside_valid_range);
       const present=vector.physical.filter(x=>x!==null);
       const mean=present.length?present.reduce((sum,x)=>sum+x,0)/present.length:null;
       assert.equal(engine.stats(bytes,'v').summary.mean,mean);

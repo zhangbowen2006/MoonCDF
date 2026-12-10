@@ -209,7 +209,11 @@ test "CF implicit negative integer fill bounds reject values below fill" {
     attrs,
   )
   assert_eq(decoded.values, [None, None, Some(-998.0)])
-  assert_eq(decoded.missing, 1)
+  assert_eq(decoded.marked_missing, 1)
+  assert_eq(
+    decoded.missing,
+    decoded.marked_missing + decoded.outside_valid_range + decoded.nonfinite,
+  )
   assert_eq(decoded.outside_valid_range, 1)
   assert_eq(decoded.nonfinite, 0)
   assert_eq(pack_physical([Some(-998.0), None], Int16, attrs), [
@@ -271,7 +275,11 @@ test "CF default signed integer fills exclude the lower storage extreme" {
     ] {
     let decoded = decode_physical(cf_validity_block(kind, values), [])
     assert_eq(decoded.values, expected)
-    assert_eq(decoded.missing, 1)
+    assert_eq(decoded.marked_missing, 1)
+    assert_eq(
+      decoded.missing,
+      decoded.marked_missing + decoded.outside_valid_range + decoded.nonfinite,
+    )
     assert_eq(decoded.outside_valid_range, 1)
   }
 }
@@ -312,7 +320,11 @@ test "CF byte variables without an explicit fill preserve every bit pattern" {
     assert_eq(source.section("v", [0L], [256L]).values, raw)
     let decoded = source.physical_section("v", [0L], [256L])
     assert_true(!decoded.values.any(value => value is None))
-    assert_eq(decoded.missing, 0)
+    assert_eq(decoded.marked_missing, 0)
+    assert_eq(
+      decoded.missing,
+      decoded.marked_missing + decoded.outside_valid_range + decoded.nonfinite,
+    )
     assert_eq(decoded.outside_valid_range, 0)
     assert_eq(pack_physical(decoded.values, kind, attrs), raw)
     let scanned = source.scan_summary("v", tile_values=7)
@@ -423,7 +435,11 @@ test "CF missing_value markers do not supply an implicit validity boundary" {
     attrs,
   )
   assert_eq(decoded.values, [Some(-1000.0), None, None, Some(1000.0)])
-  assert_eq(decoded.missing, 2)
+  assert_eq(decoded.marked_missing, 2)
+  assert_eq(
+    decoded.missing,
+    decoded.marked_missing + decoded.outside_valid_range + decoded.nonfinite,
+  )
   assert_eq(decoded.outside_valid_range, 0)
 }
 
@@ -574,7 +590,11 @@ test "CF inferred 64 bit bounds do not require inexact fill conversion to Float6
   ]
   let signed = decode_physical(cf_validity_block(Int64, signed_values), [])
   assert_eq(signed.values, [None, None, None, Some(0.0), Some(42.0)])
-  assert_eq(signed.missing, 1)
+  assert_eq(signed.marked_missing, 1)
+  assert_eq(
+    signed.missing,
+    signed.marked_missing + signed.outside_valid_range + signed.nonfinite,
+  )
   assert_eq(signed.outside_valid_range, 2)
   let unsigned_values = [
     Unsigned(0UL),
@@ -584,7 +604,11 @@ test "CF inferred 64 bit bounds do not require inexact fill conversion to Float6
   ]
   let unsigned = decode_physical(cf_validity_block(UInt64, unsigned_values), [])
   assert_eq(unsigned.values, [Some(0.0), Some(42.0), None, None])
-  assert_eq(unsigned.missing, 1)
+  assert_eq(unsigned.marked_missing, 1)
+  assert_eq(
+    unsigned.missing,
+    unsigned.marked_missing + unsigned.outside_valid_range + unsigned.nonfinite,
+  )
   assert_eq(unsigned.outside_valid_range, 1)
   for (kind, raw) in [(Int64, signed_values), (UInt64, unsigned_values)] {
     let source = cf_validity_source(kind, [], raw)
@@ -634,7 +658,11 @@ test "CF Float32 implicit fill gap excludes the neighbor and includes the bound"
       None,
       None,
     ])
-    assert_eq(decoded.missing, 1)
+    assert_eq(decoded.marked_missing, 1)
+    assert_eq(
+      decoded.missing,
+      decoded.marked_missing + decoded.outside_valid_range + decoded.nonfinite,
+    )
     assert_eq(decoded.outside_valid_range, 2)
     assert_eq(pack_physical([decoded.values[1]], Float32, attrs), [raw[1]])
     assert_true(
@@ -682,7 +710,11 @@ test "CF Float64 implicit fill gap excludes the neighbor and includes the bound"
       None,
       None,
     ])
-    assert_eq(decoded.missing, 1)
+    assert_eq(decoded.marked_missing, 1)
+    assert_eq(
+      decoded.missing,
+      decoded.marked_missing + decoded.outside_valid_range + decoded.nonfinite,
+    )
     assert_eq(decoded.outside_valid_range, 2)
     assert_eq(pack_physical([decoded.values[1]], Float64, attrs), [raw[1]])
     assert_true(
@@ -765,7 +797,11 @@ test "CF default floating fills infer the storage gap without explicit metadata"
     None,
     None,
   ])
-  assert_eq(f32.missing, 1)
+  assert_eq(f32.marked_missing, 1)
+  assert_eq(
+    f32.missing,
+    f32.marked_missing + f32.outside_valid_range + f32.nonfinite,
+  )
   assert_eq(f32.outside_valid_range, 2)
   let f64_bits = [
     0x479dfffffffffffeUL, 0x479dffffffffffffUL, 0x479e000000000000UL, 0x479e000000000001UL,
@@ -778,7 +814,11 @@ test "CF default floating fills infer the storage gap without explicit metadata"
     None,
     None,
   ])
-  assert_eq(f64.missing, 1)
+  assert_eq(f64.marked_missing, 1)
+  assert_eq(
+    f64.missing,
+    f64.marked_missing + f64.outside_valid_range + f64.nonfinite,
+  )
   assert_eq(f64.outside_valid_range, 2)
 }
 
@@ -799,7 +839,11 @@ test "CF inferred ranges keep nonfinite classification separate from finite outl
         attrs,
       )
       assert_eq(decoded.values, [None, None, None, None])
-      assert_eq(decoded.missing, 1)
+      assert_eq(decoded.marked_missing, 1)
+      assert_eq(
+        decoded.missing,
+        decoded.marked_missing + decoded.outside_valid_range + decoded.nonfinite,
+      )
       assert_eq(decoded.nonfinite, 3)
       assert_eq(decoded.outside_valid_range, 0)
     }
@@ -829,7 +873,11 @@ test "CF zero floating fills infer a lower bound across signed zero and subnorma
       None,
       Some(Float::reinterpret_from_int(2).to_double()),
     ])
-    assert_eq(f32.missing, 2)
+    assert_eq(f32.marked_missing, 2)
+    assert_eq(
+      f32.missing,
+      f32.marked_missing + f32.outside_valid_range + f32.nonfinite,
+    )
     assert_eq(f32.outside_valid_range, 2)
     let f64_values = [0x8000000000000001UL, 0x8000000000000000UL, 0UL, 1UL, 2UL]
     let f64_attrs = [
@@ -849,7 +897,11 @@ test "CF zero floating fills infer a lower bound across signed zero and subnorma
       None,
       Some(2UL.reinterpret_as_double()),
     ])
-    assert_eq(f64.missing, 2)
+    assert_eq(f64.marked_missing, 2)
+    assert_eq(
+      f64.missing,
+      f64.marked_missing + f64.outside_valid_range + f64.nonfinite,
+    )
     assert_eq(f64.outside_valid_range, 2)
   }
 }
@@ -866,7 +918,11 @@ test "CF inferred masks precede scaling and agree across raw reads scans and sta
   assert_eq(source.section("v", [0L], [4L]).values, raw)
   let physical = source.physical_section("v", [0L], [4L])
   assert_eq(physical.values, [None, None, Some(1.0), Some(2.0)])
-  assert_eq(physical.missing, 1)
+  assert_eq(physical.marked_missing, 1)
+  assert_eq(
+    physical.missing,
+    physical.marked_missing + physical.outside_valid_range + physical.nonfinite,
+  )
   assert_eq(physical.outside_valid_range, 1)
   let summary = summarize(physical.values)
   assert_eq(summary.count, 2)

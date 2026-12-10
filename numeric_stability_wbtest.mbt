@@ -16,6 +16,33 @@ test "summary and reduction avoid representable standard deviation underflow and
 }
 
 ///|
+test "exact reductions isolate groups and retain singleton and empty groups" {
+  let values = [
+    Some(1.0e16),
+    None,
+    Some(3.0),
+    None,
+    Some(1.0),
+    Some(2.0),
+    Some(4.0),
+    None,
+    Some(-1.0e16),
+    None,
+    Some(5.0),
+    None,
+  ]
+  let sum = reduce_physical([3L, 4L], values, [0], Sum)
+  assert_eq(sum.values, [Some(1.0), Some(2.0), Some(12.0), None])
+  assert_eq(sum.counts, [3, 1, 3, 0])
+  assert_eq(reduce_physical([3L, 4L], values, [0], Mean).values, [
+    Some(1.0 / 3.0),
+    Some(2.0),
+    Some(4.0),
+    None,
+  ])
+}
+
+///|
 test "small spread around a large offset retains its standard deviation" {
   let summary = summarize([Some(10000000000000000.0), Some(10000000000000002.0)])
   assert_eq(summary.population_stddev, Some(1.0))

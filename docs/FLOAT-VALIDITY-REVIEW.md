@@ -22,7 +22,7 @@
 
 ## 如何区分原因
 
-MoonBit `PhysicalData.missing`统计填充/缺失标记，`outside_valid_range`统计范围外值，`nonfinite`统计其他非有限数。SDK读取的 `summary.missing`则是最终空值总数，它与原因计数含义不同。独立向量 `[1,3e38,默认fill,+Infinity]`在Float32下返回一个有效值、一个范围外值、一个填充值和一个其他非有限值，各原因可核对，原始值均可重读。
+历史0.1.5的 `PhysicalData.missing`统计填充/缺失标记，SDK `summary.missing`则为最终空值总数。0.1.6修复这个同名歧义：两者missing均为总排除，旧标记计数改由marked_missing提供；outside_valid_range和nonfinite分别为范围外和其他非有限数，三个原因互斥相加等于missing。[完整迁移说明](NUMERIC-SEMANTICS.md)。独立向量 `[1,3e38,默认fill,+Infinity]`在Float32下返回一个有效值、一个范围外值、一个填充值和一个其他非有限值，各原因可核对，原始值均可重读。
 
 公开复验：`node --test tests/float-validity.test.mjs`。7个独立输入含三组范围对照及一组原因计数，测试不会把“所有浮点数返回None”作为通过条件。0.1.5的包消费者另从公共MoonBit入口验证原始值、缺省物理范围及显式范围对照。
 

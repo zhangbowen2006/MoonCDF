@@ -90,9 +90,12 @@ fn centered_moment(
 priv struct SummaryState {
   mut count : Int32
   mut missing : Int32
+  mut marked_missing : Int32
+  mut outside_valid_range : Int32
+  mut nonfinite : Int32
   mut minimum : Double?
   mut maximum : Double?
-  mut mean : Double
+  total : ExactSum
   mut anchor : Double
   mut scale : Double
   mut centered_mean : Double
@@ -105,9 +108,12 @@ fn summary_state() -> SummaryState {
   {
     count: 0,
     missing: 0,
+    marked_missing: 0,
+    outside_valid_range: 0,
+    nonfinite: 0,
     minimum: None,
     maximum: None,
-    mean: 0.0,
+    total: exact_sum(),
     anchor: 0.0,
     scale: 0.0,
     centered_mean: 0.0,
@@ -117,16 +123,16 @@ fn summary_state() -> SummaryState {
 }
 
 ///|
-fn SummaryState::observe(
-  self : SummaryState,
-  optional : Double?,
-) -> Unit raise CdfError {
+fn SummaryState::observe(self : SummaryState, optional : Double?) -> Unit {
   guard optional is Some(number) else {
     self.missing += 1
+    self.marked_missing += 1
     return
   }
   if number.is_nan() || number.is_inf() {
-    raise Invalid("summary expects finite values or explicit missing values")
+    self.missing += 1
+    self.nonfinite += 1
+    return
   }
   self.count += 1
   self.minimum = Some(
@@ -141,7 +147,7 @@ fn SummaryState::observe(
       Some(old) => old.max(number)
     },
   )
-  self.mean = weighted_mean(self.mean, self.count - 1, number, 1)
+  self.total.add(number)
   if self.count == 1 {
     self.anchor = number
     return
@@ -162,19 +168,64 @@ fn SummaryState::observe(
 }
 
 ///|
-fn SummaryState::finish(self : SummaryState) -> NumericSummary {
+fn SummaryState::finish(self : SummaryState) -> NumericSummary raise CdfError {
   {
     count: self.count,
     missing: self.missing,
+    marked_missing: self.marked_missing,
+    outside_valid_range: self.outside_valid_range,
+    nonfinite: self.nonfinite,
     minimum: self.minimum,
     maximum: self.maximum,
     mean: if self.count == 0 {
       None
     } else {
-      Some(self.mean)
+      Some(self.total.value(self.count))
     },
     population_stddev: moment_stddev(self.scale, self.squares, self.count),
   }
+}
+
+///|
+fn SummaryState::observe_physical(
+  self : SummaryState,
+  data : PhysicalData,
+) -> Unit raise CdfError {
+  if data.values.length() > 1000000 ||
+    shape_count(data.shape, 1000000L) != data.values.length().to_int64() {
+    raise Invalid("physical summary shape and value budget disagree")
+  }
+  if data.missing < 0 ||
+    data.marked_missing < 0 ||
+    data.nonfinite < 0 ||
+    data.outside_valid_range < 0 ||
+    data.missing.to_int64() !=
+    data.marked_missing.to_int64() +
+    data.nonfinite.to_int64() +
+    data.outside_valid_range.to_int64() {
+    raise Invalid("physical summary exclusion counters disagree")
+  }
+  let mut excluded = 0
+  for value in data.values {
+    match value {
+      None => excluded += 1
+      Some(number) => {
+        if number.is_nan() || number.is_inf() {
+          raise Invalid(
+            "decoded physical values were modified to nonfinite data",
+          )
+        }
+        self.observe(value)
+      }
+    }
+  }
+  if excluded != data.missing {
+    raise Invalid("decoded physical values and exclusion counters disagree")
+  }
+  self.missing += data.missing
+  self.marked_missing += data.marked_missing
+  self.nonfinite += data.nonfinite
+  self.outside_valid_range += data.outside_valid_range
 }
 
 ///|

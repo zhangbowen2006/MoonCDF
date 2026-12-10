@@ -127,6 +127,37 @@ try:
 
     (consumer / 'moon.pkg').write_text(f'import {{ "{MODULE}" @cdf }} for "test"\n', encoding='utf-8')
     template = (ROOT / 'tests/package-consumer.mbt').read_text(encoding='utf-8')
+    if release_numbers < (0, 1, 6):
+        template = template.split('// 0.1.6 precise reductions and exclusion provenance', 1)[0]
+        marker = 'assert_eq(filtered.missing, 1) // total-missing-since-0.1.6'
+        assert template.count(marker) == 1, 'review historical 0.1.5 counter adaptation'
+        template = template.replace(marker, 'assert_eq(filtered.missing, 0)')
+    else:
+        template += '\n' + (ROOT / 'tests/numeric-original-cases.mbt').read_text(encoding='utf-8')
+        # Run the same independent rational bit vectors on every consumer target,
+        # including Native; SDK-only evidence cannot establish Native numerics.
+        vectors = json.loads((ROOT / 'tests/fixtures/numeric-oracle.json').read_text(encoding='utf-8'))['cases']
+        rows = []
+        for vector in vectors:
+            values = ','.join(f'Some(0x{bits}UL.reinterpret_as_double())' for bits in vector['inputBits'])
+            expected_sum = 'None' if vector['sum'].get('overflow') else f'Some(0x{vector["sum"]["bits"]}UL)'
+            rows.append(f'([{values}],0x{vector["mean"]["bits"]}UL,{expected_sum})')
+        template += '\n' + '''
+test "published numeric vectors match independent rational bits" {
+  let cases : Array[(Array[Double?], UInt64, UInt64?)] = [
+''' + ',\n'.join(rows) + '''
+  ]
+  for (values, expected_mean, expected_sum) in cases {
+    assert_eq(@cdf.summarize(values).mean.unwrap().reinterpret_as_uint64(), expected_mean)
+    let shape = [values.length().to_int64()]
+    assert_eq(@cdf.reduce_physical(shape, values, [0], @cdf.Mean).values[0].unwrap().reinterpret_as_uint64(), expected_mean)
+    match expected_sum {
+      Some(bits) => assert_eq(@cdf.reduce_physical(shape, values, [0], @cdf.Sum).values[0].unwrap().reinterpret_as_uint64(), bits)
+      None => assert_true(try { ignore(@cdf.reduce_physical(shape, values, [0], @cdf.Sum)); false } catch { @cdf.Unsupported(_) => true; _ => false })
+    }
+  }
+}
+'''
     # Keep historical-package checks meaningful without applying newly fixed
     # 0.1.4 behavior assertions to immutable older releases.
     if release_numbers < (0, 1, 5):
@@ -134,7 +165,7 @@ try:
     if release_numbers < (0, 1, 4):
         template = template.split('// 0.1.4 CF validity regressions', 1)[0]
     test_count = len(re.findall(r'^test\s+"', template, re.M))
-    expected_count = 18 if release_numbers >= (0, 1, 5) else 17 if release_numbers >= (0, 1, 4) else 15
+    expected_count = 25 if release_numbers >= (0, 1, 6) else 18 if release_numbers >= (0, 1, 5) else 17 if release_numbers >= (0, 1, 4) else 15
     assert test_count == expected_count, 'review changed test inventory before accepting new counts'
     (consumer / 'consumer_test.mbt').write_text(template, encoding='utf-8')
     targets = ['js', 'wasm', 'wasm-gc'] + (['native'] if args.native or sys.platform == 'linux' else [])

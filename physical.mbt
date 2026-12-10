@@ -3,6 +3,7 @@ pub struct PhysicalData {
   shape : Array[Int64]
   values : Array[Double?]
   missing : Int32
+  marked_missing : Int32
   outside_valid_range : Int32
   nonfinite : Int32
   scale_factor : Double
@@ -13,6 +14,9 @@ pub struct PhysicalData {
 pub struct NumericSummary {
   count : Int32
   missing : Int32
+  marked_missing : Int32
+  outside_valid_range : Int32
+  nonfinite : Int32
   minimum : Double?
   maximum : Double?
   mean : Double?
@@ -341,13 +345,13 @@ fn decode_with_packing(
     shape_count(block.shape, 1000000L) != block.values.length().to_int64() {
     raise Invalid("block shape and value count disagree")
   }
-  let mut missing = 0
+  let mut marked_missing = 0
   let mut outside_valid_range = 0
   let mut nonfinite = 0
   let values = block.values.map(raw => {
     let raw = storage_value(raw, block.data_type)
     if model.missing.any(marker => same_value(marker, raw)) {
-      missing += 1
+      marked_missing += 1
       return None
     }
     if raw is Real(number) && (number.is_nan() || number.is_inf()) {
@@ -375,7 +379,8 @@ fn decode_with_packing(
   {
     shape: block.shape.copy(),
     values,
-    missing,
+    missing: marked_missing + outside_valid_range + nonfinite,
+    marked_missing,
     outside_valid_range,
     nonfinite,
     scale_factor: model.scale,
@@ -519,5 +524,17 @@ pub fn summarize(values : Array[Double?]) -> NumericSummary raise CdfError {
   for value in values {
     state.observe(value)
   }
+  state.finish()
+}
+
+///|
+/// Summarize decoded values without losing the reasons for excluded values.
+/// missing is the total; marked_missing, nonfinite and outside_valid_range
+/// partition that total. Mutated values with stale counters are rejected.
+pub fn PhysicalData::summarize(
+  self : PhysicalData,
+) -> NumericSummary raise CdfError {
+  let state = summary_state()
+  state.observe_physical(self)
   state.finish()
 }

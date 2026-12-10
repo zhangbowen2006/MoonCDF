@@ -102,9 +102,7 @@ pub fn Dataset::scan_summary(
   let total = summary_state()
   self.for_each_tile(name, tile_shape, (_origin, block) => {
     let physical = decode_with_packing(block, model)
-    for value in physical.values {
-      total.observe(value)
-    }
+    total.observe_physical(physical)
   })
   total.finish()
 }

@@ -1,5 +1,15 @@
 # 本地验证记录
 
+## 0.1.6 数值与计数修复（2026-12-11）
+
+先在精确公开0.1.5、没有工作区覆盖的下游，实际复现四项失败，原始日志在 `generated/maintenance-016/baseline.*`：取消误差mean/sum错误、NaN直接汇总抛错、physical与scan的missing不一致。公开原测试文件 `tests/numeric-original-cases.mbt` 的SHA-256为 `4bebe0b1d27b521a38f90298ac53d380994561463a460062135bf8d73f6f8bda`，0.1.6包消费者原样复跑这四项，不改正确预期。核实本机main与远端一致，不存在外部报告中的f9a53cf分叉；没有reset、删分支或强推。
+
+实际修改有限Float64的求和/均值实现，而不是只补文档；整数位模式累加和一次舍入保留取消残差、极值及次正规值。标准差原缩放中心矩路径保留。missing统一为总排除，marked_missing/nonfinite/outside_valid_range为互斥原因；PhysicalData::summarize、SDK read/stats与分块scan保留同一原因计数。保持CF缺省范围推导、物理写入拒绝非有限输入及64位整数精度规则。兼容迁移见 [NUMERIC-SEMANTICS.md](NUMERIC-SEMANTICS.md)。
+
+本地固定工具链严格检查及JS/Wasm/Wasm GC各118项通过；Node29项通过，含两个后端各256组Python Fraction独立预期，覆盖25种最终sum溢出、强取消、排列、次正规、halfway、负零及分组隔离。Python oracle默认只读重算，fixture SHA-256为 `1073b36bd1e53e18229a3f89cc418a9585c306289711b7170b2a1939e373e048`；本地源码归档下游三个目标各25项通过，含原四项失败和整组256向量的公共API复验。旧0.1.5消费者仍按原18项断言通过，不能把旧包改测成新语义。
+
+本地补充复验：148项外部对照、7个独立浮点文件、64次反例、12次大文件、15项浏览器、许可材料及5项许可负向检查均通过。一次并行证据采集遇到共享日志索引的Windows文件锁，未计作通过；改用独立证据目录重跑浏览器15项通过，原失败记录保留。其余干净跨平台CI、发布、tag和公开归档证据在实际完成后于本节补录；上述本地候选通过不冒充注册表0.1.6已发布。历史不可变包及tag保留，后续发布事实以GitHub main记录为准；不改申报书。
+
 ## Windows Native 补验（2026-12-10，公开包0.1.5）
 
 [Windows专项CI](https://github.com/zhangbowen2006/MoonCDF/actions/runs/48526081220)以 `workflow_dispatch` 实际执行源码提交 [`bbe471498e6dcc6d17c0a93c4c5e7816ae6d884c`](https://github.com/zhangbowen2006/MoonCDF/commit/bbe471498e6dcc6d17c0a93c4c5e7816ae6d884c)，固定及当前工具链两个作业均success。实际宿主是Windows Server 2025 AMD64，cl `19.52.37029.0`、Windows SDK `10.0.26100.0`、x64；工具链分别为固定 `0.10.17+093cb8f9c` 和当前 `1.0.0-rc2+ca74ebe6d`。不将此前Linux Native结果当作Windows证据，也不将runner文档中的旧编译器版本当作实际环境。

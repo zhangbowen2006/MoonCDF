@@ -225,6 +225,9 @@ pub impl @debug.Debug for Limits
 pub struct NumericSummary {
   count : Int32
   missing : Int32
+  marked_missing : Int32
+  outside_valid_range : Int32
+  nonfinite : Int32
   minimum : Double?
   maximum : Double?
   mean : Double?
@@ -235,11 +238,13 @@ pub struct PhysicalData {
   shape : Array[Int64]
   values : Array[Double?]
   missing : Int32
+  marked_missing : Int32
   outside_valid_range : Int32
   nonfinite : Int32
   scale_factor : Double
   add_offset : Double
 }
+pub fn PhysicalData::summarize(Self) -> NumericSummary raise CdfError
 
 pub(all) struct RecordBatch {
   variable : String

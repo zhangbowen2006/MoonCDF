@@ -55,10 +55,14 @@ pub fn reduce_physical(
     return { shape: output_shape, values: [], counts: [], }
   }
   let counts = Array::make(size, 0)
-  let sums = Array::make(size, 0.0)
-  let corrections = Array::make(size, 0.0)
-  let means = Array::make(size, 0.0)
+  let exact = reduction == Sum || reduction == Mean
+  // Link source indices rather than allocating one full accumulator per group.
+  // One fixed-size accumulator is reused during finalization (O(N + groups)
+  // storage, including the existing input, never 72 limbs per output group).
+  let heads = Array::make(if exact { size } else { 0 }, -1)
+  let links = Array::make(if exact { values.length() } else { 0 }, -1)
   let moment_size = if reduction == PopulationStddev { size } else { 0 }
+  let corrections = Array::make(moment_size, 0.0)
   let moments = Array::make(moment_size, 0.0)
   let moment_scales = Array::make(moment_size, 0.0)
   let moment_anchors = Array::make(moment_size, 0.0)
@@ -101,8 +105,10 @@ pub fn reduce_physical(
         minimum[g] = minimum[g].min(number)
         maximum[g] = maximum[g].max(number)
       }
-      let old_mean = means[g]
-      means[g] = weighted_mean(old_mean, previous, number, 1)
+      if exact {
+        links[index] = heads[g]
+        heads[g] = index
+      }
       if reduction == PopulationStddev && previous > 0 {
         let (new_scale, mean, sum, correction) = centered_moment(
           moment_anchors[g],
@@ -118,14 +124,9 @@ pub fn reduce_physical(
         moments[g] = sum
         corrections[g] = correction
       }
-      if reduction == Sum {
-        let corrected = number - corrections[g]
-        let next = sums[g] + corrected
-        corrections[g] = next - sums[g] - corrected
-        sums[g] = next
-      }
     }
   }
+  let accumulator = exact_sum()
   let output = Array::makei(size, group => {
     if reduction == Count {
       return Some(counts[group].to_double())
@@ -133,11 +134,30 @@ pub fn reduce_physical(
     if counts[group] == 0 {
       return None
     }
+    if exact {
+      if counts[group] == 1 {
+        return match values[heads[group]] {
+          Some(number) => Some(if number == 0.0 { 0.0 } else { number })
+          None => None
+        }
+      }
+      accumulator.clear()
+      let mut index = heads[group]
+      while index >= 0 {
+        if values[index] is Some(number) {
+          accumulator.add(number)
+        }
+        index = links[index]
+      }
+      return Some(
+        accumulator.value(if reduction == Mean { counts[group] } else { 1 }),
+      )
+    }
     let result = match reduction {
-      Mean => means[group]
+      Mean => raise Invalid("exact mean was not finalized")
       Minimum => minimum[group]
       Maximum => maximum[group]
-      Sum => sums[group]
+      Sum => raise Invalid("exact sum was not finalized")
       Count => counts[group].to_double()
       PopulationStddev =>
         match

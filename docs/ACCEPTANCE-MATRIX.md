@@ -8,6 +8,7 @@
 
 | 原发现 | 复验入口 | 预期 | 实测或证据位置 |
 |---|---|---|---|
+| Windows Native此前缺真实运行证据 | `pwsh -File scripts/verify-windows-native.ps1 -Registry` | 固定及当前工具链真实Native默认/Release测试与公开包消费；不得只执行另外三个目标 | [Windows CI](https://github.com/zhangbowen2006/MoonCDF/actions/runs/48526081220)：两版两模式各109，公开0.1.5四目标各18；原始artifact已核对，本机未安装MSVC |
 | 固定版与当前编译器语法漂移 | `moon fmt --check`、`moon check --target all --deny-warn`、`moon info` 和接口差分 | 两工具链严格通过，公开接口相同；不关闭警告 | 本地两版三目标各109通过；Linux固定版及当前rc2四目标各109通过，实际链接见VALIDATION.md |
 | 浮点合法存储值与CF推导范围混淆 | `python scripts/verify-float-fixtures.py`、`node --test tests/float-validity.test.mjs` | 独立编码7输入；raw保留，显式有效范围对照成立，fill/range/nonfinite计数区分 | [标准依据和控制组](FLOAT-VALIDITY-REVIEW.md)；不将CF筛选误称原数据被修改 |
 | 宿主日志只有作者环境 | `python scripts/verify-host-evidence.py --group runtime` 及 `--group browser` | 精确版本、源码提交、stdout/stderr、退出码进入CI artifact，失败也保留 | GitHub Actions每次作业的host-evidence artifact；发布后的精确运行链接见VALIDATION.md |
@@ -47,5 +48,5 @@
 
 - 获批申报正文及任何获确认的范围变更。本轮未擅改报名表或代替作者联系组委会。
 - 当前官方具体验收截止及当月通知；不把往届门槛套用为本月硬要求。
-- Windows Native、其他浏览器、生产部署、峰值内存和吞吐并未因此验证。
+- Windows Native已在独立Windows/MSVC CI补验；其他浏览器、macOS Native、生产部署、峰值内存和吞吐并未因此验证。
 - 初审、工程复验成功都不替代组委会最终验收与季度评选判断。

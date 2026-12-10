@@ -1,5 +1,23 @@
 # 本地验证记录
 
+## Windows Native 补验（2026-12-10，公开包0.1.5）
+
+[Windows专项CI](https://github.com/zhangbowen2006/MoonCDF/actions/runs/48526081220)以 `workflow_dispatch` 实际执行源码提交 [`bbe471498e6dcc6d17c0a93c4c5e7816ae6d884c`](https://github.com/zhangbowen2006/MoonCDF/commit/bbe471498e6dcc6d17c0a93c4c5e7816ae6d884c)，固定及当前工具链两个作业均success。实际宿主是Windows Server 2025 AMD64，cl `19.52.37029.0`、Windows SDK `10.0.26100.0`、x64；工具链分别为固定 `0.10.17+093cb8f9c` 和当前 `1.0.0-rc2+ca74ebe6d`。不将此前Linux Native结果当作Windows证据，也不将runner文档中的旧编译器版本当作实际环境。
+
+| 实际入口 | 固定工具链 | 当前工具链 |
+|---|---|---|
+| `moon test --target native --deny-warn` | 109/109 | 109/109 |
+| `moon test --target native --release --deny-warn` | 同一组109/109 | 同一组109/109 |
+| Native默认与Release的`cmd/demo` | 两模式均bytes180、valid2、missing1、mean7.5 | 两模式同预期 |
+| 提取本地源码包，新下游`--native` | JS/Wasm/Wasm GC/Native各18/18 | 四目标各18/18 |
+| `test-package.py --registry --native` | 精确公开0.1.5四目标各18/18 | 精确公开0.1.5四目标各18/18 |
+
+两个作业均实际直接下载公开ZIP：67文件，SHA-256 `d5f9bff4f5f47918ca8502a6e99782f0cc088e383fc88e71e9c60a62c090476d`，与原发布记录、注册表checksum及安装内容一致，无本地源码覆盖、版本未撤回。下载并核查两个artifact共96份stdout/stderr，步骤真实退出码均0、无记录错误；报告的HEAD、0.1.5及干净状态一致。证据摘要在 `generated/windows-native/ci-evidence-audit.json`，可通过上述公开CI的artifact独立核对。
+
+新增Windows持续验证和显式`--native`，因为旧消费者脚本只在Linux自动加入Native。使用`vswhere`定位MSVC，通过vcvars64仅在当前进程导入编译环境；带空格路径已独立复现并修正PowerShell参数转义问题，不打印或保存完整环境。此轮未改库运行时，未覆盖0.1.5包或tag，因此不需要仅为补验证重新发布版本；原有[Linux CI](https://github.com/zhangbowen2006/MoonCDF/actions/runs/48526054029)亦通过。
+
+这关闭的是Windows Native源码与公开包的验证缺口。本机仍没有安装MSVC/SDK，其他浏览器、macOS Native、生产部署、峰值内存和吞吐没有因此得到验证。以下历史段落的“Windows Native未执行”保留为当时的真实状态。
+
 ## 0.1.5 兼容与交付复验（2026-12-10）
 
 0.1.5 已实际发布，`moon publish` 返回 `200 OK`、退出码 0。实际上传源码为 [`6c72d3cae1f69ac0443d9a1b86a5fcb52c17db8a`](https://github.com/zhangbowen2006/MoonCDF/commit/6c72d3cae1f69ac0443d9a1b86a5fcb52c17db8a)，[v0.1.5 注解 tag](https://github.com/zhangbowen2006/MoonCDF/tree/v0.1.5) 指向同一提交，本地与远端 tag 对象均为 `0b5e9ed3f6589bc5272525ed36f327ac112bf544`。安装：`moon add zhangbowen2006/mooncdf@0.1.5`。

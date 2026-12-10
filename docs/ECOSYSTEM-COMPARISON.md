@@ -41,4 +41,4 @@ python scripts/compare-ecosystem.py
 
 既有 cf_ocean 已经解决一批 CDF-1/2、CF 和切片任务。在要求无损保留 CDF-5 UInt64 标识并完成编辑写回的场景，固定版本的现有解析入口不能直接完成该任务。本工程使用 normalization/ucd 处理 Unicode，依据公开标准独立实现有符号/无符号/实数值模型、存储布局及写回工作流，未移植 cf_ocean、netcdfjs 或 NetCDF-C 的实现。
 
-只需要成熟 C/Wasm 方案的 JS 应用已有其他选择；MoonCDF 的贡献还在于原生 MoonBit 可导入接口和跨目标部署，不宣称比 netcdf4-wasm 更快、更小或更全面。未验证其同输入表现、全部 NetCDF 标准一致性、Windows Native、生产部署及峰值内存。
+只需要成熟 C/Wasm 方案的 JS 应用已有其他选择；MoonCDF 的贡献还在于原生 MoonBit 可导入接口和跨目标部署，不宣称比 netcdf4-wasm 更快、更小或更全面。未验证其同输入表现、全部 NetCDF 标准一致性、Windows平台的同输入生态比较、生产部署及峰值内存。MoonCDF自身Windows Native源码和公开包已另经[Windows CI](https://github.com/zhangbowen2006/MoonCDF/actions/runs/48526081220)补验，具体工具链、109项默认/Release和18项消费者范围见[验证记录](VALIDATION.md)，不能将自身包通过推论为竞品Windows差异已验证。

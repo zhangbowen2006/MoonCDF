@@ -135,13 +135,15 @@ python scripts/test-package.py --registry
 
 大文件为 NetCDF-C 生成的独立合成输入，验证 20 MiB 级、精确 64 MiB、超限 4 字节及跨块/末尾值；没有据此声称测得峰值内存或流式处理。注册表命令安装当前清单的精确版本，不使用本地源码覆盖。固定第三方 core NOTICE 随源码、SDK、工作台及自包含 ZIP 保留，并按 SHA-256 验证。
 
+Windows Native 已在干净的 Windows Server 2025 / MSVC CI 中实际运行，固定与当前工具链的默认/Release 各109项通过，公开0.1.5包的Native消费者18项通过。[原始CI及artifact](https://github.com/zhangbowen2006/MoonCDF/actions/runs/48526081220)。在已安装Visual Studio C++工具、Windows SDK及PowerShell 7的Windows环境复跑：`pwsh -NoProfile -File scripts/verify-windows-native.ps1 -Registry`。脚本只在当前进程导入编译环境，不输出完整环境变量。
+
 - 单文件 64 MiB；秩 16；名称最多 256 个 UTF-8 字节；头部条目总数 4,096、属性值合计 1,000,000。
 - 单次结果及完整重写的变量值合计最多 1,000,000。分块扫描可超过此值，但仍受文件大小和 65,536 个分块限制。文件本身仍整体驻内存。
 - 工作台输入 8 MiB、预览 100,000 值。CSV 16 MiB、最多 100,000 数据行，另有限定总单元格数与字段长度。
 - 原始 64 位整数精确，JSON 用十进制字符串；转物理值时，超过 Float64 精确整数范围会报错。
 - 未实现 NetCDF-4/HDF5、压缩、多个无限制维度、超预算大文件、并行 I/O、投影换算或全部 CF 约定。时间不支持闰秒、负年份、自定义日历。
 - 变量投影支持常见 CF 引用，拒绝悬空引用及未支持的扩展 grid_mapping。应用私有属性引用需显式选择。
-- Windows Native 未执行；Linux Native 的实际执行版本、CI和目标计数见 [验证记录](docs/VALIDATION.md)。测试结果不能保证初审或验收通过。
+- Windows Native已在上述Windows CI验证；本机未安装MSVC，不能把CI实测冒称这台电脑已配置完成。Linux Native及精确工具链、CI和目标计数见 [验证记录](docs/VALIDATION.md)。测试结果不能保证验收通过。
 
 ## 来源与许可
 

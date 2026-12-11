@@ -9,6 +9,7 @@ on:
       - 'scripts/test-package.py'
       - 'scripts/verify-host-evidence.py'
       - 'scripts/verify-windows-native.ps1'
+      - 'tests/fixtures/numeric-oracle.json'
       - '.github/workflows/windows-native.yml'
   pull_request:
     paths:
@@ -19,6 +20,7 @@ on:
       - 'scripts/test-package.py'
       - 'scripts/verify-host-evidence.py'
       - 'scripts/verify-windows-native.ps1'
+      - 'tests/fixtures/numeric-oracle.json'
       - '.github/workflows/windows-native.yml'
   workflow_dispatch:
 permissions:

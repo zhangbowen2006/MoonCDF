@@ -6,7 +6,9 @@ dumped. Each command keeps its exact argv, stdout, stderr and real exit code.
 """
 from pathlib import Path
 import argparse
+from contextlib import contextmanager
 from datetime import datetime, timezone
+import errno
 import hashlib
 import json
 import os
@@ -15,6 +17,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.error
@@ -22,6 +25,10 @@ import urllib.request
 
 
 ROOT = Path(__file__).resolve().parents[1]
+RETAINED_ARTIFACTS = {
+    'runtime': ('generated/license-gate-report.json',),
+    'browser': ('generated/browser/report.json', 'generated/browser/workbench.png'),
+}
 
 
 def utc_now():
@@ -34,12 +41,46 @@ def write_json(path, value):
     temporary.replace(path)
 
 
+@contextmanager
+def report_lock(output):
+    # Hold an OS lock only while saving reports. Leave its file in place so all
+    # processes lock the same file, including after an interrupted invocation.
+    with (output / '.report.lock').open('a+b') as handle:
+        if os.name == 'nt':
+            import msvcrt
+        else:
+            import fcntl
+        deadline = time.monotonic() + 30
+        while True:
+            try:
+                if os.name == 'nt':
+                    handle.seek(0)
+                    msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except OSError as error:
+                if error.errno not in (errno.EACCES, errno.EAGAIN, errno.EDEADLK):
+                    raise
+                if time.monotonic() >= deadline:
+                    raise TimeoutError(f'timed out waiting for evidence lock in {output}') from error
+                time.sleep(0.05)
+        try:
+            yield
+        finally:
+            if os.name == 'nt':
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                fcntl.flock(handle, fcntl.LOCK_UN)
+
+
 class Evidence:
     def __init__(self, group, output):
         self.output = output.resolve()
         self.output.mkdir(parents=True, exist_ok=True)
-        self.folder = self.output / (group + '-' + datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ'))
-        self.folder.mkdir()
+        timestamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
+        self.folder = Path(tempfile.mkdtemp(prefix=f'{group}-{timestamp}-', dir=self.output))
         self.started = time.time()
         self.report = {
             'schema': 'mooncdf.host-evidence.v1', 'group': group,
@@ -52,13 +93,14 @@ class Evidence:
         self.save()
 
     def save(self):
-        write_json(self.folder / 'report.json', self.report)
-        runs = []
-        for path in sorted(self.output.glob('*/report.json')):
-            report = json.loads(path.read_text(encoding='utf-8'))
-            if report.get('schema') == 'mooncdf.host-evidence.v1':
-                runs.append(report | {'report': path.relative_to(self.output).as_posix()})
-        write_json(self.output / 'report.json', {'schema': 'mooncdf.host-evidence-index.v1', 'runs': runs})
+        with report_lock(self.output):
+            write_json(self.folder / 'report.json', self.report)
+            runs = []
+            for path in sorted(self.output.glob('*/report.json')):
+                report = json.loads(path.read_text(encoding='utf-8'))
+                if report.get('schema') == 'mooncdf.host-evidence.v1':
+                    runs.append(report | {'report': path.relative_to(self.output).as_posix()})
+            write_json(self.output / 'report.json', {'schema': 'mooncdf.host-evidence-index.v1', 'runs': runs})
 
     def begin(self, label, argv, phase='verification', overrides=None):
         prefix = f'{len(self.report["steps"]) + 1:02d}-{label}'
@@ -400,7 +442,7 @@ def main():
         code = error.code if isinstance(error, GateFailed) and error.code > 0 else 1
         print(str(error), file=sys.stderr, flush=True)
     finally:
-        for path in ['generated/license-gate-report.json', 'generated/browser/report.json', 'generated/browser/workbench.png']:
+        for path in RETAINED_ARTIFACTS.get(args.group, ()):
             evidence.retain(path)
         executed = {step['label'] for step in evidence.report['steps']}
         evidence.report['not_run'] = [step['label'] for step in evidence.report['planned_verification'] if step['label'] not in executed]

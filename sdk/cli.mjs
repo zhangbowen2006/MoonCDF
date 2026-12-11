@@ -3,7 +3,8 @@ import {readFile,open,stat} from 'node:fs/promises';
 import path from 'node:path';
 import {createMoonCDF,MoonCDFError} from './client.mjs';
 
-const help=`MoonCDF 0.1.6 — local NetCDF Classic operations
+const maxInputBytes=64*1024*1024;
+const help=`MoonCDF 0.1.7 — local NetCDF Classic operations
   inspect INPUT.nc
   read INPUT.nc VARIABLE [--section slice.json] [--physical]
   stats INPUT.nc VARIABLE [--section slice.json]
@@ -35,12 +36,26 @@ Patch: {start: [...], count: [...], values: [...], physical?: true}
 Raw integer values in JSON are returned as decimal strings.
 `;
 
-async function bytes(filename) {
-  const info=await stat(filename);
-  if(!info.isFile() || info.size>64*1024*1024) throw new MoonCDFError('LIMIT','input must be a regular file of at most 64 MiB');
-  const result=new Uint8Array(await readFile(filename));
-  if(result.length>64*1024*1024) throw new MoonCDFError('LIMIT','input grew beyond 64 MiB');
-  return result;
+async function bytes(filename,budget=maxInputBytes) {
+  const validate=info=>{
+    if(!info.isFile() || info.size>budget) throw new MoonCDFError('LIMIT','input must be a regular file within the remaining 64 MiB input budget');
+  };
+  validate(await stat(filename));
+  const handle=await open(filename,'r');
+  try {
+    const info=await handle.stat();
+    validate(info);
+    // Bound the read by the checked size, with one extra byte to detect growth.
+    const result=new Uint8Array(info.size+1);
+    let length=0;
+    while(length<result.length) {
+      const {bytesRead}=await handle.read(result,length,result.length-length,null);
+      if(bytesRead===0) break;
+      length+=bytesRead;
+    }
+    if(length!==info.size) throw new MoonCDFError('INVALID','input size changed while reading');
+    return result.subarray(0,length);
+  } finally { await handle.close(); }
 }
 async function json(filename) {
   const data=await bytes(filename);
@@ -59,13 +74,22 @@ function csvField(value) {
 }
 function longCSV(result,options) {
   const shape=result.shape.map(Number),columns=shape.map((_,i)=>`axis_${i}`);
+  // Match the raw CSV budgets in MoonBit's block_csv, including its header.
+  if(result.values.length>100000) throw new MoonCDFError('LIMIT','CSV output exceeds 100,000 data rows');
+  if((result.values.length+1)*(shape.length+1)>1000000) throw new MoonCDFError('LIMIT','CSV header and data exceed one million cells');
   const lines=[[...columns,'value'].join(',')];
+  const start=shape.map((_,axis)=>BigInt(options.start?.[axis]??0));
+  const stride=shape.map((_,axis)=>BigInt(options.stride?.[axis]??1));
+  let length=Buffer.byteLength(lines[0])+2;
   for(let index=0;index<result.values.length;index++) {
     let remainder=index;
     const coordinates=new Array(shape.length);
     for(let i=shape.length-1;i>=0;i--) {coordinates[i]=remainder%shape[i];remainder=Math.floor(remainder/shape[i]);}
-    const original=coordinates.map((n,axis)=>(Number(options.start?.[axis]??0)+n*Number(options.stride?.[axis]??1)));
-    lines.push([...original,result.values[index]].map(csvField).join(','));
+    const original=coordinates.map((n,axis)=>start[axis]+BigInt(n)*stride[axis]);
+    const line=[...original,result.values[index]].map(csvField).join(',');
+    length+=Buffer.byteLength(line)+2;
+    if(length>16*1024*1024) throw new MoonCDFError('LIMIT','CSV output exceeds 16 MiB');
+    lines.push(line);
   }
   return lines.join('\r\n')+'\r\n';
 }
@@ -85,11 +109,18 @@ try {
     else positional.push(arg);
   }
   if(!positional.length || positional[0]==='--help') {console.log(help);process.exit(0);}
-  if(section) Object.assign(options,await json(section));
+  const [command,...p]=positional;
+  if(section) {
+    const slice=await json(section);
+    if(command==='csv' && (!slice || typeof slice!=='object' || Array.isArray(slice) ||
+      Object.keys(slice).some(key=>!['start','count','stride'].includes(key)))) {
+      throw new MoonCDFError('INVALID','CSV section must be an object with only start, count and stride');
+    }
+    Object.assign(options,slice);
+  }
   const engineOptions={backend};
   if(backend==='wasm-gc') engineOptions.wasmBytes=new Uint8Array(await readFile(new URL('./mooncdf.wasm',import.meta.url)));
   const engine=await createMoonCDF(engineOptions);
-  const [command,...p]=positional;
   const sectionCommands=['read','stats','text','flags','reduce','csv','csv-import'];
   if(section && !sectionCommands.includes(command)) throw Error(`${command} does not accept --section`);
   if(options.physical && !['read','csv'].includes(command)) throw Error(`${command} does not accept --physical`);
@@ -137,9 +168,18 @@ try {
       arity(4);const {values,...selection}=await json(p[2]);
       await save(p[3],engine.replace(await bytes(p[0]),p[1],values,selection));break;
     }
-    case 'concatenate':
+    case 'concatenate': {
       if(p.length<3) throw Error('concatenate needs output and at least two inputs');
-      await save(p[0],engine.concatenate(await Promise.all(p.slice(1).map(bytes))));break;
+      if(p.length>65) throw new MoonCDFError('INVALID','concatenate accepts at most 64 input files');
+      const inputs=[];
+      let remaining=maxInputBytes;
+      for(const filename of p.slice(1)) {
+        const input=await bytes(filename,remaining);
+        remaining-=input.length;
+        inputs.push(input);
+      }
+      await save(p[0],engine.concatenate(inputs));break;
+    }
     case 'convert': arity(3);await save(p[2],engine.convert(await bytes(p[0]),p[1]));break;
     case 'csv': arity(3);await save(p[2],options.physical?longCSV(engine.read(await bytes(p[0]),p[1],options),options):engine.csv(await bytes(p[0]),p[1],options));break;
     default: throw Error(`Unknown command ${command}; see --help`);

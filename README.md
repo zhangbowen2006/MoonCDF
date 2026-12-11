@@ -6,7 +6,7 @@ MoonBit 实现的 NetCDF Classic 科学数组文件库，提供 CDF-1、CDF-2、
 
 已有 `cf_ocean@0.1.4` 和 `netcdfjs@4.0.0` 能完成一批 Classic 读取任务，这部分能力与本项目重合。本项目的已验证区别是 MoonBit 原生 CDF-5 精确整数模型及保类型编辑写回工作流，支持在 MoonBit、Node 与浏览器中复用。版本化同输入对照见 [比较说明](docs/ECOSYSTEM-COMPARISON.md)，不宣称生态唯一或比成熟 C/Wasm 库更全面。
 
-当前维护版本 **0.1.6**。源码仓库：[zhangbowen2006/MoonCDF](https://github.com/zhangbowen2006/MoonCDF)。[Mooncakes 模块](https://mooncakes.io/docs/zhangbowen2006/mooncdf@0.1.6) 为 `zhangbowen2006/mooncdf`，精确发布状态与证据见 [验证记录](docs/VALIDATION.md)。十二月报名初审已通过，最终验收仍由组委会评估。
+GitHub `main` 上的源码候选为 **0.1.7**。目前可从 Mooncakes 安装的发布版本为 **0.1.6**。源码与发布包的验证证据分别记录在 [验证记录](docs/VALIDATION.md)。[GitHub 仓库](https://github.com/zhangbowen2006/MoonCDF) · [Mooncakes 0.1.6](https://mooncakes.io/docs/zhangbowen2006/mooncdf@0.1.6)。十二月报名初审已通过，最终验收仍由组委会评估。
 
 源码包内文档随发布提交冻结；包版本以 `moon.mod` 为准。后续发布状态和验收证据追加在 [main 的验证记录](https://github.com/zhangbowen2006/MoonCDF/blob/main/docs/VALIDATION.md)，不能把历史记录中的旧版本号当成当前包版本。
 
@@ -98,6 +98,8 @@ node scripts/serve.mjs
 
 浮点可被CDF存储不等于它在缺省CF范围内有效。要保留全部存储值，可使用原始读取；已知完整有效域时，应在文件中明确声明相应 `valid_min` / `valid_max` / `valid_range`。`outside_valid_range`、`nonfinite`和显式缺失标记的计数语义见[报告输入的对照](docs/FLOAT-VALIDITY-REVIEW.md)。
 
+0.1.7 源码候选先在存储域比较显式 `valid_*`，因此可排除范围外的宽整数，再转换剩余值。通过筛选且超出 Float64 精确转换范围的整数仍会报错。
+
 0.1.6 修复取消误差：`summarize`、分块均值和任意轴 sum/mean 先准确累加有限 Float64 的整数位模式，再对和或商作一次舍入，覆盖 `[1e16,1,-1e16]` 等输入。`missing` 现统一表示总排除数，等于 `marked_missing + nonfinite + outside_valid_range`；旧 `PhysicalData.missing` 的标记计数改由 `marked_missing` 取得。对物理结果请用 `physical.summarize()` 保留原因，SDK read/stats/scan 已统一；裸 `summarize(physical.values)` 无法从 None 恢复原因。标准差仍使用缩放中心矩算法。详见 [数值语义及迁移](docs/NUMERIC-SEMANTICS.md)。
 
 `histogram_values` 和 `reduce_physical` 的裸数组输入须为有限的 `Some(value)` 或显式 `None`；未过滤的 `Some(NaN/Infinity)` 会报错。`physical.values` 已完成过滤，但单独传值会丢失排除原因；请优先用 `physical.summarize()` 或文件统计入口。
@@ -136,12 +138,12 @@ python scripts/generate-large-file-tests.py
 node --max-old-space-size=2048 tests/large-files.mjs
 python scripts/verify-distribution-licenses.py
 python scripts/test-license-gate.py
-python scripts/test-package.py --registry
+python scripts/test-package.py --registry --version 0.1.6
 ```
 
-大文件为 NetCDF-C 生成的独立合成输入，验证 20 MiB 级、精确 64 MiB、超限 4 字节及跨块/末尾值；没有据此声称测得峰值内存或流式处理。注册表命令安装当前清单的精确版本，不使用本地源码覆盖。固定第三方 core NOTICE 随源码、SDK、工作台及自包含 ZIP 保留，并按 SHA-256 验证。
+大文件为 NetCDF-C 生成的独立合成输入，覆盖 20 MiB 级、精确 64 MiB、超限 4 字节及跨块与末尾读值。上面的注册表命令从空白下游安装指定的公开 0.1.6。验证 `main` 上的源码候选时，先运行 `moon package`，再执行 `python scripts/test-package.py`。固定工具链的 core NOTICE 随源码、SDK、工作台及自包含 ZIP 保留，并按 SHA-256 验证。
 
-0.1.6已在干净的 Windows Server 2025 / MSVC CI 中实际运行，固定及当前工具链Native默认/Release各118项、公开包四目标各25项通过，[原始CI及artifact](https://github.com/zhangbowen2006/MoonCDF/actions/runs/48590890226)和完整[验证记录](docs/VALIDATION.md)可查。在已安装Visual Studio C++工具、Windows SDK及PowerShell 7的Windows环境复跑：`pwsh -NoProfile -File scripts/verify-windows-native.ps1 -Registry`。脚本只在当前进程导入编译环境，不输出完整环境变量。
+0.1.6 已在 Windows Server 2025 / MSVC CI 运行，固定及当前工具链 Native 默认与 Release 各 118 项、公开包四目标各 25 项通过。在具备 Visual Studio C++ 工具、Windows SDK 和 PowerShell 7 的 Windows 环境，可运行 `pwsh -NoProfile -File scripts/verify-windows-native.ps1` 验证当前源码候选。`-Registry` 用于源码清单版本已发布时的精确消费验证。[0.1.6 Windows CI](https://github.com/zhangbowen2006/MoonCDF/actions/runs/48590890226) · [验证记录](docs/VALIDATION.md)
 
 - 单文件 64 MiB；秩 16；名称最多 256 个 UTF-8 字节；头部条目总数 4,096、属性值合计 1,000,000。
 - 单次结果及完整重写的变量值合计最多 1,000,000。分块扫描可超过此值，但仍受文件大小和 65,536 个分块限制。文件本身仍整体驻内存。

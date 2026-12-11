@@ -1,4 +1,5 @@
 """Negative regressions for real child processes and failed evidence I/O."""
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 import importlib.util
 import io
@@ -77,6 +78,28 @@ class HostEvidenceTests(unittest.TestCase):
 
     def evidence(self):
         return recorder.Evidence('identity', self.output)
+
+    def test_concurrent_recorders_keep_all_finished_reports(self):
+        command = [sys.executable, str(ROOT / 'scripts/verify-host-evidence.py'),
+                   '--group', 'identity', '--output-dir', str(self.output)]
+
+        def run(_):
+            return subprocess.run(command, cwd=ROOT, capture_output=True, timeout=45)
+
+        with ThreadPoolExecutor(max_workers=8) as workers:
+            results = list(workers.map(run, range(8)))
+        failures = [(result.returncode, result.stderr.decode('utf-8', errors='replace'))
+                    for result in results if result.returncode]
+        self.assertEqual(failures, [])
+        index = json.loads((self.output / 'report.json').read_text(encoding='utf-8'))
+        reports = sorted(path.relative_to(self.output).as_posix()
+                         for path in self.output.glob('identity-*/report.json'))
+        self.assertEqual(len(reports), len(results))
+        self.assertEqual([run['report'] for run in index['runs']], reports)
+        for run in index['runs']:
+            path = self.output / run['report']
+            self.assertEqual(run['status'], 'passed')
+            self.assertEqual(run, json.loads(path.read_text(encoding='utf-8')) | {'report': run['report']})
 
     def test_success_keeps_complete_stdout_stderr_and_zero(self):
         evidence = self.evidence()

@@ -32,7 +32,8 @@ function call(op,options={}) {
 function updateControls() {
   for(const control of document.querySelectorAll('button,input,select')) {
     if(control.id==='cancel') continue;
-    control.disabled=busy || (!ready && control.id!=='backend');
+    const needsVariable=control.id==='view' || control.closest('#slice');
+    control.disabled=busy || (!ready && control.id!=='backend') || (needsVariable && !currentVariable);
   }
   $('export-csv').disabled=busy || !ready || !lastResult;
   $('physical').disabled=busy || !ready || !currentVariable || currentVariable.dtype==='char' || $('view').value!=='read';
@@ -89,7 +90,10 @@ function attributes(values) {
   });
 }
 function showFile(result) {
-  metadata=result;$('workspace').hidden=false;$('result').hidden=true;
+  metadata=result;currentVariable=null;lastResult=null;
+  $('workspace').hidden=false;$('result').hidden=true;
+  for(const id of ['details','axes','statistics','table-head','table-body','preview-note']) $(id).replaceChildren();
+  $('import-csv').value='';
   $('summary').replaceChildren(metric('格式',result.format),metric('记录数',result.records),metric('变量数',result.variables.length));
   describe($('attributes'),attributes(result.attributes));
   $('variables').replaceChildren();

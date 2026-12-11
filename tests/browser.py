@@ -140,9 +140,30 @@ with sync_playwright() as p:
     expect(page.locator('#status')).to_contain_text('切片完成')
     assert page.locator('#table-body tr').count()==24
     assert page.locator('#table-body tr').nth(0).locator('td').last.inner_text()=='40'
+    # A valid file without variables replaces the old file successfully, but
+    # has nothing to inspect or export. Opening another file must restore use.
+    empty=OUT/'empty.nc'
+    with netCDF4.Dataset(empty,'w',format='NETCDF3_CLASSIC') as data:
+        data.title='No variables'
+    page.locator('#file').set_input_files(str(empty))
+    expect(page.locator('#status')).to_contain_text('已打开 empty.nc')
+    expect(page.locator('#name')).to_have_text('文件中没有变量')
+    expect(page.locator('#variables button')).to_have_count(0)
+    expect(page.locator('#attributes')).to_contain_text('No variables')
+    for selector in ['#details','#axes','#statistics','#table-head','#table-body']:
+        expect(page.locator(selector)).to_be_empty()
+    for selector in ['#view','#physical','#export-csv','#raw-csv','#scan']:
+        expect(page.locator(selector)).to_be_disabled()
+    page.locator('#file').set_input_files(str(ROOT/'generated/examples/js/climate.nc'))
+    expect(page.locator('#status')).to_contain_text('已打开 climate.nc')
+    page.locator('#variables button[data-variable="temperature"]').click()
+    page.locator('button[type=submit]').click()
+    expect(page.locator('#status')).to_contain_text('切片完成')
+    expect(page.locator('#export-csv')).to_be_enabled()
     assert not errors,errors
     assert all(response.startswith(url) for response in responses),responses
     browser.close()
-report={'passed':15,'failed':0,'checks':['Wasm Worker load','file upload and slice','missing value and heatmap','NetCDF-C validates downloaded subset','CSV keeps original indices','raw CSV edit and reimport','variable projection download','calendar view','Unicode text view','exact 64-bit flag view','failed upload preserves previous file','JavaScript backend','busy controls preserve execution context','cancelled delayed file read cannot replace restored source','no page exceptions or external network responses']}
+checks=['Wasm Worker load','file upload and slice','missing value and heatmap','NetCDF-C validates downloaded subset','CSV keeps original indices','raw CSV edit and reimport','variable projection download','calendar view','Unicode text view','exact 64-bit flag view','failed upload preserves previous file','JavaScript backend','busy controls preserve execution context','cancelled delayed file read cannot replace restored source','empty dataset clears previous details and disables exports until reopening','no page exceptions or external network responses']
+report={'passed':len(checks),'failed':0,'checks':checks}
 (OUT/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 print(json.dumps(report,ensure_ascii=True))

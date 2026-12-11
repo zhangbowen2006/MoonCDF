@@ -11,7 +11,7 @@ export interface Document {
 }
 export interface Section { start?:Integer[];count?:Integer[];stride?:Integer[]; }
 export interface ReadOptions extends Section {physical?:boolean;axes?:number[];}
-export interface ReadResult {shape:string[];dtype?:DataType;values:(number|string|null)[];summary?:Summary;}
+export interface ReadResult {shape:string[];dtype?:DataType;values:(number|string|null)[];summary?:Summary;outside_valid_range?:number;nonfinite?:number;}
 export interface Summary {count:number;missing:number;marked_missing:number;outside_valid_range:number;nonfinite:number;minimum:number|null;maximum:number|null;mean:number|null;population_stddev:number|null;}
 export interface VariableInfo {name:string;dtype:DataType;dimensions:string[];shape:string[];offset:string;record:boolean;attributes:Attribute[];}
 export interface Metadata {format:Format;records:string;streaming:boolean;header_bytes:number;record_bytes:string;dimensions:{name:string;length:string;unlimited:boolean}[];variables:VariableInfo[];attributes:Attribute[];}

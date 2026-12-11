@@ -158,6 +158,24 @@ test "published numeric vectors match independent rational bits" {
   }
 }
 '''
+    if release_numbers >= (0, 1, 7):
+        template += '''
+test "published physical read tests wide integer validity before conversion" {
+  let document : @cdf.Document = {
+    format: @cdf.Cdf5,
+    dimensions: [{ name: "x", length: 3L, unlimited: false }],
+    attributes: [],
+    variables: [{ name: "v", data_type: @cdf.UInt64, dimensions: [0],
+      attributes: [{ name: "valid_range", data_type: @cdf.UInt64, values: [@cdf.Unsigned(0UL), @cdf.Unsigned(100UL)] }],
+      values: [@cdf.Unsigned(42UL), @cdf.Unsigned(9223372036854775808UL), @cdf.Unsigned(99UL)] }],
+  }
+  let dataset = @cdf.open_bytes(@cdf.write_bytes(document))
+  let result = dataset.physical_section("v", [0L], [3L])
+  assert_eq(result.values, [Some(42.0), None, Some(99.0)])
+  assert_eq(result.outside_valid_range, 1)
+  assert_eq(dataset.values("v")[1], @cdf.Unsigned(9223372036854775808UL))
+}
+'''
     # Keep historical-package checks meaningful without applying newly fixed
     # 0.1.4 behavior assertions to immutable older releases.
     if release_numbers < (0, 1, 5):
@@ -165,7 +183,9 @@ test "published numeric vectors match independent rational bits" {
     if release_numbers < (0, 1, 4):
         template = template.split('// 0.1.4 CF validity regressions', 1)[0]
     test_count = len(re.findall(r'^test\s+"', template, re.M))
-    expected_count = 25 if release_numbers >= (0, 1, 6) else 18 if release_numbers >= (0, 1, 5) else 17 if release_numbers >= (0, 1, 4) else 15
+    expected_count = next(count for first_version, count in [
+        ((0, 1, 7), 26), ((0, 1, 6), 25), ((0, 1, 5), 18), ((0, 1, 4), 17), ((0, 0, 0), 15),
+    ] if release_numbers >= first_version)
     assert test_count == expected_count, 'review changed test inventory before accepting new counts'
     (consumer / 'consumer_test.mbt').write_text(template, encoding='utf-8')
     targets = ['js', 'wasm', 'wasm-gc'] + (['native'] if args.native or sys.platform == 'linux' else [])

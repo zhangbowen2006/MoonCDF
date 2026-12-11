@@ -32,10 +32,8 @@ priv struct Packing {
   fill : Value
   allow_missing_write : Bool
   missing : Array[Value]
-  minimum : Double?
-  maximum : Double?
-  inferred_minimum : Value?
-  inferred_maximum : Value?
+  minimum : Value?
+  maximum : Value?
 }
 
 ///|
@@ -101,15 +99,17 @@ fn storage_less(left : Value, right : Value) -> Bool raise CdfError {
     (Signed(a), Signed(b)) => a < b
     (Unsigned(a), Unsigned(b)) => a < b
     (Real(a), Real(b)) => a < b
-    _ => raise Invalid("inconsistent inferred validity storage types")
+    _ => raise Invalid("inconsistent validity storage types")
   }
 }
 
 ///|
-fn outside_inferred(raw : Value, model : Packing) -> Bool raise CdfError {
-  let value = unsigned_storage(raw, model.kind, model.unsigned_view)
-  (model.inferred_minimum is Some(low) && storage_less(value, low)) ||
-  (model.inferred_maximum is Some(high) && storage_less(high, value))
+fn outside_storage_bounds(
+  value : Value,
+  model : Packing,
+) -> Bool raise CdfError {
+  (model.minimum is Some(low) && storage_less(value, low)) ||
+  (model.maximum is Some(high) && storage_less(high, value))
 }
 
 ///|
@@ -256,16 +256,14 @@ fn packing(
     if attribute.data_type != kind {
       raise Invalid("validity attributes must match the storage type")
     }
-    let value = numeric_value(
-      unsigned_storage(attribute.values[index], kind, unsigned_view),
-    )
-    if value.is_nan() || value.is_inf() {
+    let value = unsigned_storage(attribute.values[index], kind, unsigned_view)
+    if value is Real(number) && (number.is_nan() || number.is_inf()) {
       raise Invalid("validity bounds must be finite")
     }
     value
   }
-  let mut minimum : Double? = None
-  let mut maximum : Double? = None
+  let mut minimum : Value? = None
+  let mut maximum : Value? = None
   let range = find_attribute(attributes, "valid_range")
   let has_minimum = find_attribute(attributes, "valid_min") is Some(_)
   let has_maximum = find_attribute(attributes, "valid_max") is Some(_)
@@ -295,16 +293,16 @@ fn packing(
         }
       }
   }
-  if minimum is Some(low) && maximum is Some(high) && low > high {
+  if minimum is Some(low) && maximum is Some(high) && storage_less(high, low) {
     raise Invalid("validity minimum exceeds maximum")
   }
-  let (inferred_minimum, inferred_maximum) = if range is None &&
+  let (minimum, maximum) = if range is None &&
     !has_minimum &&
     !has_maximum &&
     !implicit_byte {
     inferred_bounds(unsigned_storage(fill, kind, unsigned_view), kind)
   } else {
-    (None, None)
+    (minimum, maximum)
   }
   {
     kind,
@@ -316,15 +314,7 @@ fn packing(
     missing,
     minimum,
     maximum,
-    inferred_minimum,
-    inferred_maximum,
   }
-}
-
-///|
-fn out_of_range(value : Double, packing : Packing) -> Bool {
-  (packing.minimum is Some(minimum) && value < minimum) ||
-  (packing.maximum is Some(maximum) && value > maximum)
 }
 
 ///|
@@ -358,18 +348,14 @@ fn decode_with_packing(
       nonfinite += 1
       return None
     }
-    // Compare wide integer bounds exactly, before any Float64 conversion.
-    if outside_inferred(raw, model) {
+    // Compare all bounds in the storage domain. A wide integer that fails
+    // validity checks never needs to be converted to Float64.
+    let normalized = unsigned_storage(raw, model.kind, model.unsigned_view)
+    if outside_storage_bounds(normalized, model) {
       outside_valid_range += 1
       return None
     }
-    let number = numeric_value(
-      unsigned_storage(raw, model.kind, model.unsigned_view),
-    )
-    if out_of_range(number, model) {
-      outside_valid_range += 1
-      return None
-    }
+    let number = numeric_value(normalized)
     let physical = number * model.scale + model.offset
     if physical.is_nan() || physical.is_inf() {
       raise Invalid("physical scale and offset overflow Float64")
@@ -438,9 +424,6 @@ fn packed_scalar(value : Double, model : Packing) -> Value raise CdfError {
     }
     number = rounded_even(number)
   }
-  if out_of_range(number, model) {
-    raise Invalid("packed value is outside declared valid range")
-  }
   let packed = match model.kind {
     Float32 | Float64 => Real(number)
     UInt8 | UInt16 | UInt32 | UInt64 => {
@@ -477,8 +460,11 @@ fn packed_scalar(value : Double, model : Packing) -> Value raise CdfError {
     Char8 => raise Unsupported("cannot pack numeric values as characters")
   }
   checked_value(packed, model.kind)
-  if outside_inferred(packed, model) {
-    raise Invalid("packed value is outside inferred valid range")
+  if outside_storage_bounds(
+      unsigned_storage(packed, model.kind, model.unsigned_view),
+      model,
+    ) {
+    raise Invalid("packed value is outside the valid storage range")
   }
   if model.missing.any(marker => same_value(marker, packed)) {
     raise Invalid("rounded numeric value collides with a missing-value marker")

@@ -1,5 +1,13 @@
 # 本地验证记录
 
+## 0.1.7 发布与注册表复验（2026-12-11）
+
+`moon publish` 返回 `200 OK`，退出码为 0。发布 tag [`v0.1.7`](https://github.com/zhangbowen2006/MoonCDF/tree/v0.1.7) 对应提交 `62509c71d3c321142140a987cc4809c14b8b16f2`。从已通过候选验证的 `c43e487` 到该提交，只有 README、CHANGELOG 和两份说明文档修改。安装命令为 `moon add zhangbowen2006/mooncdf@0.1.7`。[公开模块](https://mooncakes.io/docs/zhangbowen2006/mooncdf@0.1.7)
+
+公开归档有 72 个文件，SHA-256 为 `a2211185fdb922408f4853c950c072d611b85b7137aee7af36cbe3c5164b5ddd`。本机从空白下游安装并直接下载，安装内容与下载归档逐字节一致，全部文件与 tag 对照一致（统一 Git 行尾）。0.1.6 的发布 tag 为 `a5e4039`，外部复核使用的 `8373973` 与该 tag 仅有文档差异。
+
+Linux 和 Windows 的发布后作业均从注册表安装精确 0.1.7，JS、Wasm、Wasm GC 和 Native 各 26 项通过。Windows 固定版和当前版工具链的 Native 默认与 Release 模式各 122 项通过。Linux 两套工具链的四目标源码测试各 122 项，固定版作业完成 Node 32 项、浏览器 16 项与独立 Python 对照。两个平台均核对了公开包哈希、文件清单和安装内容。[Linux 注册表 CI](https://github.com/zhangbowen2006/MoonCDF/actions/runs/48719037885) · [Windows 注册表 CI](https://github.com/zhangbowen2006/MoonCDF/actions/runs/48719043886)
+
 ## 0.1.7 源码候选的五轮检查
 
 | 轮次 | 检查和实测 |

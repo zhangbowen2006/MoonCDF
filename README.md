@@ -143,7 +143,7 @@ python scripts/test-package.py --registry --version 0.1.7
 
 大文件为 NetCDF-C 生成的独立合成输入，覆盖 20 MiB 级、精确 64 MiB、超限 4 字节及跨块与末尾读值。上面的注册表命令从空白下游安装指定的 0.1.7。验证 `main` 上的候选源码归档时，先运行 `moon package`，再执行 `python scripts/test-package.py`。固定工具链的 core NOTICE 随源码、SDK、工作台及自包含 ZIP 保留，并按 SHA-256 验证。
 
-0.1.6 已在 Windows Server 2025 / MSVC CI 运行，固定及当前工具链 Native 默认与 Release 各 118 项、公开包四目标各 25 项通过。在具备 Visual Studio C++ 工具、Windows SDK 和 PowerShell 7 的 Windows 环境，可运行 `pwsh -NoProfile -File scripts/verify-windows-native.ps1` 验证当前源码候选。`-Registry` 用于源码清单版本已发布时的精确消费验证。[0.1.6 Windows CI](https://github.com/zhangbowen2006/MoonCDF/actions/runs/48590890226) · [验证记录](docs/VALIDATION.md)
+0.1.7 在 Windows Server 2025 / MSVC CI 的两套工具链下通过 Native 默认与 Release 各 122 项，注册表公开包的四目标各 26 项。在具备 Visual Studio C++ 工具、Windows SDK 和 PowerShell 7 的 Windows 环境，可运行 `pwsh -NoProfile -File scripts/verify-windows-native.ps1 -Registry` 复验。[Windows CI](https://github.com/zhangbowen2006/MoonCDF/actions/runs/48719043886) · [验证记录](docs/VALIDATION.md)
 
 - 单文件 64 MiB；秩 16；名称最多 256 个 UTF-8 字节；头部条目总数 4,096、属性值合计 1,000,000。
 - 单次结果及完整重写的变量值合计最多 1,000,000。分块扫描可超过此值，但仍受文件大小和 65,536 个分块限制。文件本身仍整体驻内存。

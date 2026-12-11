@@ -6,7 +6,8 @@
 
 - 固定工具链 `0.10.17+093cb8f9c` 通过 `moon fmt --check`、`moon check --target all --deny-warn` 和 `moon info` 接口差分。该工具链和 `1.0.0-rc1+3c0520448` 的 JS、Wasm、Wasm GC 源码测试各 123 项通过。
 - `node scripts/build.mjs`、Node 测试 33 项和 `node tests/falsification.mjs` 的 64 次执行全部通过。`moon package` 后从空白下游消费本地归档，JS、Wasm、Wasm GC 各 28 项通过。
-- 公开包可用 `python scripts/test-package.py --registry --version 0.1.8` 从空白下游复验。[发布源码 tag](https://github.com/zhangbowen2006/MoonCDF/tree/v0.1.8)
+- `moon publish` 返回 `200 OK`。`python scripts/test-package.py --registry --version 0.1.8` 在空白项目安装精确版本，JS、Wasm、Wasm GC 各 28 项通过。公开归档共 72 个文件，与安装目录逐字节一致，与发布 tag 校验时仅统一 Git 行尾。SHA-256 为 `4f32a9d65ac4736cbea5b4e638d463f477c07b0cf66d0e44668a2d1e100fa901`。公开包示例输出 `valid=2, missing=1` 和 `physical mean=7.5`。[Mooncakes 0.1.8](https://mooncakes.io/docs/zhangbowen2006/mooncdf@0.1.8) · [发布源码 tag](https://github.com/zhangbowen2006/MoonCDF/tree/v0.1.8)
+- 同一 tag 的 Linux 与 Windows 发布后 CI 全部成功。下载日志确认两个平台的公开包 JS、Wasm、Wasm GC、Native 各 28 项通过。Linux 固定工具链四个目标的源码测试各 123 项通过，Chromium 16 项通过。Windows 两套工具链的 Native 默认和 Release 各 123 项通过。[Linux CI](https://github.com/zhangbowen2006/MoonCDF/actions/runs/48727134431) · [Windows Native CI](https://github.com/zhangbowen2006/MoonCDF/actions/runs/48727140237)
 
 ## 0.1.7 发布与注册表复验（2026-12-11）
 

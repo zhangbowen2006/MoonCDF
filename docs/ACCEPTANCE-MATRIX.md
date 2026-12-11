@@ -30,7 +30,7 @@
 | 有界大文件读取 | 独立NetCDF-C编码20MiB级、精确64MiB、超限4B | 正确读取尾部及跨65,536边界8值，超文件/结果预算明确拒绝 | `python scripts/generate-large-file-tests.py`，`node --max-old-space-size=2048 tests/large-files.mjs` | 6类×两后端，共12次；整体驻内存，没有峰值内存或流式I/O保证 |
 | 精确已发布包可用 | 空白下游、指定公开版本、26 项公共 API 工作流 | 从注册表安装，所测接口均可调用，安装目录和公开下载归档匹配 | `python scripts/test-package.py --registry --version 0.1.7` | 0.1.7 包含 256 个数值向量及新增的宽整数有效范围用例。历史 0.1.6 有 25 项 |
 | 真实外部输入可处理 | Unidata CCSM样本及固定SHA | 12变量切片/时间可对照；悬空height引用默认拒绝，修正副本才投影 | `python scripts/verify-public-sample.py` | 可选网络输入、28项；原样本不分发 |
-| 浏览器入口真正运行 | 文件上传、取消、切片、编辑、下载和恢复 | Worker真实执行，文件内容及NetCDF-C下载重读正确 | 启动 `node scripts/serve.mjs` 后 `python tests/browser.py` | Chromium15项；工作台输入8MiB，与SDK64MiB预算分开 |
+| 浏览器入口真正运行 | 文件上传、取消、切片、编辑、下载和恢复 | Worker真实执行，文件内容及NetCDF-C下载重读正确 | 启动 `node scripts/serve.mjs` 后 `python tests/browser.py` | 0.1.7 的 Chromium 16 项通过，包含打开无变量文件后清除旧结果并恢复操作。工作台输入上限 8 MiB，SDK 上限 64 MiB。[Linux CI](https://github.com/zhangbowen2006/MoonCDF/actions/runs/48719037885) |
 | 独立贡献清楚 | 同一CDF-1/2/5与可选CCSM样本 | 承认现有包已有的能力；证明CDF-5精确类型和保类型编辑差异 | `python scripts/compare-ecosystem.py`，可选 `--public-sample` | 不宣称 netcdf4-wasm 不能完成任务；它尚未同输入实测，不比较未测速度/体积 |
 
 ## 精确交付链

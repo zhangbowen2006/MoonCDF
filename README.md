@@ -10,6 +10,26 @@ MoonBit 实现的 NetCDF Classic 科学数组文件库，提供 CDF-1、CDF-2、
 
 源码包内文档随发布提交冻结；包版本以 `moon.mod` 为准。后续发布状态和验收证据追加在 [main 的验证记录](https://github.com/zhangbowen2006/MoonCDF/blob/main/docs/VALIDATION.md)，不能把历史记录中的旧版本号当成当前包版本。
 
+## 5 分钟验收
+
+在空目录中创建一个下游工程，从 Mooncakes 安装 0.1.7，再直接运行包内的示例。需要 MoonBit 工具链和网络。
+
+```sh
+moon new mooncdf-review --user reviewer
+cd mooncdf-review
+moon add zhangbowen2006/mooncdf@0.1.7
+moon run .mooncakes/zhangbowen2006/mooncdf/cmd/demo --target wasm-gc --deny-warn
+```
+
+示例写出并重读一份 CDF-2 文件。三个样本中有一个填充值，另外两个应用缩放后，均值为 7.5。程序输出如下。
+
+```text
+CDF-2 bytes=180, valid=2, missing=1
+physical mean=7.5
+```
+
+如需核对源码，在 [v0.1.7 仓库快照](https://github.com/zhangbowen2006/MoonCDF/tree/v0.1.7) 的根目录运行 `moon test --target wasm-gc --deny-warn`。预期为 `Total tests: 122, passed: 122, failed: 0.`。跨平台及公开包的完整日志见 [Linux CI](https://github.com/zhangbowen2006/MoonCDF/actions/runs/48719037885) 和 [Windows CI](https://github.com/zhangbowen2006/MoonCDF/actions/runs/48719043886)。
+
 ## 安装 MoonBit 库
 
 在使用该库的另一个 MoonBit 工程中执行：

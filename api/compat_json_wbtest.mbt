@@ -62,3 +62,34 @@ test "JSON compatibility rejects duplicate and escaped-equivalent keys" {
     )
   }
 }
+
+///|
+test "integer fields validate decimal tokens before rounding or underflow" {
+  for
+    (text, expected) in [
+      ("1", 1L),
+      ("1.0", 1L),
+      ("10e-1", 1L),
+      ("0.01E+2", 1L),
+      ("-120.000e-1", -12L),
+      ("-0.00e-999999999999999", 0L),
+      ("9007199254740991", 9007199254740991L),
+    ] {
+    assert_eq(signed(parse_request_json(text)), expected)
+  }
+  for
+    text in [
+      "0.99999999999999999", "1.00000000000000001", "-1.00000000000000001", "1e-400",
+      "1e-99999999999999999999", "9007199254740990.99", "9007199254740992", "12.00e-1",
+    ] {
+    let parsed = parse_request_json(text)
+    let rejected = try {
+      ignore(signed(parsed))
+      false
+    } catch {
+      @cdf.Invalid(_) => true
+      _ => false
+    }
+    assert_true(rejected, msg=text)
+  }
+}

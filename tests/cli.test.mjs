@@ -45,6 +45,42 @@ test('CLI writes a real file, refuses overwrite, reports errors and preserves da
   assert.notEqual(run('inspect',output,'--physical').status,0);
 });
 
+test('CLI rejects ambiguous edit JSON before creating output on either backend',()=>{
+  // Original independent SciPy CDF-2 fixture from the acceptance audit.
+  const original=Buffer.from('Q0RGAgAAAAAAAAAKAAAAAQAAAAF4AAAAAAAAAwAAAAAAAAAAAAAACwAAAAIAAAABeAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAEAAAADAAAAAAAAACYAAAAAXYAAAAAAAABAAAAAAAAAAwAAAABAAAACXZhbGlkX21heAAAAAAAAAQAAAABAAAAHgAAAAQAAAAMAAAAAAAAAKQAAAAAAAAAAQAAAAIAAAAKAAAAFAAAAB4=','base64');
+  const source=file('exact-index-source.nc',original);
+  for(const backend of ['js','wasm-gc']) {
+    const read=filename=>{
+      const result=run('read',filename,'v','--backend',backend);
+      assert.equal(result.status,0,result.stderr);
+      return JSON.parse(result.stdout).values;
+    };
+    for(const [label,json,code] of [
+      ['fraction','{"start":[0.99999999999999999],"count":[1],"values":[99]}','INVALID'],
+      ['duplicate','{"start":[9],"count":[1],"values":[99],"start":[1]}','INVALID_JSON'],
+      ['escaped-duplicate','{"start":[9],"count":[1],"values":[99],"\\u0073tart":[1]}','INVALID_JSON'],
+      ['truncated','{"start":[1],"count":[1],"values":[99]','INVALID_JSON'],
+    ]) {
+      const patch=file(`${backend}-${label}.json`,json);
+      const output=file(`${backend}-${label}.nc`);
+      const result=run('replace',source,'v',patch,output,'--backend',backend);
+      assert.equal(result.status,1,result.stderr);
+      assert.ok(result.stderr.startsWith(`${code}:`),result.stderr);
+      assert.equal(existsSync(output),false);
+      assert.deepEqual(readFileSync(source),original);
+      assert.deepEqual(read(source),['10','20','30']);
+    }
+    for(const [label,start] of [['integer','1'],['decimal','1.0'],['exponent','10e-1'],['string','"1"']]) {
+      const patch=file(`${backend}-${label}.json`,`{"start":[${start}],"count":[1],"values":[99]}`);
+      const output=file(`${backend}-${label}.nc`);
+      const result=run('replace',source,'v',patch,output,'--backend',backend);
+      assert.equal(result.status,0,result.stderr);
+      assert.deepEqual(read(output),['10','99','30']);
+      assert.deepEqual(readFileSync(source),original);
+    }
+  }
+});
+
 test('CLI raw CSV export/import preserves source indices and runs Wasm backend',()=>{
   const input=file('source.nc'),slice=file('slice.json',JSON.stringify({start:[1,1,1],count:[1,1,2],stride:[1,1,1]}));
   const csv=file('slice.csv');assert.equal(run('csv',input,'temperature',csv,'--section',slice).status,0);
@@ -71,6 +107,11 @@ test('CLI physical CSV uses stored indices and rejects transposition in a sectio
   const valid=run('csv',input,'temperature',output,'--physical','--section',slice);
   assert.equal(valid.status,0,valid.stderr);
   assert.equal(readFileSync(output,'utf8'),'axis_0,axis_1,axis_2,value\r\n1,1,0,56\r\n1,1,2,58\r\n');
+  const numericSlice=file('physical-numeric-slice.json','{"start":[1.0,10e-1,0],"count":[1,1,2],"stride":[1,1,2.0]}');
+  const numericOutput=file('physical-numeric-slice.csv');
+  const numeric=run('csv',input,'temperature',numericOutput,'--physical','--section',numericSlice);
+  assert.equal(numeric.status,0,numeric.stderr);
+  assert.deepEqual(readFileSync(numericOutput),readFileSync(output));
 });
 
 test('CLI physical CSV enforces raw row and cell limits before creating output',()=>{

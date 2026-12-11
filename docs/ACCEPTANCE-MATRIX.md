@@ -1,6 +1,6 @@
 # 已过初审项目的验收复验矩阵
 
-项目身份为张博文 / zhangbowen2006，用户于 2026-12-04 提供的组委会通知已确认十二月初审通过。维护继续围绕 NetCDF Classic 科学数组读写，0.1.7 的源码与公开包证据见 [验证记录](VALIDATION.md)。
+项目身份为张博文 / zhangbowen2006，用户于 2026-12-04 提供的组委会通知已确认十二月初审通过。维护继续围绕 NetCDF Classic 科学数组读写。各版本源码和发布包的复验见 [验证记录](VALIDATION.md)。
 
 本表区分工程实测、失败样例、尚缺证据与官方判断。现有本地申报稿不自动等于飞书最终获批全文；逐句获批承诺覆盖度需本人核对最终正文及已确认变更。
 
@@ -17,6 +17,7 @@
 | 初次查重漏掉 cf_ocean@0.1.4 | `python scripts/compare-ecosystem.py`；发布后加 `--registry` | 对同一批字节承认 CDF-1/2 的能力重合，准确记录固定版本对 CDF-5 的不同表现 | [比较说明](ECOSYSTEM-COMPARISON.md)、`generated/ecosystem-comparison/latest.json` 指向的报告 |
 | 新反例此前仅有本地临时脚本，评委无法公开复跑 | `node tests/falsification.mjs`、大文件生成及检查命令 | 输入、预期、候选构建信息和命令均可追踪，正常结果和失败结果分开 | 公开 tests/ 与 scripts/；报告位于 generated/，不是“本地通过即公开交付” |
 | 后续自审发现CF范围冲突被忽略、缺省范围未推导 | `cf_validity_wbtest.mbt`、`node --test tests/cf-validity.test.mjs`、`python scripts/test-package.py --registry` | 冲突属性报Invalid；原负fill例物理均值为-998；合法对照成立，读/扫描/打包/标志一致 | 0.1.4已修复；原失败测试未改，空白注册表下游三个本地目标各3项通过，发布后CI四目标各17项通过 |
+| 0.1.7 将接近整数的小数索引用于编辑，CLI 还会覆盖重复键 | `node scripts/build.mjs` 后 `node --test tests/cli.test.mjs`；包消费者的原 SciPy CDF-2 文件回归 | 错误输入报错，无输出，源文件和查询保持 `[10,20,30]`；合法编辑输出 `[10,99,30]` | 0.1.8 验证原始数字字面量并拒绝重复键，实测结果见验证记录 |
 | 工作台版本显示0.1.2 | `node --test tests/build.test.mjs`、`python scripts/test-local-release.py` | 真实输出HTML、元数据和清单版本相同，不残留占位符 | 0.1.4构建注入版本，23项宿主测试及真实ZIP复验通过 |
 
 ## 核心承诺的实际入口
@@ -28,7 +29,7 @@
 | 不静默忽略末尾条件 | CF 末尾 valid_max/missing_value；JSON/CSV 残缺后缀 | 有效末条件改变结论，残缺输入明确报错 | `node tests/falsification.mjs` | 32类×两个后端，共64次；每次之后检查源字节和原业务查询，并有合法编辑对照 |
 | 拒绝非法操作后仍保持原数据 | 非法切片、属性或CSV导入等 | 返回错误且原字节/公开读结果不变；不得仅看错误码或对象数量 | 同上及 `node --test tests/*.test.mjs` | 文件值 API；未声称数据库或外部存储的事务能力 |
 | 有界大文件读取 | 独立NetCDF-C编码20MiB级、精确64MiB、超限4B | 正确读取尾部及跨65,536边界8值，超文件/结果预算明确拒绝 | `python scripts/generate-large-file-tests.py`，`node --max-old-space-size=2048 tests/large-files.mjs` | 6类×两后端，共12次；整体驻内存，没有峰值内存或流式I/O保证 |
-| 精确已发布包可用 | 空白下游、指定公开版本、26 项公共 API 工作流 | 从注册表安装，所测接口均可调用，安装目录和公开下载归档匹配 | `python scripts/test-package.py --registry --version 0.1.7` | 0.1.7 包含 256 个数值向量及新增的宽整数有效范围用例。历史 0.1.6 有 25 项 |
+| 精确已发布包可用 | 空白下游、指定公开版本、28 项公共 API 工作流 | 从注册表安装，所测接口均可调用，安装目录和公开下载归档匹配 | `python scripts/test-package.py --registry --version 0.1.8` | 0.1.8 增加原编辑输入的失败及合法对照。历史 0.1.7 有 26 项 |
 | 真实外部输入可处理 | Unidata CCSM样本及固定SHA | 12变量切片/时间可对照；悬空height引用默认拒绝，修正副本才投影 | `python scripts/verify-public-sample.py` | 可选网络输入、28项；原样本不分发 |
 | 浏览器入口真正运行 | 文件上传、取消、切片、编辑、下载和恢复 | Worker真实执行，文件内容及NetCDF-C下载重读正确 | 启动 `node scripts/serve.mjs` 后 `python tests/browser.py` | 0.1.7 的 Chromium 16 项通过，包含打开无变量文件后清除旧结果并恢复操作。工作台输入上限 8 MiB，SDK 上限 64 MiB。[Linux CI](https://github.com/zhangbowen2006/MoonCDF/actions/runs/48719037885) |
 | 独立贡献清楚 | 同一CDF-1/2/5与可选CCSM样本 | 承认现有包已有的能力；证明CDF-5精确类型和保类型编辑差异 | `python scripts/compare-ecosystem.py`，可选 `--public-sample` | 不宣称 netcdf4-wasm 不能完成任务；它尚未同输入实测，不比较未测速度/体积 |

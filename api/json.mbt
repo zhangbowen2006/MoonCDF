@@ -82,6 +82,57 @@ fn integer_text(text : String, signed : Bool) -> Unit raise @cdf.CdfError {
 }
 
 ///|
+/// A nonzero JSON decimal denotes an integer if its exponent can shift the
+/// decimal point past every nonzero fractional digit. Use the original token
+/// because the parsed Double may already have rounded to an integer or zero.
+fn integer_literal(text : String) -> Bool {
+  let chars = text.iter()
+  let mut fractional = false
+  let mut fractional_digits = 0
+  let mut trailing_zeros = 0
+  let mut nonzero = false
+  for char in chars {
+    match char {
+      'e' | 'E' => break
+      '.' => fractional = true
+      '-' => ()
+      _ => {
+        if fractional {
+          fractional_digits += 1
+        }
+        if char == '0' {
+          trailing_zeros += 1
+        } else {
+          trailing_zeros = 0
+          nonzero = true
+        }
+      }
+    }
+  }
+  if !nonzero {
+    return true
+  }
+  let mut negative_exponent = false
+  let mut exponent = 0
+  for char in chars {
+    match char {
+      '-' => negative_exponent = true
+      '+' => ()
+      _ => {
+        exponent = exponent * 10 + char.to_int() - '0'.to_int()
+        // A shift beyond the length of the token settles the comparison, and
+        // bounding it here avoids overflow from long exponent spellings.
+        if exponent > text.length() {
+          return !negative_exponent
+        }
+      }
+    }
+  }
+  let shift = if negative_exponent { -exponent } else { exponent }
+  shift >= fractional_digits - trailing_zeros
+}
+
+///|
 fn signed(
   value : Json,
   strings_only~ : Bool = false,
@@ -93,11 +144,12 @@ fn signed(
         _ => raise @cdf.Invalid("signed integer overflow")
       }
     }
-    Number(number, ..) if !strings_only => {
+    Number(number, repr~) if !strings_only => {
       if number.is_nan() ||
         number.is_inf() ||
         number.abs() > 9007199254740991.0 ||
-        number.trunc() != number {
+        number.trunc() != number ||
+        (repr is Some(text) && !integer_literal(text)) {
         raise @cdf.Invalid("JSON integer must be exact; use a decimal string")
       }
       number.to_int64()

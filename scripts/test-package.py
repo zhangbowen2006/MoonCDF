@@ -125,7 +125,10 @@ try:
         (folder / 'moon.work').write_text('members = ["source", "consumer"]\n', encoding='utf-8')
         (consumer / 'moon.mod').write_text(f'name = "mooncdf_release/consumer"\nimport {{ "{MODULE}@{version}" }}\n', encoding='utf-8')
 
-    (consumer / 'moon.pkg').write_text(f'import {{ "{MODULE}" @cdf }} for "test"\n', encoding='utf-8')
+    imports = [f'"{MODULE}" @cdf']
+    if release_numbers >= (0, 1, 8):
+        imports.extend([f'"{MODULE}/api" @api', '"moonbitlang/core/json"'])
+    (consumer / 'moon.pkg').write_text('import { ' + ', '.join(imports) + ' } for "test"\n', encoding='utf-8')
     template = (ROOT / 'tests/package-consumer.mbt').read_text(encoding='utf-8')
     if release_numbers < (0, 1, 6):
         template = template.split('// 0.1.6 precise reductions and exclusion provenance', 1)[0]
@@ -182,9 +185,11 @@ test "published physical read tests wide integer validity before conversion" {
         template = template.split('// 0.1.5 floating storage and CF validity controls', 1)[0]
     if release_numbers < (0, 1, 4):
         template = template.split('// 0.1.4 CF validity regressions', 1)[0]
+    if release_numbers >= (0, 1, 8):
+        template += '\n' + (ROOT / 'tests/json-index-consumer.mbt').read_text(encoding='utf-8')
     test_count = len(re.findall(r'^test\s+"', template, re.M))
     expected_count = next(count for first_version, count in [
-        ((0, 1, 7), 26), ((0, 1, 6), 25), ((0, 1, 5), 18), ((0, 1, 4), 17), ((0, 0, 0), 15),
+        ((0, 1, 8), 28), ((0, 1, 7), 26), ((0, 1, 6), 25), ((0, 1, 5), 18), ((0, 1, 4), 17), ((0, 0, 0), 15),
     ] if release_numbers >= first_version)
     assert test_count == expected_count, 'review changed test inventory before accepting new counts'
     (consumer / 'consumer_test.mbt').write_text(template, encoding='utf-8')

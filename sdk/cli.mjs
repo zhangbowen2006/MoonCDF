@@ -4,7 +4,7 @@ import path from 'node:path';
 import {createMoonCDF,MoonCDFError} from './client.mjs';
 
 const maxInputBytes=64*1024*1024;
-const help=`MoonCDF 0.1.7 — local NetCDF Classic operations
+const help=`MoonCDF 0.1.8 — local NetCDF Classic operations
   inspect INPUT.nc
   read INPUT.nc VARIABLE [--section slice.json] [--physical]
   stats INPUT.nc VARIABLE [--section slice.json]
@@ -57,9 +57,53 @@ async function bytes(filename,budget=maxInputBytes) {
     return result.subarray(0,length);
   } finally { await handle.close(); }
 }
+function strictJSON(text) {
+  // Scan structural tokens before the native parser can overwrite duplicate
+  // keys. Skip string contents and compare decoded keys within each object.
+  const structure=/["{}\[\],]/g;
+  const stringMarks=/["\\]/g;
+  const stack=[];
+  const invalid=message=>new MoonCDFError('INVALID_JSON',message);
+  for(let token; (token=structure.exec(text));) {
+    const symbol=token[0];
+    const scope=stack.at(-1);
+    if(symbol==='{' || symbol==='[') {
+      stack.push(symbol==='{'?{kind:symbol,keys:new Set(),expectKey:true}:{kind:symbol});
+      if(stack.length>32) throw invalid('JSON nesting depth exceeds 32');
+    } else if(symbol==='}' || symbol===']') {
+      if(scope?.kind!==(symbol==='}'?'{':'[')) throw invalid('mismatched JSON containers');
+      stack.pop();
+    } else if(symbol===',') {
+      if(scope?.kind==='{') scope.expectKey=true;
+    } else {
+      stringMarks.lastIndex=structure.lastIndex;
+      let mark;
+      while((mark=stringMarks.exec(text)) && mark[0]==='\\') stringMarks.lastIndex++;
+      if(!mark) throw invalid('unterminated JSON string');
+      structure.lastIndex=stringMarks.lastIndex;
+      if(scope?.expectKey) {
+        const key=JSON.parse(text.slice(token.index,structure.lastIndex));
+        if(scope.keys.has(key)) throw invalid('duplicate JSON key: '+key);
+        scope.keys.add(key);
+        scope.expectKey=false;
+      }
+    }
+  }
+  return JSON.parse(text,(_key,value,context)=>{
+    if(typeof value!=='number') return value;
+    if(!Number.isFinite(value)) throw invalid('JSON number must be finite');
+    // The SDK serializes this token verbatim for the MoonBit field validator.
+    return context.source===String(value)?value:JSON.rawJSON(context.source);
+  });
+}
 async function json(filename) {
   const data=await bytes(filename);
-  return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data));
+  try {
+    return strictJSON(new TextDecoder('utf-8',{fatal:true}).decode(data));
+  } catch(error) {
+    if(error instanceof MoonCDFError) throw error;
+    throw new MoonCDFError('INVALID_JSON',error.message,{cause:error});
+  }
 }
 async function save(filename,content) {
   // The transformation is complete before we create a destination file.
@@ -78,8 +122,10 @@ function longCSV(result,options) {
   if(result.values.length>100000) throw new MoonCDFError('LIMIT','CSV output exceeds 100,000 data rows');
   if((result.values.length+1)*(shape.length+1)>1000000) throw new MoonCDFError('LIMIT','CSV header and data exceed one million cells');
   const lines=[[...columns,'value'].join(',')];
-  const start=shape.map((_,axis)=>BigInt(options.start?.[axis]??0));
-  const stride=shape.map((_,axis)=>BigInt(options.stride?.[axis]??1));
+  // The library read has already validated each coordinate as an exact integer.
+  const coordinate=value=>BigInt(JSON.isRawJSON(value)?Number(value.rawJSON):value);
+  const start=shape.map((_,axis)=>coordinate(options.start?.[axis]??0));
+  const stride=shape.map((_,axis)=>coordinate(options.stride?.[axis]??1));
   let length=Buffer.byteLength(lines[0])+2;
   for(let index=0;index<result.values.length;index++) {
     let remainder=index;
@@ -95,7 +141,8 @@ function longCSV(result,options) {
 }
 
 try {
-  const args=process.argv.slice(2),options={};
+  const args=process.argv.slice(2);
+  let options={};
   let backend='js',section;
   const positional=[];
   for(let i=0;i<args.length;i++) {
@@ -116,7 +163,7 @@ try {
       Object.keys(slice).some(key=>!['start','count','stride'].includes(key)))) {
       throw new MoonCDFError('INVALID','CSV section must be an object with only start, count and stride');
     }
-    Object.assign(options,slice);
+    options={...options,...slice};
   }
   const engineOptions={backend};
   if(backend==='wasm-gc') engineOptions.wasmBytes=new Uint8Array(await readFile(new URL('./mooncdf.wasm',import.meta.url)));

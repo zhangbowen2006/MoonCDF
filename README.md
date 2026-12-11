@@ -6,18 +6,18 @@ MoonBit 实现的 NetCDF Classic 科学数组文件库，提供 CDF-1、CDF-2、
 
 已有 `cf_ocean@0.1.4` 和 `netcdfjs@4.0.0` 能完成一批 Classic 读取任务，这部分能力与本项目重合。本项目的已验证区别是 MoonBit 原生 CDF-5 精确整数模型及保类型编辑写回工作流，支持在 MoonBit、Node 与浏览器中复用。版本化同输入对照见 [比较说明](docs/ECOSYSTEM-COMPARISON.md)，不宣称生态唯一或比成熟 C/Wasm 库更全面。
 
-本仓库版本为 **0.1.7**。安装命令见下文。公开包校验值、对应提交及跨平台测试见验证记录。十二月报名初审已通过，最终验收由组委会评估。[GitHub 仓库](https://github.com/zhangbowen2006/MoonCDF) · [Mooncakes 0.1.7](https://mooncakes.io/docs/zhangbowen2006/mooncdf@0.1.7) · [验证记录](docs/VALIDATION.md)
+本仓库版本为 **0.1.8**。该版本修复 JSON 整数索引的舍入校验和 CLI 重复键处理，避免非法输入生成错误的编辑文件。公开包校验值、对应提交及跨平台测试见验证记录。十二月报名初审已通过，最终验收由组委会评估。[GitHub 仓库](https://github.com/zhangbowen2006/MoonCDF) · [Mooncakes 0.1.8](https://mooncakes.io/docs/zhangbowen2006/mooncdf@0.1.8) · [验证记录](docs/VALIDATION.md)
 
 源码包内文档随发布提交冻结；包版本以 `moon.mod` 为准。后续发布状态和验收证据追加在 [main 的验证记录](https://github.com/zhangbowen2006/MoonCDF/blob/main/docs/VALIDATION.md)，不能把历史记录中的旧版本号当成当前包版本。
 
 ## 5 分钟验收
 
-在空目录中创建一个下游工程，从 Mooncakes 安装 0.1.7，再直接运行包内的示例。需要 MoonBit 工具链和网络。
+在空目录中创建一个下游工程，从 Mooncakes 安装 0.1.8，再直接运行包内的示例。需要 MoonBit 工具链和网络。
 
 ```sh
 moon new mooncdf-review --user reviewer
 cd mooncdf-review
-moon add zhangbowen2006/mooncdf@0.1.7
+moon add zhangbowen2006/mooncdf@0.1.8
 moon run .mooncakes/zhangbowen2006/mooncdf/cmd/demo --target wasm-gc --deny-warn
 ```
 
@@ -28,14 +28,14 @@ CDF-2 bytes=180, valid=2, missing=1
 physical mean=7.5
 ```
 
-如需核对源码，在 [v0.1.7 仓库快照](https://github.com/zhangbowen2006/MoonCDF/tree/v0.1.7) 的根目录运行 `moon test --target wasm-gc --deny-warn`。预期为 `Total tests: 122, passed: 122, failed: 0.`。跨平台及公开包的完整日志见 [Linux CI](https://github.com/zhangbowen2006/MoonCDF/actions/runs/48719037885) 和 [Windows CI](https://github.com/zhangbowen2006/MoonCDF/actions/runs/48719043886)。
+如需核对源码，在 [v0.1.8 仓库快照](https://github.com/zhangbowen2006/MoonCDF/tree/v0.1.8) 的根目录运行 `moon test --target wasm-gc --deny-warn`。预期为 `Total tests: 123, passed: 123, failed: 0.`。CLI 原失败样例可用 `node scripts/build.mjs` 和 `node --test tests/cli.test.mjs` 复验。跨平台记录见 [验证记录](docs/VALIDATION.md)。
 
 ## 安装 MoonBit 库
 
 在使用该库的另一个 MoonBit 工程中执行：
 
 ```powershell
-moon add zhangbowen2006/mooncdf@0.1.7
+moon add zhangbowen2006/mooncdf@0.1.8
 ```
 
 在消费者的 `moon.pkg` 中添加测试依赖：
@@ -158,10 +158,10 @@ python scripts/generate-large-file-tests.py
 node --max-old-space-size=2048 tests/large-files.mjs
 python scripts/verify-distribution-licenses.py
 python scripts/test-license-gate.py
-python scripts/test-package.py --registry --version 0.1.7
+python scripts/test-package.py --registry --version 0.1.8
 ```
 
-大文件为 NetCDF-C 生成的独立合成输入，覆盖 20 MiB 级、精确 64 MiB、超限 4 字节及跨块与末尾读值。上面的注册表命令从空白下游安装指定的 0.1.7。验证 `main` 上的候选源码归档时，先运行 `moon package`，再执行 `python scripts/test-package.py`。固定工具链的 core NOTICE 随源码、SDK、工作台及自包含 ZIP 保留，并按 SHA-256 验证。
+大文件为 NetCDF-C 生成的独立合成输入，覆盖 20 MiB 级、精确 64 MiB、超限 4 字节及跨块与末尾读值。上面的注册表命令从空白下游安装指定的 0.1.8。验证 `main` 上的候选源码归档时，先运行 `moon package`，再执行 `python scripts/test-package.py`。固定工具链的 core NOTICE 随源码、SDK、工作台及自包含 ZIP 保留，并按 SHA-256 验证。
 
 0.1.7 在 Windows Server 2025 / MSVC CI 的两套工具链下通过 Native 默认与 Release 各 122 项，注册表公开包的四目标各 26 项。在具备 Visual Studio C++ 工具、Windows SDK 和 PowerShell 7 的 Windows 环境，可运行 `pwsh -NoProfile -File scripts/verify-windows-native.ps1 -Registry` 复验。[Windows CI](https://github.com/zhangbowen2006/MoonCDF/actions/runs/48719043886) · [验证记录](docs/VALIDATION.md)
 

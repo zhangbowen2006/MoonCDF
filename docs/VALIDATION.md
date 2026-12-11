@@ -1,5 +1,13 @@
 # 本地验证记录
 
+## 0.1.8 JSON 编辑复验（2026-12-11）
+
+原 SciPy CDF-2 文件的变量 `v` 为 `[10,20,30]`。用同一文件重放 0.1.7 的两个失败 JSON：`start:[0.99999999999999999]` 和同时声明 `start:[9]` 与 `start:[1]`。0.1.8 的 CLI 在 JS 与 Wasm GC 均退出 1，分别返回 `INVALID` 和 `INVALID_JSON`。残缺 JSON 同样被拒绝。每次拒绝都检查目标文件未创建、源文件 SHA-256 不变，并用 SciPy 重读原数据。合法 `start:[1]` 退出 0，SciPy 重读新文件为 `[10,99,30]`。公开 JSON API 回归同时检查未返回文件，以及合法十进制、指数和字符串索引。
+
+- 固定工具链 `0.10.17+093cb8f9c` 通过 `moon fmt --check`、`moon check --target all --deny-warn` 和 `moon info` 接口差分。该工具链和 `1.0.0-rc1+3c0520448` 的 JS、Wasm、Wasm GC 源码测试各 123 项通过。
+- `node scripts/build.mjs`、Node 测试 33 项和 `node tests/falsification.mjs` 的 64 次执行全部通过。`moon package` 后从空白下游消费本地归档，JS、Wasm、Wasm GC 各 28 项通过。
+- 公开包可用 `python scripts/test-package.py --registry --version 0.1.8` 从空白下游复验。[发布源码 tag](https://github.com/zhangbowen2006/MoonCDF/tree/v0.1.8)
+
 ## 0.1.7 发布与注册表复验（2026-12-11）
 
 `moon publish` 返回 `200 OK`，退出码为 0。发布 tag [`v0.1.7`](https://github.com/zhangbowen2006/MoonCDF/tree/v0.1.7) 对应提交 `62509c71d3c321142140a987cc4809c14b8b16f2`。从已通过候选验证的 `c43e487` 到该提交，只有 README、CHANGELOG 和两份说明文档修改。安装命令为 `moon add zhangbowen2006/mooncdf@0.1.7`。[公开模块](https://mooncakes.io/docs/zhangbowen2006/mooncdf@0.1.7)

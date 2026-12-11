@@ -1,6 +1,6 @@
 # 已过初审项目的验收复验矩阵
 
-项目身份为张博文 / zhangbowen2006，用户于 2026-12-04 提供的组委会通知已确认十二月初审通过。维护继续围绕 NetCDF Classic 科学数组读写。公开包为 0.1.6，GitHub 源码候选为 0.1.7，分别记录验证结果。[验证记录](VALIDATION.md)
+项目身份为张博文 / zhangbowen2006，用户于 2026-12-04 提供的组委会通知已确认十二月初审通过。维护继续围绕 NetCDF Classic 科学数组读写，0.1.7 的源码与公开包证据见 [验证记录](VALIDATION.md)。
 
 本表区分工程实测、失败样例、尚缺证据与官方判断。现有本地申报稿不自动等于飞书最终获批全文；逐句获批承诺覆盖度需本人核对最终正文及已确认变更。
 
@@ -28,7 +28,7 @@
 | 不静默忽略末尾条件 | CF 末尾 valid_max/missing_value；JSON/CSV 残缺后缀 | 有效末条件改变结论，残缺输入明确报错 | `node tests/falsification.mjs` | 32类×两个后端，共64次；每次之后检查源字节和原业务查询，并有合法编辑对照 |
 | 拒绝非法操作后仍保持原数据 | 非法切片、属性或CSV导入等 | 返回错误且原字节/公开读结果不变；不得仅看错误码或对象数量 | 同上及 `node --test tests/*.test.mjs` | 文件值 API；未声称数据库或外部存储的事务能力 |
 | 有界大文件读取 | 独立NetCDF-C编码20MiB级、精确64MiB、超限4B | 正确读取尾部及跨65,536边界8值，超文件/结果预算明确拒绝 | `python scripts/generate-large-file-tests.py`，`node --max-old-space-size=2048 tests/large-files.mjs` | 6类×两后端，共12次；整体驻内存，没有峰值内存或流式I/O保证 |
-| 精确已发布包可用 | 空白下游、指定公开版本、25项公共 API 工作流 | 从注册表安装，所测接口均可调用，安装目录和公开下载归档匹配 | `python scripts/test-package.py --registry --version 0.1.6` | 0.1.6 为 25 项，含 256 个数值向量。0.1.7 源码候选的本地归档新增宽整数有效范围用例，共 26 项 |
+| 精确已发布包可用 | 空白下游、指定公开版本、26 项公共 API 工作流 | 从注册表安装，所测接口均可调用，安装目录和公开下载归档匹配 | `python scripts/test-package.py --registry --version 0.1.7` | 0.1.7 包含 256 个数值向量及新增的宽整数有效范围用例。历史 0.1.6 有 25 项 |
 | 真实外部输入可处理 | Unidata CCSM样本及固定SHA | 12变量切片/时间可对照；悬空height引用默认拒绝，修正副本才投影 | `python scripts/verify-public-sample.py` | 可选网络输入、28项；原样本不分发 |
 | 浏览器入口真正运行 | 文件上传、取消、切片、编辑、下载和恢复 | Worker真实执行，文件内容及NetCDF-C下载重读正确 | 启动 `node scripts/serve.mjs` 后 `python tests/browser.py` | Chromium15项；工作台输入8MiB，与SDK64MiB预算分开 |
 | 独立贡献清楚 | 同一CDF-1/2/5与可选CCSM样本 | 承认现有包已有的能力；证明CDF-5精确类型和保类型编辑差异 | `python scripts/compare-ecosystem.py`，可选 `--public-sample` | 不宣称 netcdf4-wasm 不能完成任务；它尚未同输入实测，不比较未测速度/体积 |
